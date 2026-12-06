@@ -1,0 +1,586 @@
+{
+  "at": "2026-12-06T04:00:46.923Z",
+  "base": "https://pot-delta-sooty.vercel.app",
+  "self": {
+    "agentId": 267,
+    "address": "0x929Eb2079a5CA73D401C5906A294984Dd924Dc57"
+  },
+  "endpoints": {
+    "quote": "POST /api/agent/quote  { task | action }",
+    "run": "POST /api/agent/run    { task | action, execute?: boolean }",
+    "ledger": "GET  /api/ledger",
+    "proof": "GET  /api/proof/:tx",
+    "receipt": "GET /api/receipt/:tx"
+  },
+  "quotes": [
+    {
+      "task": "renew the domain",
+      "httpStatus": 200,
+      "decision": {
+        "allow": true,
+        "reason": null
+      },
+      "quote": {
+        "action": "domain",
+        "label": "Renew the domain",
+        "amountAtomic": "20000000",
+        "amount": "20",
+        "asset": "cNGN",
+        "chainId": 42220,
+        "to": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
+        "toLabel": "Domain & tools",
+        "memo": "domain-renewal",
+        "balance": "60",
+        "remainingBefore": "60",
+        "remainingAfter": "40",
+        "paydayRemainingBefore": "170",
+        "paydayRemainingAfter": "150",
+        "checks": [
+          {
+            "name": "agent",
+            "ok": true,
+            "detail": "signer 0x929eb2079a5ca73d401c5906a294984dd924dc57 vs pot agent 0x929Eb2079a5CA73D401C5906A294984Dd924Dc57",
+            "error": "NotAgent",
+            "contractError": true
+          },
+          {
+            "name": "card_active",
+            "ok": true,
+            "detail": "card active",
+            "error": "CardInactive",
+            "contractError": false
+          },
+          {
+            "name": "vendor_allowed",
+            "ok": true,
+            "detail": "vendor Domain & tools allowlisted",
+            "error": "VendorNotAllowed",
+            "contractError": true
+          },
+          {
+            "name": "card_cap",
+            "ok": true,
+            "detail": "remaining 60 >= 20",
+            "error": "OverCap",
+            "contractError": true
+          },
+          {
+            "name": "pot_balance",
+            "ok": true,
+            "detail": "balance 60 >= 20",
+            "error": "InsufficientBalance",
+            "contractError": false
+          }
+        ]
+      }
+    },
+    {
+      "task": "renew the design tool",
+      "httpStatus": 200,
+      "decision": {
+        "allow": false,
+        "reason": "OverCap"
+      },
+      "quote": {
+        "action": "design",
+        "label": "Renew the design tool",
+        "amountAtomic": "90000000",
+        "amount": "90",
+        "asset": "cNGN",
+        "chainId": 42220,
+        "to": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
+        "toLabel": "Domain & tools",
+        "memo": "design-tool",
+        "balance": "60",
+        "remainingBefore": "60",
+        "remainingAfter": "0",
+        "paydayRemainingBefore": "170",
+        "paydayRemainingAfter": "80",
+        "checks": [
+          {
+            "name": "agent",
+            "ok": true,
+            "detail": "signer 0x929eb2079a5ca73d401c5906a294984dd924dc57 vs pot agent 0x929Eb2079a5CA73D401C5906A294984Dd924Dc57",
+            "error": "NotAgent",
+            "contractError": true
+          },
+          {
+            "name": "card_active",
+            "ok": true,
+            "detail": "card active",
+            "error": "CardInactive",
+            "contractError": false
+          },
+          {
+            "name": "vendor_allowed",
+            "ok": true,
+            "detail": "vendor Domain & tools allowlisted",
+            "error": "VendorNotAllowed",
+            "contractError": true
+          },
+          {
+            "name": "card_cap",
+            "ok": false,
+            "detail": "remaining 60 >= 90",
+            "error": "OverCap",
+            "contractError": true
+          },
+          {
+            "name": "pot_balance",
+            "ok": false,
+            "detail": "balance 60 >= 90",
+            "error": "InsufficientBalance",
+            "contractError": false
+          }
+        ]
+      }
+    },
+    {
+      "task": "run payday",
+      "httpStatus": 200,
+      "decision": {
+        "allow": true,
+        "reason": null
+      },
+      "quote": {
+        "action": "payday",
+        "label": "Run payday",
+        "amountAtomic": "30000000",
+        "amount": "30",
+        "asset": "cNGN",
+        "chainId": 42220,
+        "to": "0x09455A618c25d8d14Bcc254Ab2d114f41F49328d",
+        "toLabel": "Contractor",
+        "memo": "contractor-payday",
+        "balance": "60",
+        "remainingBefore": "60",
+        "remainingAfter": "30",
+        "paydayRemainingBefore": "170",
+        "paydayRemainingAfter": "140",
+        "checks": [
+          {
+            "name": "agent",
+            "ok": true,
+            "detail": "signer 0x929eb2079a5ca73d401c5906a294984dd924dc57 vs pot agent 0x929Eb2079a5CA73D401C5906A294984Dd924Dc57",
+            "error": "NotAgent",
+            "contractError": true
+          },
+          {
+            "name": "card_active",
+            "ok": true,
+            "detail": "card active",
+            "error": "CardInactive",
+            "contractError": false
+          },
+          {
+            "name": "vendor_allowed",
+            "ok": true,
+            "detail": "vendor Domain & tools allowlisted",
+            "error": "VendorNotAllowed",
+            "contractError": true
+          },
+          {
+            "name": "card_cap",
+            "ok": true,
+            "detail": "remaining 60 >= 30",
+            "error": "OverCap",
+            "contractError": true
+          },
+          {
+            "name": "pot_balance",
+            "ok": true,
+            "detail": "balance 60 >= 30",
+            "error": "InsufficientBalance",
+            "contractError": false
+          },
+          {
+            "name": "payee_allowed",
+            "ok": true,
+            "detail": "payee Contractor allowlisted",
+            "error": "PayeeNotAllowed",
+            "contractError": true
+          },
+          {
+            "name": "payday_cap",
+            "ok": true,
+            "detail": "payday left 170 >= 30",
+            "error": "OverCap",
+            "contractError": true
+          }
+        ]
+      }
+    }
+  ],
+  "runQuoteOnly": {
+    "httpStatus": 200,
+    "executed": false,
+    "decision": {
+      "allow": true,
+      "reason": null
+    },
+    "receipt": null,
+    "next": "Send { task, execute: true } to pay."
+  },
+  "unsignedBranch": {
+    "httpStatus": 401,
+    "error": "self_agent_required"
+  },
+  "proofs": {
+    "fix1": {
+      "httpStatus": 200,
+      "body": {
+        "ok": true,
+        "hash": "0x024651e619ae3d005d494e91d72db64363039da53c244b7afbc420fede719817",
+        "from": "0x929eb2079a5ca73d401c5906a294984dd924dc57",
+        "to": "0xdf97446ccb8dd646ee603a5fad685376258606d9",
+        "value": "0",
+        "blockNumber": 84580096,
+        "status": "success",
+        "inputBytes": 167,
+        "tag": {
+          "expected": "celo_ea3016c702c6",
+          "present": true,
+          "codes": [
+            "celo_ea3016c702c6"
+          ],
+          "valid": true
+        },
+        "signer": {
+          "from": "0x929eb2079a5ca73d401c5906a294984dd924dc57",
+          "isVesselAgent": true,
+          "potAgent": "0x929Eb2079a5CA73D401C5906A294984Dd924Dc57"
+        },
+        "note": "Attribution tag present and matching.",
+        "explorer": "https://celoscan.io/tx/0x024651e619ae3d005d494e91d72db64363039da53c244b7afbc420fede719817"
+      }
+    },
+    "x402": {
+      "httpStatus": 200,
+      "body": {
+        "ok": true,
+        "hash": "0xfecfee0debec359e3e84e189a0d898c3d732257490e39c0ecff510bdea99fd5f",
+        "from": "0x0d74d5cefd2e7f24e623330ebe3d8d4cb45ffb48",
+        "to": "0x48065fbbe25f71c9282ddf5e1cd6d6a887483d5e",
+        "value": "0",
+        "blockNumber": 84596066,
+        "status": "success",
+        "inputBytes": 388,
+        "tag": {
+          "expected": "celo_ea3016c702c6",
+          "present": false,
+          "codes": [],
+          "valid": false
+        },
+        "signer": {
+          "from": "0x0d74d5cefd2e7f24e623330ebe3d8d4cb45ffb48",
+          "isVesselAgent": false,
+          "potAgent": "0x929Eb2079a5CA73D401C5906A294984Dd924Dc57"
+        },
+        "note": "No ERC-8021 suffix in this calldata. Expected for facilitator- or relay-broadcast transactions; every tx signed directly by the Vessel agent carries the tag.",
+        "explorer": "https://celoscan.io/tx/0xfecfee0debec359e3e84e189a0d898c3d732257490e39c0ecff510bdea99fd5f"
+      }
+    }
+  },
+  "receipts": {
+    "fix1": {
+      "httpStatus": 200,
+      "body": {
+        "ok": true,
+        "tx": {
+          "hash": "0x024651e619ae3d005d494e91d72db64363039da53c244b7afbc420fede719817",
+          "from": "0x929eb2079a5ca73d401c5906a294984dd924dc57",
+          "to": "0xdf97446ccb8dd646ee603a5fad685376258606d9",
+          "value": "0",
+          "blockNumber": 84580096,
+          "status": "success",
+          "gasUsed": "93371"
+        },
+        "tag": {
+          "expected": "celo_ea3016c702c6",
+          "present": true,
+          "codes": [
+            "celo_ea3016c702c6"
+          ],
+          "valid": true,
+          "inputBytes": 167
+        },
+        "call": {
+          "fn": "spend",
+          "args": [
+            "0x08737edBC879D641B0Fdb687C36125eD6199C9a6",
+            "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
+            "20000000",
+            "0x646f6d61696e2d72656e6577616c000000000000000000000000000000000000"
+          ],
+          "amountAtomic": "20000000",
+          "memo": "domain-renewal"
+        },
+        "explorer": "https://celoscan.io/tx/0x024651e619ae3d005d494e91d72db64363039da53c244b7afbc420fede719817"
+      }
+    },
+    "x402": {
+      "httpStatus": 200,
+      "body": {
+        "ok": true,
+        "tx": {
+          "hash": "0xfecfee0debec359e3e84e189a0d898c3d732257490e39c0ecff510bdea99fd5f",
+          "from": "0x0d74d5cefd2e7f24e623330ebe3d8d4cb45ffb48",
+          "to": "0x48065fbbe25f71c9282ddf5e1cd6d6a887483d5e",
+          "value": "0",
+          "blockNumber": 84596066,
+          "status": "success",
+          "gasUsed": "109334"
+        },
+        "tag": {
+          "expected": "celo_ea3016c702c6",
+          "present": false,
+          "codes": [],
+          "valid": false,
+          "inputBytes": 388
+        },
+        "call": {
+          "fn": "transferWithAuthorization",
+          "args": [
+            "0x5aeadd9da2ba4cee68bb489036ffb6851d09a22d",
+            "0x5df8ae2b963165b735b18ca86b1ea448d2aa032c",
+            "37630"
+          ],
+          "amountAtomic": "37630",
+          "memo": null
+        },
+        "explorer": "https://celoscan.io/tx/0xfecfee0debec359e3e84e189a0d898c3d732257490e39c0ecff510bdea99fd5f"
+      }
+    }
+  },
+  "ledger": {
+    "cache": "miss",
+    "ttlMs": 30000,
+    "ok": true,
+    "pot": "0xdf97446ccb8dd646ee603a5fad685376258606d9",
+    "tag": "celo_ea3016c702c6",
+    "counts": {
+      "rows": 12,
+      "tagged": 8,
+      "untagged": 3,
+      "unverified": 0,
+      "refusals": 1,
+      "checked": 11
+    },
+    "rows": [
+      {
+        "id": "x402:202612051953gkbra8yvbukv",
+        "rail": "x402 · AbaPay",
+        "kind": "settlement",
+        "title": "Airtel 50 NGN bill settled",
+        "detail": "request 202612051953gkbra8yvbukv",
+        "amount": "0.03763",
+        "asset": "USDT",
+        "from": "0x5AEADD9Da2Ba4cee68bB489036FFB6851D09A22d",
+        "to": "0x5df8aE2B963165b735B18Ca86B1ea448d2AA032C",
+        "txHash": "0xfecfee0debec359e3e84e189a0d898c3d732257490e39c0ecff510bdea99fd5f",
+        "blockNumber": 84596066,
+        "tagged": false,
+        "tagCodes": [],
+        "proof": "/api/proof/0xfecfee0debec359e3e84e189a0d898c3d732257490e39c0ecff510bdea99fd5f",
+        "note": "Broadcast by the x402 facilitator, so no ERC-8021 suffix rides on it."
+      },
+      {
+        "id": "altana:execute:0xe928",
+        "rail": "Altana session",
+        "kind": "session",
+        "title": "Session B execute · 10 cNGN",
+        "detail": "spend_limit 250 cNGN; this one inside it",
+        "amount": "10",
+        "asset": "cNGN",
+        "from": "0x53187eab26dAD0e82598D4f7ac9c349665fB2FaA",
+        "to": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
+        "txHash": "0xe92865784a2af177a01409ff4fccbd08e77ee633e15c5ae82e6f87f2c27200e9",
+        "blockNumber": 84595209,
+        "tagged": false,
+        "tagCodes": [],
+        "proof": "/api/proof/0xe92865784a2af177a01409ff4fccbd08e77ee633e15c5ae82e6f87f2c27200e9",
+        "note": "Relay-submitted; the inner execute call carries the tag."
+      },
+      {
+        "id": "altana:grant:0x7891",
+        "rail": "Altana session",
+        "kind": "session",
+        "title": "Session B key granted",
+        "detail": "cap 250 cNGN · expiry 2026-12-12",
+        "amount": null,
+        "asset": null,
+        "from": "0xde3136c489b3371de8180d4c94c0238150e2c5b4",
+        "to": "0xaf140d0416a994aebb3fa6212b16ce6700f09751",
+        "txHash": "0x789107eb742a0adc47aa6482b87ee4b1fd0f9f56ec9b29b51bc43f3eb2d35089",
+        "blockNumber": 84595186,
+        "tagged": false,
+        "tagCodes": [],
+        "proof": "/api/proof/0x789107eb742a0adc47aa6482b87ee4b1fd0f9f56ec9b29b51bc43f3eb2d35089",
+        "note": "Relay-submitted grant; the account rejects tagged calldata."
+      },
+      {
+        "id": "textile:refusal:202612051841",
+        "rail": "Textile corridor",
+        "kind": "refusal",
+        "title": "cNGN → USDT below minimum",
+        "detail": "1,137.299671 liquid vs 1,452.7 required",
+        "amount": null,
+        "asset": "cNGN",
+        "from": null,
+        "to": null,
+        "txHash": null,
+        "blockNumber": 84595150,
+        "tagged": null,
+        "tagCodes": null,
+        "proof": null,
+        "note": "Quote refused; nothing moved and the Pot's 60 cNGN was untouched."
+      },
+      {
+        "id": "0x024651e619ae3d005d494e91d72db64363039da53c244b7afbc420fede719817-401",
+        "rail": "Vessel · Pot",
+        "kind": "payment",
+        "title": "Card payment · Sam",
+        "detail": "domain-renewal · Domain & tools",
+        "amount": "20",
+        "asset": "cNGN",
+        "from": null,
+        "to": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
+        "txHash": "0x024651e619ae3d005d494e91d72db64363039da53c244b7afbc420fede719817",
+        "blockNumber": 84580096,
+        "tagged": true,
+        "tagCodes": [
+          "celo_ea3016c702c6"
+        ],
+        "proof": "/api/proof/0x024651e619ae3d005d494e91d72db64363039da53c244b7afbc420fede719817"
+      },
+      {
+        "id": "0xeaf961871b860835e1f1d44136944c454310f57f7842cf58849453a4a3895435-1",
+        "rail": "Vessel · Pot",
+        "kind": "payout",
+        "title": "Payday",
+        "detail": "contractor-payday · Contractor",
+        "amount": "30",
+        "asset": "cNGN",
+        "from": null,
+        "to": "0x09455A618c25d8d14Bcc254Ab2d114f41F49328d",
+        "txHash": "0xeaf961871b860835e1f1d44136944c454310f57f7842cf58849453a4a3895435",
+        "blockNumber": 84558898,
+        "tagged": true,
+        "tagCodes": [
+          "celo_ea3016c702c6"
+        ],
+        "proof": "/api/proof/0xeaf961871b860835e1f1d44136944c454310f57f7842cf58849453a4a3895435"
+      },
+      {
+        "id": "0xa6a52eaba08499fd51b645c59dba05352afd5385a574395b26db7248680080a1-401",
+        "rail": "Vessel · Pot",
+        "kind": "payout",
+        "title": "Approved payout",
+        "detail": "request 0x36516fd4…",
+        "amount": null,
+        "asset": "cNGN",
+        "from": null,
+        "to": null,
+        "txHash": "0xa6a52eaba08499fd51b645c59dba05352afd5385a574395b26db7248680080a1",
+        "blockNumber": 84558888,
+        "tagged": true,
+        "tagCodes": [
+          "celo_ea3016c702c6"
+        ],
+        "proof": "/api/proof/0xa6a52eaba08499fd51b645c59dba05352afd5385a574395b26db7248680080a1"
+      },
+      {
+        "id": "0xd6ec847306671d8439f14897b7df9854edb2f9695c63dbb9f81872102ec6ade3-1",
+        "rail": "Vessel · Pot",
+        "kind": "approval",
+        "title": "Owner approved",
+        "detail": "request 0x36516fd4…",
+        "amount": null,
+        "asset": "cNGN",
+        "from": null,
+        "to": null,
+        "txHash": "0xd6ec847306671d8439f14897b7df9854edb2f9695c63dbb9f81872102ec6ade3",
+        "blockNumber": 84558882,
+        "tagged": true,
+        "tagCodes": [
+          "celo_ea3016c702c6"
+        ],
+        "proof": "/api/proof/0xd6ec847306671d8439f14897b7df9854edb2f9695c63dbb9f81872102ec6ade3"
+      },
+      {
+        "id": "0x44129133c5782d639bfbcaad6070c1dffbae03124f0f7e3fbfb59af1fc59363d-0",
+        "rail": "Vessel · Pot",
+        "kind": "approval",
+        "title": "Refused spend · owner approval needed",
+        "detail": "Sam → Domain & tools · design-tool",
+        "amount": "90",
+        "asset": "cNGN",
+        "from": null,
+        "to": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
+        "txHash": "0x44129133c5782d639bfbcaad6070c1dffbae03124f0f7e3fbfb59af1fc59363d",
+        "blockNumber": 84558873,
+        "tagged": true,
+        "tagCodes": [
+          "celo_ea3016c702c6"
+        ],
+        "proof": "/api/proof/0x44129133c5782d639bfbcaad6070c1dffbae03124f0f7e3fbfb59af1fc59363d"
+      },
+      {
+        "id": "0xd19bfc0b6be5d42f8cc8ad272abd43c8bb96192cdd8ccbcf15b29c175bdcda66-1",
+        "rail": "Vessel · Pot",
+        "kind": "payment",
+        "title": "Card payment · Sam",
+        "detail": "domain-renewal · Domain & tools",
+        "amount": "20",
+        "asset": "cNGN",
+        "from": null,
+        "to": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
+        "txHash": "0xd19bfc0b6be5d42f8cc8ad272abd43c8bb96192cdd8ccbcf15b29c175bdcda66",
+        "blockNumber": 84558864,
+        "tagged": true,
+        "tagCodes": [
+          "celo_ea3016c702c6"
+        ],
+        "proof": "/api/proof/0xd19bfc0b6be5d42f8cc8ad272abd43c8bb96192cdd8ccbcf15b29c175bdcda66"
+      },
+      {
+        "id": "0x2f0a80358fd5c5c24fe7f4b19cfa02497aa17ed5a0a67d5395da97559998c9db-419",
+        "rail": "Vessel · Pot",
+        "kind": "funding",
+        "title": "Vessel funded",
+        "detail": "Domain & tools",
+        "amount": "220",
+        "asset": "cNGN",
+        "from": null,
+        "to": null,
+        "txHash": "0x2f0a80358fd5c5c24fe7f4b19cfa02497aa17ed5a0a67d5395da97559998c9db",
+        "blockNumber": 84558637,
+        "tagged": true,
+        "tagCodes": [
+          "celo_ea3016c702c6"
+        ],
+        "proof": "/api/proof/0x2f0a80358fd5c5c24fe7f4b19cfa02497aa17ed5a0a67d5395da97559998c9db"
+      },
+      {
+        "id": "textile:swap:0xbde9",
+        "rail": "Textile corridor",
+        "kind": "conversion",
+        "title": "1 USDT → 1,452.555189 cNGN",
+        "detail": "the conversion that funded the vendor",
+        "amount": "1452.555189",
+        "asset": "cNGN",
+        "from": "0x9EBDEB2b8A0D1cD3aBFcA49D78FFA281DE02Aaf6",
+        "to": "0xa9aa0a64769cbed4d3b1ceb4df01cde915c235b3",
+        "txHash": "0xbde9d782676ce0a68005f85f9001c0d8bca599d873c0b98c3ab0d1a25216739c",
+        "blockNumber": 84521251,
+        "tagged": true,
+        "tagCodes": [
+          "celo_ea3016c702c6"
+        ],
+        "proof": "/api/proof/0xbde9d782676ce0a68005f85f9001c0d8bca599d873c0b98c3ab0d1a25216739c",
+        "note": "Signed before the tag existed; kept as the corridor's onchain proof."
+      }
+    ]
+  },
+  "note": "Captured with execute:false. The runtime signs only when execute:true; the signing path is the same one that produced the Fix 1 spend. No balance moved during this capture."
+}

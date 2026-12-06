@@ -162,6 +162,36 @@ All UI writes use one `tagged()` helper and carry `celo_ea3016c702c6`. The phone
 390×844 loads with **zero console errors**; clicking the deliberate 401 branch logs the
 expected browser 401 resource message.
 
+### Agent runtime, ledger, and proofs
+
+Four live endpoints make the agent's decision and the record inspectable, not just
+described. All are on `https://pot-delta-sooty.vercel.app`.
+
+| Endpoint | What it returns | Proof |
+|---|---|---|
+| `POST /api/agent/quote` `{ task }` | allow/deny, the exact reason, amount, recipient, and every check — **before** anything is signed | below |
+| `POST /api/agent/run` `{ task, execute? }` | the same quote, then (only with `execute: true`) a payment or an approval request | below |
+| `GET /api/ledger` | every rail in one list: Pot spends, Altana session, x402 settlement, Textile conversion and refusal | [`deployments/agent-runtime.json`](deployments/agent-runtime.json) |
+| `GET /api/proof/:tx` · `GET /api/receipt/:tx` | tag verdict and decoded call for any transaction | [`deployments/agent-runtime.json`](deployments/agent-runtime.json) |
+
+Live capture, signed as Self 267 (`deployments/agent-runtime.json`):
+
+| Task | HTTP | Decision | Amount |
+|---|---|---|---|
+| `renew the domain` | 200 | **allowed** | 20 cNGN → Domain & tools |
+| `renew the design tool` | 200 | **refused, `OverCap`** | 90 cNGN against 60 remaining |
+| `run payday` | 200 | **allowed** | 30 cNGN → Contractor |
+| unsigned `run` | 401 | `self_agent_required` | — |
+
+The ledger returns 12 rows, 8 tagged, 3 untagged by design (relay- or
+facilitator-broadcast), 1 recorded refusal, 0 unverified. `/api/proof` reports
+`valid: true` for the Fix 1 spend and `valid: false` for the facilitator's x402
+settlement, which is the honest answer.
+
+Execution is opt-in (`execute: true`) so a judge can exercise the runtime without
+moving the demo's balance; the capture above used `execute: false` and moved
+nothing. The signing path is the same tagged `sendTagged()` used by Fix 1.
+
 ---
 
 ### Agent Vault — attempted, not claimed

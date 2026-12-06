@@ -6,6 +6,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { celo } from "viem/chains";
 import { potAbi } from "./abi";
 import { TAG, withTag, readTag } from "./tag";
+import { TASKS, type Action } from "./plan";
 
 export const POT = (process.env.POT_ADDRESS || "0xdf97446ccb8dd646ee603a5fad685376258606d9") as `0x${string}`;
 export const MEMBER = (process.env.MEMBER_ADDRESS || "0x08737edBC879D641B0Fdb687C36125eD6199C9a6") as `0x${string}`;
@@ -200,4 +201,49 @@ export async function getPayday() {
     getActivity(),
   ]);
   return { cap: cngn(cap), spent: cngn(spent), allowed, payee: PAYEE, amount: "30.000000", receipts: activity.filter((a) => a.title === "Payday" && a.to?.toLowerCase() === PAYEE.toLowerCase()) };
+}
+
+// --- agent runtime -------------------------------------------------------
+// The policy layer (lib/policy.ts) decides; these two functions sign.
+// Both go through sendTagged, so every Vessel-signed tx carries the tag.
+
+export type PlanReceipt = {
+  ok: boolean;
+  action: Action;
+  amount: string;
+  txHash: string;
+  error: string | null;
+};
+
+export async function executePlan(action: Action): Promise<PlanReceipt> {
+  const t = TASKS[action];
+  if (t.kind === "pay") {
+    const data = encodeFunctionData({ abi: potAbi, functionName: "pay", args: [PAYEE, t.amount, memo(t.memo)] });
+    const result = await sendTagged("agent", data);
+    return {
+      ok: result.status === "success",
+      action,
+      amount: cngn(t.amount),
+      txHash: result.hash,
+      error: result.status === "success" ? null : await revertReason(data),
+    };
+  }
+  const data = encodeFunctionData({ abi: potAbi, functionName: "spend", args: [MEMBER, VENDOR, t.amount, memo(t.memo)] });
+  const result = await sendTagged("agent", data);
+  return {
+    ok: result.status === "success",
+    action,
+    amount: cngn(t.amount),
+    txHash: result.hash,
+    error: result.status === "success" ? null : await revertReason(data),
+  };
+}
+
+export async function requestPlan(action: Action): Promise<{ requestId: string | null; txHash: string; amount: string }> {
+  const t = TASKS[action];
+  const to = t.toKey === "payee" ? PAYEE : VENDOR;
+  const data = encodeFunctionData({ abi: potAbi, functionName: "requestSpend", args: [MEMBER, to, t.amount, memo(t.memo)] });
+  const result = await sendTagged("agent", data);
+  const requested = parseEventLogs({ abi: potAbi, eventName: "ApprovalRequested", logs: result.receipt.logs });
+  return { requestId: requested[0]?.args.id || null, txHash: result.hash, amount: cngn(t.amount) };
 }
