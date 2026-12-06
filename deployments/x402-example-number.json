@@ -1,0 +1,45 @@
+{
+  "capturedAt": "2026-12-06T03:24:05.537Z",
+  "purpose": "Raw refusal of the literal example recipient 08021234567, cited by README and deployments/x402-settlement.json.",
+  "url": "https://agents.abapays.com/api/pay/x402",
+  "request": {
+    "serviceID": "airtel",
+    "serviceCategory": "AIRTIME",
+    "network": "AIRTEL",
+    "billersCode": "08021234567",
+    "nairaAmount": 50,
+    "token": "USDT",
+    "blockchain": "CELO",
+    "wallet_address": "0x5AEADD9Da2Ba4cee68bB489036FFB6851D09A22d"
+  },
+  "httpStatus": 400,
+  "responseHeaders": {
+    "access-control-allow-headers": "Content-Type, Authorization, X-PAYMENT, x-wallet-address, x-wallet-signature, x-wallet-timestamp, x-wallet-siwe",
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-origin": "*",
+    "access-control-max-age": "86400",
+    "cache-control": "public, max-age=0, must-revalidate",
+    "content-security-policy-report-only": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:; base-uri 'self'; form-action 'self'",
+    "content-type": "application/json",
+    "cross-origin-opener-policy": "same-origin-allow-popups",
+    "date": "Sun, 06 Dec 2026 03:24:05 GMT",
+    "permissions-policy": "camera=(), microphone=(), geolocation=()",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "server": "Vercel",
+    "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+    "transfer-encoding": "chunked",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "on",
+    "x-matched-path": "/api/pay/x402",
+    "x-vercel-cache": "MISS",
+    "x-vercel-id": "lhr1::iad1::f74n5-1796527443259-2943e3182c92"
+  },
+  "rawBody": "{\"x402Version\":2,\"success\":false,\"retryable\":false,\"errorCode\":\"EXAMPLE_NUMBER\",\"error\":\"That looks like an example phone number (e.g. from AbaPay's docs), not a real recipient. Use the recipient's actual number. Nothing was charged.\"}",
+  "parsed": {
+    "x402Version": 2,
+    "success": false,
+    "retryable": false,
+    "errorCode": "EXAMPLE_NUMBER",
+    "error": "That looks like an example phone number (e.g. from AbaPay's docs), not a real recipient. Use the recipient's actual number. Nothing was charged."
+  }
+}

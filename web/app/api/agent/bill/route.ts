@@ -5,9 +5,9 @@ export const runtime = "nodejs";
 
 const DELIVERY = {
   status: "SUCCESS",
-  requestId: "202612050534olza1uh0tmsu",
-  txHash: "0xe5cfe1d6734127f15e3c29f7adbed002f1ffdfc26854807521d4201a73b683e8",
-  note: "Real AbaPay Airtel 100 NGN bill delivered earlier; this gate serves its receipt. It is not a new bill.",
+  requestId: "202612051953gkbra8yvbukv",
+  txHash: "0xfecfee0debec359e3e84e189a0d898c3d732257490e39c0ecff510bdea99fd5f",
+  note: "This endpoint quotes a live AbaPay 402 challenge; the 50 NGN Airtel bill shown here was settled by the agent's live Altana Session B (wallet 0x5AEADD9Da2Ba4cee68bB489036FFB6851D09A22d), not by this request.",
 };
 
 export async function POST(req: Request) {

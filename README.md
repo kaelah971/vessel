@@ -119,7 +119,10 @@ Self Agent ID decides which agents get served, paid or limited, with payments th
 - Signed as **Self Agent ID 267** (`0x929Eb2079a5CA73D401C5906A294984Dd924Dc57`):
   - `POST /api/agent/spend` → **200**, price **20 cNGN**.
   - `POST /api/agent/bill` → **200**, AbaPay upstream **402**, price **74,260 USDT atomic**
-    (**0.07426 USDT**), payTo `0x5df8…032C`.
+    (**0.07426 USDT**) for 100 NGN, payTo `0x5df8…032C`.
+  - Live re-check on 6 Dec 2026, 50 NGN Airtel: **200**, upstream **402**, price
+    **37,630 atomic** (**0.03763 USDT**), delivery = the fresh Session B receipt.
+    Capture: [`deployments/x402-gate-402-v2.json`](deployments/x402-gate-402-v2.json).
 - Proof: `isVerified: true`, `hasHumanProof: true`, fresh until **2027-12-05**, strength
   **100 / passport**. Full response in `deployments/self-evidence.json`.
 
@@ -133,16 +136,17 @@ Session B settled a fresh, real Airtel **50 NGN** bill through
 - Paid **0.03763 USDT** (`37,630` atomic) from the Altana wallet to payTo `0x5df8…032C`
 - Recipient `8021234567` — the same Airtel demo line as `08021234567`, without
   the Nigerian trunk prefix. AbaPay's guard rejects the literal `08021234567`
-  as an example string with HTTP 400 `EXAMPLE_NUMBER` before any 402; the
-  10-digit form quotes and settles normally.
+  as an example string with HTTP 400 `EXAMPLE_NUMBER` before any 402; the raw
+  refusal is in [`deployments/x402-example-number.json`](deployments/x402-example-number.json).
+  The 10-digit form quotes and settles normally.
 - The settlement is broadcast by the x402 facilitator, not the agent wallet, so
   it carries no ERC-8021 suffix. The facilitator payment is authorised by the
   live Session B key.
 
 This replaces the earlier `202612050534olza1uh0tmsu` receipt; both the request
 id and settlement tx differ. Evidence:
-[`deployments/x402-gate.json`](deployments/x402-gate.json),
-[`deployments/x402-gate-402.json`](deployments/x402-gate-402.json),
+[`deployments/x402-example-number.json`](deployments/x402-example-number.json),
+[`deployments/x402-gate-402-v2.json`](deployments/x402-gate-402-v2.json),
 [`deployments/x402-settlement.json`](deployments/x402-settlement.json).
 
 ### UI
