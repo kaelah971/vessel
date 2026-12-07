@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PENDING_REQUEST } from "@/lib/personas";
+import { signSpend } from "@/lib/seat-sign";
 import { ArrowUpRight, ChevronRight, CloseIcon } from "./icons";
 
 export default function SpendSheet({
@@ -13,6 +14,8 @@ export default function SpendSheet({
   preview = false,
   judge = false,
   vault,
+  secure = false,
+  member,
 }: {
   open: boolean;
   onClose: () => void;
@@ -21,6 +24,8 @@ export default function SpendSheet({
   preview?: boolean;
   judge?: boolean;
   vault?: string;
+  secure?: boolean;
+  member?: string;
 }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<any>(null);
@@ -32,17 +37,18 @@ export default function SpendSheet({
     setBusy(true);
     setResult(null);
     try {
+      const auth = secure && vault ? await signSpend(vault, "domain", member ?? "") : undefined;
       const r = await fetch("/api/spend", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "domain", vault }),
+        body: JSON.stringify({ action: "domain", vault, auth }),
       });
       const j = await r.json();
       const next = { ...j, action: "domain" };
       setResult(next);
       onDone(next);
     } catch (e: any) {
-      setResult({ action: "domain", ok: false, error: e?.message || "failed" });
+      setResult({ action: "domain", ok: false, error: e?.shortMessage || e?.message || "failed" });
     }
     setBusy(false);
   }
@@ -80,7 +86,7 @@ export default function SpendSheet({
         <div className="mt-4 flex flex-col gap-2">
           <button
             onClick={runDomain}
-            disabled={busy || preview || judge}
+            disabled={busy || preview || judge || (secure && !member)}
             className="focus-ring flex items-center gap-3 rounded-[22px] bg-white p-4 text-left ring-1 ring-black/[0.04] transition hover:bg-white/70 disabled:opacity-60"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-mint text-[15px] font-semibold text-[#1F6B4A]">
@@ -161,7 +167,9 @@ export default function SpendSheet({
             ? "Judge walkthrough · no transaction will be sent"
             : preview
               ? "Preview workspace · no transaction will be sent"
-              : "Quoted against the chain before signing · tagged celo_ea3016c702c6"}
+              : secure
+                ? "The spender wallet signs this spend · tagged celo_ea3016c702c6"
+                : "Quoted against the chain before signing · tagged celo_ea3016c702c6"}
         </p>
       </div>
     </div>

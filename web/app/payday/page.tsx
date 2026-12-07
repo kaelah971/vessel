@@ -6,6 +6,7 @@ import AppShell from "@/components/app-shell";
 import PaydayButton from "@/components/payday-button";
 import { ArrowDownLeft } from "@/components/icons";
 import { useVessel } from "@/components/use-vessel";
+import { MERIDIAN_VAULT } from "@/lib/constants";
 import { Workspace, getActiveWorkspace } from "@/lib/workspaces";
 
 const AMOUNT = "30.00";
@@ -21,6 +22,7 @@ export default function PaydayPage() {
 
   const onchain = Boolean(workspace?.onchain && workspace.vault);
   const vault = onchain ? (workspace?.vault as string) : undefined;
+  const secure = Boolean(vault && vault.toLowerCase() !== MERIDIAN_VAULT.toLowerCase());
   const live = state && (!vault || state.pot.toLowerCase() === vault.toLowerCase()) ? state : null;
   const cap = Number(live?.payday.cap ?? 0);
   const spent = Number(live?.payday.spent ?? 0);
@@ -60,11 +62,18 @@ export default function PaydayPage() {
         <PaydayButton
           vault={vault}
           active={active}
+          secure={secure}
+          owner={workspace?.ownerAddress}
           onDone={(result) => {
             if (result?.ok) applyPayday(result.amount, result.hash);
             else reload();
           }}
         />
+        {secure && (
+          <p className="mt-2 text-center text-[10px] text-white/35">
+            The owner wallet signs this payday for this workspace.
+          </p>
+        )}
       </section>
 
       <section className="mt-3 grid grid-cols-3 gap-2">

@@ -2,16 +2,21 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { signPayday } from "@/lib/seat-sign";
 import { getActiveWorkspace } from "@/lib/workspaces";
 
 export default function PaydayButton({
   vault,
   active = true,
   onDone,
+  secure = false,
+  owner,
 }: {
   vault?: string;
   active?: boolean;
   onDone?: (result?: any) => void;
+  secure?: boolean;
+  owner?: string;
 }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<any>(null);
@@ -34,17 +39,18 @@ export default function PaydayButton({
     setBusy(true);
     setResult(null);
     try {
+      const auth = secure && vault ? await signPayday(vault, owner ?? "") : undefined;
       const r = await fetch("/api/payday", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ vault }),
+        body: JSON.stringify({ vault, auth }),
       });
       const j = await r.json();
       setResult(j);
       if (j.ok) onDone?.(j);
       router.refresh();
     } catch (e: any) {
-      setResult({ error: e?.message || "failed" });
+      setResult({ error: e?.shortMessage || e?.message || "failed" });
     }
     setBusy(false);
   }

@@ -9,6 +9,7 @@ import SpendSheet from "@/components/spend-sheet";
 import Tiles, { Tile } from "@/components/tiles";
 import { ArrowUpRight, ChevronRight, ShieldIcon } from "@/components/icons";
 import { getPersona, Persona, readPersonaId } from "@/lib/personas";
+import { MERIDIAN_VAULT } from "@/lib/constants";
 import { Workspace, getActiveWorkspace, shortAddress } from "@/lib/workspaces";
 import { useVessel, VesselState } from "@/components/use-vessel";
 
@@ -44,6 +45,7 @@ export default function AppHome() {
 
   const onchain = Boolean(workspace?.onchain && workspace.vault);
   const vault = onchain ? (workspace?.vault as string) : undefined;
+  const secure = Boolean(vault && vault.toLowerCase() !== MERIDIAN_VAULT.toLowerCase());
   const live = state && vault && state.pot.toLowerCase() === vault.toLowerCase() ? state : null;
   const activated = Boolean(onchain && live && num(live.card.cap) > 0);
 
@@ -228,6 +230,8 @@ export default function AppHome() {
             preview={preview}
             judge={judge}
             vault={vault}
+            secure={secure}
+            member={state.member}
           />
         </>
       )}

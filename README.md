@@ -46,7 +46,7 @@ Vessel holds the team's money, buys what the team needs inside the rules the own
 ### Make your own Vessel
 
 1. Open [`/create`](https://heyvessel.vercel.app/create) and connect a Celo wallet with about 0.5 CELO for gas.
-2. Name the workspace and add at least one teammate. The factory deploys a `Vessel` owned by your wallet and records it against your address. Open `/setup` to set the spender, vendor, contractor, card and payday caps, then fund it from the owner wallet’s cNGN.
+2. Name the workspace and add at least one teammate. The factory deploys a `Vessel` owned by your wallet and records it against your address. Open `/setup` to set the spender, vendor, contractor, card and payday caps. Fund it from the owner wallet’s cNGN, or claim 20 cNGN of demo credit if you do not have cNGN yet.
 3. Open [`/who`](https://heyvessel.vercel.app/who) and press **Find my workspaces**. The app reads `workspacesOf(owner)` from the factory and shows the new Vessel. The public read-only view is `/w/<factory workspace id>`.
 
 **Meridian Studio is active:** 80 cNGN funded, a 40 cNGN card cap, a 30 cNGN payday cap, and the Vessel's own agent. A 20 cNGN card payment and a 30 cNGN payday are already on its receipt trail, leaving 30 cNGN. Its public read-only view is [`/w/0x06f8970f87e01f3e562afda9e9f950f6621ce9e4b3d660316cafd8e395448e5e`](https://heyvessel.vercel.app/w/0x06f8970f87e01f3e562afda9e9f950f6621ce9e4b3d660316cafd8e395448e5e). A newly created Vessel still needs the same funding and policy setup, and `/create` does not guide that yet. Without a connected wallet, `/create` still produces a local preview. One create used 1.84M gas, about 0.37 CELO at current Celo prices.
@@ -215,7 +215,7 @@ Without the keys the app still reads the live Vessel; write routes return an err
 
 ## What is not shipped yet
 
-- cNGN onramp: `/setup` can fund a Vessel from the owner wallet’s existing cNGN, but the app does not buy cNGN or bridge it for the owner. Seat authentication beyond the owner wallet is also not built; the spender, vendor and contractor addresses are assigned in `/setup`.
+- A real cNGN onramp: `/setup` funds from the owner wallet’s cNGN or a one-time 20 cNGN demo credit; it does not buy cNGN with fiat or CELO. On non-demo workspaces, a spend needs the spender wallet’s signature and payday needs the owner wallet’s signature. The finance seat still uses the owner wallet because the Vessel has no separate finance authority.
 - A passkey Altana grant: the live grant used the private-key path.
 - A fresh Textile swap: the current wallets are below the minimums.
 - A Self-nullifier approval and an identity-derived limit.

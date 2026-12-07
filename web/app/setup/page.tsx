@@ -42,6 +42,7 @@ export default function SetupPage() {
   const [fundAmount, setFundAmount] = useState("20");
 
   const [busy, setBusy] = useState<"policy" | "fund" | null>(null);
+  const [faucetting, setFaucetting] = useState(false);
   const [step, setStep] = useState("");
   const [error, setError] = useState("");
   const [policyDone, setPolicyDone] = useState(false);
@@ -140,6 +141,34 @@ export default function SetupPage() {
     }
     setBusy(null);
     setStep("");
+  }
+
+  async function claimDemoCredit() {
+    if (!vault) return;
+    setFaucetting(true);
+    setError("");
+    setFunded(false);
+    try {
+      const r = await fetch("/api/faucet", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ vault }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Could not claim demo credit.");
+      for (let i = 0; i < 20; i++) {
+        const s = await loadVaultState(vault, true);
+        if (s && Number(s.balance) > 0) {
+          setState(s);
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+      setFunded(true);
+    } catch (e: any) {
+      setError(e?.shortMessage || e?.message || "Could not claim demo credit.");
+    }
+    setFaucetting(false);
   }
 
   async function fund() {
@@ -354,6 +383,23 @@ export default function SetupPage() {
           <p className="mt-2 text-center text-[9px] text-ink/25">
             cNGN {shortAddress(CNGN)} · the same token the demo Vessel uses
           </p>
+
+          {Number(state?.balance ?? 0) === 0 && (
+            <div className="mt-4 border-t border-line pt-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">No cNGN yet?</p>
+              <button
+                type="button"
+                onClick={claimDemoCredit}
+                disabled={!policyActive || busy !== null || faucetting}
+                className="focus-ring mt-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-mint px-4 py-3 text-[12px] font-semibold text-[#1F6B4A] disabled:opacity-50"
+              >
+                {faucetting ? "Claiming demo credit…" : "Claim 20 cNGN demo credit"}
+              </button>
+              <p className="mt-2 text-center text-[10px] leading-relaxed text-ink/35">
+                Demo treasury money, one claim per workspace. This is not a fiat onramp.
+              </p>
+            </div>
+          )}
         </section>
 
         <div className="mx-4 mt-4 flex items-center justify-between gap-3">
