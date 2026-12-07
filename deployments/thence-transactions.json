@@ -1,0 +1,46 @@
+{
+  "owner": "0xdbfA535e6E0f77ff68e941eB52a9A3D9224D8838",
+  "vault": "0xeAEC607917A5412F6f71C9ea5e0D6c84A8246836",
+  "bright": {
+    "address": "0x1a39071b7B226898f4aE93994Cc92c1E9E2b7A0A",
+    "keyFile": ".keys/bright.key",
+    "cngn": "30"
+  },
+  "spend": {
+    "amount": "20",
+    "tx": "0x4efebfe1d4fe729b5dfe0535f5022e6b4309b847d3d6f1e9eb047f8728748599"
+  },
+  "payday": {
+    "amount": "30",
+    "tx": "0xd048bafabf1f8bea5b134ce55b42067f3f6f23ebbdf526b0e16026fc4b3cbd02"
+  },
+  "refusal": {
+    "requestedAmount": "90",
+    "reason": "unexpected success",
+    "requestId": "0xd5c5dfdbe3e4475df53d8aea5115a7d0cc1bcea01099902716cd2b54ec8dac0f",
+    "requestTx": "0x990c2638910e3d1f8838a426515099f70069298a2484377f3af74bf843aae94f",
+    "approveTx": "0xfd3892e9c4e2e140571c0376c168f822e91e42b54af865be9e542f382eff7df6",
+    "retryTx": "0x32c6c7e4bcd494b60ebc7d72ec25327cdf4a048204b5171f7037b7a0c0c42f1e"
+  },
+  "final": {
+    "balance": "4226.652494",
+    "card": {
+      "cap": "20",
+      "active": true
+    },
+    "spent": "0",
+    "remaining": "20",
+    "paydayCap": "1000",
+    "paydaySpent": "30",
+    "payeeOk": true,
+    "ownerCelo": "2.372555723136328435"
+  },
+  "completedAt": "2026-12-07T17:50:56.705Z",
+  "refusalCheck": {
+    "amount": "90",
+    "reason": "Execution reverted for an unknown reason.",
+    "capLowTx": "0xfc671a68d9f02d11af17510ac0f0b22a081197054228e86a0e830390a670d5ba",
+    "resetTx": "0x533264d0366b8dae74692ace825c00aa186426da2b82f3ed5139ad97a739318e",
+    "at": "2026-12-07T17:51:56.455Z"
+  }
+}

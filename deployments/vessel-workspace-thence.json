@@ -36,7 +36,7 @@
   },
   "funded": "60",
   "vendor": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
-  "payee": "0x09455A618c25d8d14Bcc254Ab2d114f41F49328d",
+  "payee": "0x1a39071b7B226898f4aE93994Cc92c1E9E2b7A0A",
   "tag": "celo_ea3016c702c6",
   "steps": {
     "createWorkspace": "0xdc1d32e29b8248ad29d3b34c4bcdddfdaaa01edc111bf2e33c7a630718d06ed0",
@@ -53,5 +53,16 @@
     "setCard": "0xd2b63d19db632685bf472e0a4e1f27fe6f85b62ef66c8a925ffed2b4156c830d",
     "setPaydayCap": "0xc68a6c407c9041f7d938cdd14800164bfd8ef8b2bd0ee3bdd43c5f498942fb9e",
     "at": "2026-12-07T17:39:42.535Z"
+  },
+  "bright": {
+    "address": "0x1a39071b7B226898f4aE93994Cc92c1E9E2b7A0A",
+    "keyFile": ".keys/bright.key"
+  },
+  "transactions": {
+    "spend": "0x4efebfe1d4fe729b5dfe0535f5022e6b4309b847d3d6f1e9eb047f8728748599",
+    "payday": "0xd048bafabf1f8bea5b134ce55b42067f3f6f23ebbdf526b0e16026fc4b3cbd02",
+    "refusalRequest": "0x990c2638910e3d1f8838a426515099f70069298a2484377f3af74bf843aae94f",
+    "approve": "0xfd3892e9c4e2e140571c0376c168f822e91e42b54af865be9e542f382eff7df6",
+    "retry": "0x32c6c7e4bcd494b60ebc7d72ec25327cdf4a048204b5171f7037b7a0c0c42f1e"
   }
 }
