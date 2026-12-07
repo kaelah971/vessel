@@ -1,97 +1,201 @@
-"use client";
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import SelfGateButton from "@/components/self-gate-button";
+import { ArrowUpRight, CardIcon, CheckIcon, TrendIcon } from "@/components/icons";
 
-type State = any;
-
-export default function TeamPage() {
-  const [state, setState] = useState<State>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [result, setResult] = useState<any>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      const r = await fetch("/api/state", { cache: "no-store" });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error || "state failed");
-      setState(j); setError(null);
-    } catch (e: any) { setError(e?.message || "state failed"); }
-  }, []);
-
-  useEffect(() => {
-    load();
-    const t = setInterval(load, 5000);
-    return () => clearInterval(t);
-  }, [load]);
-
-  async function run(action: "domain" | "design") {
-    setBusy(action); setResult(null); setError(null);
-    try {
-      const r = await fetch("/api/spend", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action }) });
-      const j = await r.json();
-      setResult({ action, ...j });
-      await load();
-    } catch (e: any) { setError(e?.message || "spend failed"); }
-    setBusy(null);
-  }
-
-  if (!state) return <p className="text-sm text-black/60">Loading onchain state…</p>;
-
+export default function Landing() {
   return (
-    <div className="space-y-8">
-      <section>
-        <p className="text-xs font-semibold uppercase tracking-widest text-black/50">Team money</p>
-        <div className="mt-2 flex items-end gap-2">
-          <h1 className="text-4xl font-black">{state.balance}</h1>
-          <span className="pb-1 text-sm font-semibold">cNGN</span>
-        </div>
-        <p className="mt-1 text-sm text-black/60">Vessel · <span className="mono">Pot contract {state.pot}</span> · live from Celo</p>
-      </section>
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-forest text-white">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_520px_at_78%_-10%,rgba(201,248,106,0.20),transparent_60%),radial-gradient(700px_400px_at_10%_110%,rgba(201,248,106,0.10),transparent_60%)]"
+      />
 
-      <section className="rounded-lg border border-black/10 bg-white p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-black/50">Sam’s card</p>
-            <p className="mt-1 text-lg font-bold">{state.card.cap} cNGN / {state.card.periodDays} days</p>
+      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 pb-10 pt-6 sm:px-10">
+        <header className="flex items-center justify-between">
+          <Link href="/" className="focus-ring flex items-center gap-2.5 rounded-full">
+            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-lime text-forest">
+              <span className="h-3 w-3 rounded-[3px] bg-forest" />
+            </span>
+            <span className="text-[17px] font-semibold tracking-[-0.02em]">Vessel</span>
+            <span className="ml-1 rounded-full border border-white/15 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-white/55">
+              demo
+            </span>
+          </Link>
+
+          <div className="flex items-center gap-4">
+            <span className="hidden items-center gap-1.5 text-[11px] text-white/45 sm:flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-lime" /> live on Celo
+            </span>
+            <Link
+              href="/who"
+              className="focus-ring rounded-full bg-lime px-4 py-2 text-[12px] font-semibold text-forest transition hover:bg-[#d7ff85]"
+            >
+              Enter demo
+            </Link>
           </div>
-          <span className={`rounded-full px-2 py-1 text-xs font-semibold ${state.card.active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>{state.card.active ? "active" : "inactive"}</span>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-          <div className="rounded bg-black/[0.03] p-3"><p className="text-black/50">Remaining</p><p className="text-xl font-bold">{state.card.remaining}</p></div>
-          <div className="rounded bg-black/[0.03] p-3"><p className="text-black/50">Spent</p><p className="text-xl font-bold">{state.card.spent}</p></div>
-        </div>
-        <p className="mt-3 text-sm text-black/60">Vendor allowlist: <span className="font-semibold text-black">{state.card.allowed ? "Domain & tools" : "not allowed"}</span></p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <button onClick={() => run("domain")} disabled={!!busy} className="rounded bg-black px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">{busy === "domain" ? "Paying…" : "Renew the domain · 20"}</button>
-          <button onClick={() => run("design")} disabled={!!busy} className="rounded border border-black/20 bg-white px-4 py-3 text-sm font-semibold disabled:opacity-40">{busy === "design" ? "Trying…" : "Renew the design tool · 90"}</button>
-        </div>
-        {error && <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
-        {result?.ok && <div className="mt-4 rounded border border-green-300 bg-green-50 p-3 text-sm"><p className="font-semibold">Paid {result.amount} cNGN.</p><a href={`https://celoscan.io/tx/${result.hash}`} target="_blank" className="mono break-all text-green-900">{result.hash}</a></div>}
-        {result && !result.ok && result.error && <div className="mt-4 rounded border border-red-400 bg-red-50 p-3 text-sm text-red-900"><p className="text-base font-bold">Refused onchain: {result.error}</p><p className="mt-1">{result.amount} cNGN is over the card’s remaining {state.card.remaining} cNGN. No funds moved.</p><a href={`https://celoscan.io/tx/${result.hash}`} target="_blank" className="mono break-all">{result.hash}</a>{result.requestId && <p className="mt-2"><Link href={`/approve/${result.requestId}`} className="font-semibold">Owner approval needed →</Link></p>}</div>}
-      </section>
+        </header>
 
-      <section className="rounded-lg border border-black/10 bg-white p-5">
-        <p className="text-xs font-semibold uppercase tracking-widest text-black/50">Self Agent ID gate</p>
-        <p className="mt-1 text-sm text-black/60">No Self ID, no price, no service. This is the unsigned branch.</p>
-        <SelfGateButton />
-      </section>
+        <main className="grid flex-1 items-center gap-12 py-12 md:grid-cols-[1.05fr_0.95fr] md:py-16">
+          <section className="max-w-xl">
+            <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-white/45">
+              <span className="h-px w-6 bg-white/25" /> team money, onchain
+            </p>
 
-      <section>
-        <div className="flex items-baseline justify-between"><h2 className="text-lg font-bold">Activity</h2><span className="text-xs text-black/50">Vessel events · no database</span></div>
-        <div className="mt-3 divide-y divide-black/10 rounded-lg border border-black/10 bg-white">
-          {state.activity.length === 0 && <p className="p-4 text-sm text-black/50">No Vessel events yet.</p>}
-          {state.activity.map((a: any) => (
-            <div key={a.id} className="p-4">
-              <div className="flex items-start justify-between gap-4"><p className="text-sm font-semibold">{a.title}</p>{a.amount && <p className="text-sm font-bold">{a.amount} cNGN</p>}</div>
-              <p className="mt-1 text-sm text-black/60">{a.detail}</p>
-              <p className="mt-1 text-xs text-black/45">{a.actor} · block {a.blockNumber}</p>
-              <a href={`https://celoscan.io/tx/${a.txHash}`} target="_blank" className="mono mt-1 block break-all text-xs text-black/50">{a.txHash}</a>
+            <h1 className="mt-5 text-[44px] font-semibold leading-[0.98] tracking-[-0.05em] sm:text-[62px]">
+              Empower your
+              <br />
+              team&apos;s <span className="text-lime">money.</span>
+            </h1>
+
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/55">
+              One pot. One agent. A card for buying, a payday for paying people — inside rules the
+              owner sets and the chain enforces.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                href="/who"
+                className="focus-ring group flex items-center gap-2 rounded-full bg-lime px-5 py-3 text-[13px] font-semibold text-forest transition hover:bg-[#d7ff85]"
+              >
+                Enter demo workspace
+                <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+              <Link
+                href="/who"
+                className="focus-ring rounded-full border border-white/15 px-5 py-3 text-[13px] font-semibold text-white/70 transition hover:border-white/30 hover:text-white"
+              >
+                Choose a seat
+              </Link>
+            </div>
+
+            <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
+              <span>Altana session</span>
+              <span className="h-1 w-1 rounded-full bg-white/20" />
+              <span>Self agent 267</span>
+              <span className="h-1 w-1 rounded-full bg-white/20" />
+              <span>x402 · AbaPay</span>
+              <span className="h-1 w-1 rounded-full bg-white/20" />
+              <span>Textile FX</span>
+            </div>
+          </section>
+
+          <section className="relative mx-auto w-full max-w-[320px] animate-rise md:max-w-none">
+            <PhoneMock />
+          </section>
+        </main>
+
+        <section className="grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-3">
+          {[
+            ["01", "Card", "A limit and an allowlist. The agent spends inside them, or the chain refuses."],
+            ["02", "Approval", "Over the cap, nothing moves. The owner approves, then the agent retries."],
+            ["03", "Payday", "The same agent pays people — and every receipt names who authorised it."],
+          ].map(([n, title, body]) => (
+            <div key={n} className="flex gap-3">
+              <span className="mt-0.5 text-[10px] font-semibold tabular text-lime/70">{n}</span>
+              <div>
+                <p className="text-[12px] font-semibold text-white/80">{title}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-white/40">{body}</p>
+              </div>
             </div>
           ))}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function PhoneMock() {
+  return (
+    <div className="relative mx-auto w-[292px] rounded-[46px] border-[7px] border-[#050806] bg-[#050806] shadow-[0_50px_90px_-30px_rgba(0,0,0,0.8)]">
+      <div className="relative overflow-hidden rounded-[39px] bg-paper pb-6 text-ink">
+        <div className="flex items-center justify-between px-5 pb-1 pt-3 text-[9px] font-semibold text-ink/60">
+          <span>9:41</span>
+          <span className="flex items-center gap-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-ink/30" />
+            <span className="h-1.5 w-1.5 rounded-full bg-ink/30" />
+            <span className="h-2 w-4 rounded-[2px] border border-ink/30" />
+          </span>
         </div>
-      </section>
+
+        <div className="px-3.5 pt-2">
+          <div className="rounded-[26px] bg-[#101512] p-4 text-white">
+            <div className="flex items-center justify-between">
+              <span className="text-[7px] font-semibold uppercase tracking-[0.2em] text-white/40">
+                Your money
+              </span>
+              <span className="flex rounded-full bg-white/10 p-0.5 text-[7px] font-semibold">
+                <span className="rounded-full bg-white px-1.5 py-0.5 text-ink">TOTAL</span>
+                <span className="px-1.5 py-0.5 text-white/50">CARD</span>
+              </span>
+            </div>
+            <p className="mt-3 text-[30px] font-semibold leading-none tracking-[-0.05em]">
+              60<span className="text-white/30">.00</span>
+            </p>
+            <p className="mt-1 text-[7px] text-white/40">Team pot · live on Celo</p>
+            <div className="mt-3 flex gap-1.5">
+              {["Spend", "Send", "Rules"].map((label, i) => (
+                <span
+                  key={label}
+                  className={`rounded-full px-2 py-1 text-[7px] font-semibold ${
+                    i === 0 ? "bg-white text-ink" : "bg-white/10 text-white/60"
+                  }`}
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-2 grid grid-cols-3 gap-1.5">
+            {[
+              ["60", "Cash", "bg-lav"],
+              ["60", "Card left", "bg-mint"],
+              ["40", "Spent", "bg-butter"],
+            ].map(([value, label, tint]) => (
+              <div key={label} className={`rounded-[14px] ${tint} p-2`}>
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white/70">
+                  <span className="h-1.5 w-1.5 rounded-full bg-ink/40" />
+                </span>
+                <p className="mt-2 text-[13px] font-semibold tracking-[-0.03em]">{value}</p>
+                <p className="text-[6px] font-medium text-ink/45">{label}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-2 rounded-[18px] bg-white p-3">
+            <div className="flex items-center justify-between">
+              <p className="text-[9px] font-semibold">Activity</p>
+              <span className="text-[6px] font-semibold uppercase tracking-[0.16em] text-ink/30">
+                live
+              </span>
+            </div>
+            {[
+              ["Paid after approval", "Design tool · 90", "check"],
+              ["Card payment", "Domain · 20", "card"],
+              ["Payday", "Mateo · 30", "check"],
+            ].map(([title, sub, glyph]) => (
+              <div key={title} className="mt-2 flex items-center gap-2 border-t border-line pt-2 first:border-0 first:pt-0">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-mint text-[#1F6B4A]">
+                  {glyph === "check" ? <CheckIcon className="h-2.5 w-2.5" /> : <CardIcon className="h-2.5 w-2.5" />}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[7px] font-semibold">{title}</p>
+                  <p className="text-[6px] text-ink/40">{sub}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="absolute bottom-2 left-1/2 flex h-9 w-[76%] -translate-x-1/2 items-center justify-around rounded-full bg-white/95 shadow-[0_10px_20px_-8px_rgba(0,0,0,0.25)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-ink/30" />
+          <span className="h-1.5 w-1.5 rounded-full bg-ink/20" />
+          <span className="flex h-7 w-7 -translate-y-3 items-center justify-center rounded-full bg-forest text-lime ring-4 ring-paper">
+            <TrendIcon className="h-3 w-3" />
+          </span>
+          <span className="h-1.5 w-1.5 rounded-full bg-ink/20" />
+          <span className="h-1.5 w-1.5 rounded-full bg-ink/20" />
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getRequest } from "@/lib/chain";
+import AppShell from "@/components/app-shell";
 import ApproveButton from "@/components/approve-button";
+import { CheckIcon, ClockIcon } from "@/components/icons";
+import { getRequest } from "@/lib/chain";
 
 export const dynamic = "force-dynamic";
 
@@ -9,50 +10,91 @@ export default async function ApprovePage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const req = await getRequest(id);
   if (!req) notFound();
+
   return (
-    <div className="space-y-6">
-      <Link href="/" className="text-sm">← Team</Link>
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-black/50">Approval request</p>
-        <h1 className="mt-1 text-3xl font-black">{req.amount} cNGN</h1>
-        <p className="mt-1 text-sm text-black/60">1 of 1 approvals · owner is Ada</p>
-      </div>
-      <section className="rounded-lg border border-red-300 bg-red-50 p-5">
-        <p className="text-xs font-semibold uppercase tracking-widest text-red-700">Why it was refused</p>
-        <p className="mt-2 text-xl font-bold text-red-900">{req.reason}</p>
-        <p className="mt-1 text-sm text-red-800">
-          {req.amount} cNGN exceeds Sam’s remaining card balance of {req.remaining} cNGN. The chain refused the spend; no funds moved.
+    <AppShell title="Approval" backHref="/app" kicker="Vessel Studio">
+      <section className="rounded-[30px] bg-[#FBEEDB] p-5">
+        <div className="flex items-center justify-between">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9A6118]/70">Waiting on you</p>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/60 text-[#9A6118]">
+            <ClockIcon className="h-4 w-4" />
+          </span>
+        </div>
+        <p className="mt-2 text-[34px] font-semibold leading-none tracking-[-0.045em] text-[#6F450E]">
+          {req.amount}
+          <span className="ml-1 text-[12px] font-medium text-[#9A6118]/70">cNGN</span>
+        </p>
+        <p className="mt-2 text-[13px] font-semibold text-[#7A4C10]">Refused onchain · {req.reason}</p>
+        <p className="mt-1 text-[11px] leading-relaxed text-[#7A4C10]/70">
+          {req.amount} cNGN is over Sam&apos;s {req.remaining} cNGN remaining. Nothing moved. Approving
+          lets the agent retry once.
         </p>
       </section>
-      <section className="rounded-lg border border-black/10 bg-white p-5">
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          <div><dt className="text-black/50">Who</dt><dd className="font-semibold">Sam · {req.member}</dd></div>
-          <div><dt className="text-black/50">What</dt><dd className="font-semibold">Domain & tools · {req.to}</dd></div>
-          <div><dt className="text-black/50">Memo</dt><dd className="font-semibold">{req.memo}</dd></div>
-          <div><dt className="text-black/50">Status</dt><dd className="font-semibold">{req.executed ? "paid" : req.approved ? "approved, waiting for agent" : "waiting for owner"}</dd></div>
-        </dl>
-        <p className="mono mt-4 break-all text-xs text-black/50">request {req.id}</p>
+
+      <section className="mt-3 rounded-[30px] bg-white p-5 shadow-[0_14px_40px_-30px_rgba(8,23,15,0.55)]">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">Request</p>
+        <div className="mt-2 space-y-2 text-[11px]">
+          <Row k="Who" v={`Sam · ${short(req.member)}`} />
+          <Row k="To" v={`Domain & tools · ${short(req.to)}`} />
+          <Row k="Memo" v={req.memo} />
+          <Row k="Status" v={req.executed ? "paid" : req.approved ? "approved · waiting for agent" : "waiting for owner"} />
+        </div>
+        <p className="mt-3 truncate font-mono text-[9px] text-ink/25">{req.id}</p>
+
         {!req.executed && <ApproveButton id={req.id} />}
-        {req.executed && (
-          <div className="mt-5 rounded border border-green-300 bg-green-50 p-3 text-sm">
-            <p className="font-semibold">Paid once.</p>
-            {req.payoutHash && <a href={`https://celoscan.io/tx/${req.payoutHash}`} target="_blank" className="mono break-all">{req.payoutHash}</a>}
-          </div>
-        )}
       </section>
-      <section>
-        <h2 className="text-lg font-bold">Request trail</h2>
-        <div className="mt-3 divide-y divide-black/10 rounded-lg border border-black/10 bg-white">
-          {req.activity.length === 0 && <p className="p-4 text-sm text-black/50">No events yet.</p>}
-          {req.activity.map((a: any) => (
-            <div key={a.id} className="p-4">
-              <p className="text-sm font-semibold">{a.title}</p>
-              <p className="text-xs text-black/50">{a.actor}</p>
-              <a href={`https://celoscan.io/tx/${a.txHash}`} target="_blank" className="mono mt-1 block break-all text-xs text-black/50">{a.txHash}</a>
-            </div>
-          ))}
+
+      {req.executed && (
+        <section className="mt-3 flex items-start gap-3 rounded-[26px] bg-mint p-4 text-[#1F6B4A]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/60">
+            <CheckIcon className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold">Paid once.</p>
+            <p className="text-[11px] opacity-70">The retry is the only payment. The ledger names Ava.</p>
+            {req.payoutHash && (
+              <a href={`https://celoscan.io/tx/${req.payoutHash}`} target="_blank" className="mt-1 block truncate font-mono text-[9px] underline underline-offset-2">
+                {req.payoutHash}
+              </a>
+            )}
+          </div>
+        </section>
+      )}
+
+      <section className="mt-3 rounded-[30px] bg-white p-5 shadow-[0_14px_40px_-30px_rgba(8,23,15,0.55)]">
+        <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Request trail</h2>
+        <div className="mt-2">
+          {req.activity.length === 0 ? (
+            <p className="py-3 text-[12px] text-ink/40">No events yet.</p>
+          ) : (
+            req.activity.map((a: any, i: number) => (
+              <a
+                key={a.id}
+                href={`https://celoscan.io/tx/${a.txHash}`}
+                target="_blank"
+                className={`block py-3 ${i === req.activity.length - 1 ? "" : "border-b border-line"}`}
+              >
+                <p className="text-[13px] font-semibold">{a.title}</p>
+                <p className="text-[11px] text-ink/40">{a.actor}</p>
+                <p className="mt-1 truncate font-mono text-[9px] text-ink/25">{a.txHash}</p>
+              </a>
+            ))
+          )}
         </div>
       </section>
+    </AppShell>
+  );
+}
+
+function Row({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-ink/40">{k}</span>
+      <span className="truncate font-medium text-ink/75">{v}</span>
     </div>
   );
+}
+
+function short(value: string) {
+  return value.length > 16 ? `${value.slice(0, 6)}…${value.slice(-4)}` : value;
 }

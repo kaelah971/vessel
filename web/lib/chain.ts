@@ -7,6 +7,7 @@ import { celo } from "viem/chains";
 import { potAbi } from "./abi";
 import { TAG, withTag, readTag } from "./tag";
 import { TASKS, type Action } from "./plan";
+import { cached } from "./cache";
 
 export const POT = (process.env.POT_ADDRESS || "0xdf97446ccb8dd646ee603a5fad685376258606d9") as `0x${string}`;
 export const MEMBER = (process.env.MEMBER_ADDRESS || "0x08737edBC879D641B0Fdb687C36125eD6199C9a6") as `0x${string}`;
@@ -85,14 +86,21 @@ export type ActivityItem = {
 };
 
 export async function getActivity(): Promise<ActivityItem[]> {
-  // forno rejects eth_getLogs ranges over 5,000 blocks; walk the range.
+  return cached("activity", 12_000, loadActivity);
+}
+
+async function loadActivity(): Promise<ActivityItem[]> {
+  // forno rejects eth_getLogs ranges over 5,000 blocks; walk the range in
+  // parallel chunks so a cold read costs one round trip, not five.
   const latest = await publicClient.getBlockNumber();
-  const logs: any[] = [];
+  const ranges: Array<{ from: bigint; to: bigint }> = [];
   for (let from = DEPLOY_BLOCK; from <= latest; from += 5000n) {
-    const to = from + 4999n > latest ? latest : from + 4999n;
-    const chunk = await publicClient.getContractEvents({ address: POT, abi: potAbi, fromBlock: from, toBlock: to });
-    logs.push(...chunk);
+    ranges.push({ from, to: from + 4999n > latest ? latest : from + 4999n });
   }
+  const chunks = await Promise.all(
+    ranges.map(({ from, to }) => publicClient.getContractEvents({ address: POT, abi: potAbi, fromBlock: from, toBlock: to })),
+  );
+  const logs: any[] = chunks.flat();
   const items: ActivityItem[] = [];
   for (const log of logs) {
     const a: any = log.args || {};
@@ -115,6 +123,10 @@ export async function getActivity(): Promise<ActivityItem[]> {
 }
 
 export async function getState() {
+  return cached("state", 12_000, loadState);
+}
+
+async function loadState() {
   const [balance, cardRaw, spent, remaining, allowed, paydayCap, paydaySpent, payeeOk, agent, activity] = await Promise.all([
     publicClient.readContract({ address: POT, abi: potAbi, functionName: "balance" }),
     publicClient.readContract({ address: POT, abi: potAbi, functionName: "cards", args: [MEMBER] }),

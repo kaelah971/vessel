@@ -1,7 +1,77 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root { color-scheme: light; }
-body { background: #f7f7f4; color: #171712; }
-a { text-decoration: underline; }
-.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+:root {
+  color-scheme: light;
+  --paper: #f1f1ec;
+  --ink: #0c0f0d;
+  --forest: #08170f;
+  --lime: #c9f86a;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  font: inherit;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* The app column sits on a soft studio backdrop on wide screens. */
+.studio {
+  background:
+    radial-gradient(900px 500px at 50% -10%, rgba(201, 248, 106, 0.22), transparent 60%),
+    linear-gradient(180deg, #dfe3d9 0%, #eceee7 45%, #e3e6dd 100%);
+}
+
+.hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(12, 15, 13, 0.12) 0px,
+    rgba(12, 15, 13, 0.12) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

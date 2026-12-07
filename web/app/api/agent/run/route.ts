@@ -3,6 +3,7 @@ import { verifySelfRequest } from "@/lib/self";
 import { evaluatePlan } from "@/lib/policy";
 import { parseTask, SUPPORTED } from "@/lib/plan";
 import { executePlan, requestPlan } from "@/lib/chain";
+import { dropCache } from "@/lib/cache";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -46,6 +47,7 @@ export async function POST(req: Request) {
 
     if (!verdict.allow) {
       const request = await requestPlan(task.action);
+      dropCache();
       return NextResponse.json({
         ok: false,
         executed: false,
@@ -61,6 +63,7 @@ export async function POST(req: Request) {
     }
 
     const receipt = await executePlan(task.action);
+    dropCache();
     return NextResponse.json({
       ok: receipt.ok,
       executed: true,

@@ -1,0 +1,100 @@
+{
+  "pot": "0xdf97446ccb8dd646ee603a5fad685376258606d9",
+  "member": "0x08737edBC879D641B0Fdb687C36125eD6199C9a6",
+  "vendor": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
+  "payee": "0x09455A618c25d8d14Bcc254Ab2d114f41F49328d",
+  "agent": "0x929Eb2079a5CA73D401C5906A294984Dd924Dc57",
+  "balance": "60",
+  "card": {
+    "cap": "100",
+    "spent": "40",
+    "remaining": "60",
+    "periodStart": 1796459399,
+    "periodDays": 30,
+    "active": true,
+    "allowed": true
+  },
+  "payday": {
+    "cap": "200",
+    "spent": "30",
+    "payeeAllowed": true,
+    "payee": "0x09455A618c25d8d14Bcc254Ab2d114f41F49328d"
+  },
+  "activity": [
+    {
+      "id": "0x024651e619ae3d005d494e91d72db64363039da53c244b7afbc420fede719817-401",
+      "txHash": "0x024651e619ae3d005d494e91d72db64363039da53c244b7afbc420fede719817",
+      "blockNumber": "84580096",
+      "kind": "payment",
+      "title": "Card payment · Sam",
+      "detail": "domain-renewal · Domain & tools",
+      "amount": "20",
+      "to": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
+      "actor": "Agent · inside card"
+    },
+    {
+      "id": "0xeaf961871b860835e1f1d44136944c454310f57f7842cf58849453a4a3895435-1",
+      "txHash": "0xeaf961871b860835e1f1d44136944c454310f57f7842cf58849453a4a3895435",
+      "blockNumber": "84558898",
+      "kind": "payout",
+      "title": "Payday",
+      "detail": "contractor-payday · Contractor",
+      "amount": "30",
+      "to": "0x09455A618c25d8d14Bcc254Ab2d114f41F49328d",
+      "actor": "Agent · payday"
+    },
+    {
+      "id": "0xa6a52eaba08499fd51b645c59dba05352afd5385a574395b26db7248680080a1-401",
+      "txHash": "0xa6a52eaba08499fd51b645c59dba05352afd5385a574395b26db7248680080a1",
+      "blockNumber": "84558888",
+      "kind": "payout",
+      "title": "Approved payout",
+      "detail": "request 0x36516fd4…",
+      "actor": "Ada → Agent",
+      "requestId": "0x36516fd41f31d690395de6f75de08bffc49079e9ddfbe696adabb345f04dbb70"
+    },
+    {
+      "id": "0xd6ec847306671d8439f14897b7df9854edb2f9695c63dbb9f81872102ec6ade3-1",
+      "txHash": "0xd6ec847306671d8439f14897b7df9854edb2f9695c63dbb9f81872102ec6ade3",
+      "blockNumber": "84558882",
+      "kind": "approval",
+      "title": "Owner approved",
+      "detail": "request 0x36516fd4…",
+      "actor": "Ada",
+      "requestId": "0x36516fd41f31d690395de6f75de08bffc49079e9ddfbe696adabb345f04dbb70"
+    },
+    {
+      "id": "0x44129133c5782d639bfbcaad6070c1dffbae03124f0f7e3fbfb59af1fc59363d-0",
+      "txHash": "0x44129133c5782d639bfbcaad6070c1dffbae03124f0f7e3fbfb59af1fc59363d",
+      "blockNumber": "84558873",
+      "kind": "approval",
+      "title": "Refused spend · owner approval needed",
+      "detail": "Sam → Domain & tools · design-tool",
+      "amount": "90",
+      "to": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
+      "actor": "Agent · over cap",
+      "requestId": "0x36516fd41f31d690395de6f75de08bffc49079e9ddfbe696adabb345f04dbb70"
+    },
+    {
+      "id": "0xd19bfc0b6be5d42f8cc8ad272abd43c8bb96192cdd8ccbcf15b29c175bdcda66-1",
+      "txHash": "0xd19bfc0b6be5d42f8cc8ad272abd43c8bb96192cdd8ccbcf15b29c175bdcda66",
+      "blockNumber": "84558864",
+      "kind": "payment",
+      "title": "Card payment · Sam",
+      "detail": "domain-renewal · Domain & tools",
+      "amount": "20",
+      "to": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
+      "actor": "Agent · inside card"
+    },
+    {
+      "id": "0x2f0a80358fd5c5c24fe7f4b19cfa02497aa17ed5a0a67d5395da97559998c9db-419",
+      "txHash": "0x2f0a80358fd5c5c24fe7f4b19cfa02497aa17ed5a0a67d5395da97559998c9db",
+      "blockNumber": "84558637",
+      "kind": "funding",
+      "title": "Vessel funded",
+      "detail": "Domain & tools",
+      "amount": "220",
+      "actor": "Depositor"
+    }
+  ]
+}

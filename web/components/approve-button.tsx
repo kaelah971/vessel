@@ -1,17 +1,53 @@
 "use client";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+
 export default function ApproveButton({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<any>(null);
   const router = useRouter();
+
   async function run() {
-    setBusy(true); setResult(null);
+    setBusy(true);
+    setResult(null);
     try {
-      const r = await fetch("/api/approve", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) });
-      const j = await r.json(); setResult(j); router.refresh();
-    } catch (e: any) { setResult({ error: e?.message || "failed" }); }
+      const r = await fetch("/api/approve", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const j = await r.json();
+      setResult(j);
+      router.refresh();
+    } catch (e: any) {
+      setResult({ error: e?.message || "failed" });
+    }
     setBusy(false);
   }
-  return <div className="mt-6"><button onClick={run} disabled={busy} className="rounded bg-black px-5 py-3 text-sm font-semibold text-white disabled:opacity-40">{busy ? "Approving…" : "Approve and pay"}</button>{result && (result.ok ? <div className="mt-4 rounded border border-green-300 bg-green-50 p-3 text-sm"><p className="font-semibold">Paid once.</p><p className="mono break-all">approve {result.approveHash}</p><p className="mono break-all">retry {result.retryHash}</p></div> : <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800"><p className="font-semibold">{result.error || "Failed"}</p></div>)}</div>;
+
+  return (
+    <div className="mt-4">
+      <button
+        onClick={run}
+        disabled={busy}
+        className="focus-ring w-full rounded-full bg-forest px-4 py-3 text-[13px] font-semibold text-lime transition active:scale-[0.99] disabled:opacity-50"
+      >
+        {busy ? "Approving and paying…" : "Approve and pay once"}
+      </button>
+
+      {result &&
+        (result.ok ? (
+          <div className="mt-3 rounded-[18px] bg-mint p-3 text-[12px] text-[#1F6B4A]">
+            <p className="font-semibold">Paid once.</p>
+            <p className="mt-1 truncate font-mono text-[9px] opacity-70">approve {result.approveHash}</p>
+            <p className="truncate font-mono text-[9px] opacity-70">retry {result.retryHash}</p>
+          </div>
+        ) : (
+          <div className="mt-3 rounded-[18px] bg-[#FBE3E1] p-3 text-[12px] text-[#9B3A32]">
+            <p className="font-semibold">{result.error || "Failed"}</p>
+          </div>
+        ))}
+    </div>
+  );
 }
