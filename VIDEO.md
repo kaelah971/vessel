@@ -1,10 +1,10 @@
 # Vessel — demo videos
 
-**Main demo (3:00):** [web/public/video/vessel-demo-3min.mp4](web/public/video/vessel-demo-3min.mp4) — 1280×720, 30 fps, female Nigerian-English voice, captions burned in. Live: https://heyvessel.vercel.app/video/vessel-demo-3min.mp4
+**Main demo (3:00):** [web/public/video/vessel-demo-3min.mp4](web/public/video/vessel-demo-3min.mp4) — 1280×720, 30 fps, American female voice, captions burned in. Live: https://heyvessel.vercel.app/video/vessel-demo-3min.mp4
 
-**Short cut (1:30):** [web/public/video/vessel-demo.mp4](web/public/video/vessel-demo.mp4) — same product, faster cut.
+**Short cut (1:30):** [web/public/video/vessel-demo.mp4](web/public/video/vessel-demo.mp4) — same product, faster cut, no voiceover.
 
-The 3-minute version follows the structure of the ClipPay reference: a cold-open problem story, full-site reveal, both sides of the product, a cheat/refusal proof, the integration explainer, and an end card. Voice: `en-NG-EzinneNeural` at +3%, calm and instructional.
+The 3-minute version follows the structure of the ClipPay reference: a cold-open problem story, full-site reveal, both sides of the product, a cheat/refusal proof, the integration explainer, and an end card. Voice: `en-US-JennyNeural` at +0%, calm and instructional.
 
 ## 3-minute storyboard
 
