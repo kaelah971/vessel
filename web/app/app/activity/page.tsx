@@ -68,7 +68,7 @@ export default function ActivityPage() {
       <section className="rounded-[30px] bg-white p-5 shadow-[0_14px_40px_-30px_rgba(8,23,15,0.55)]">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-[22px] font-semibold tracking-[-0.035em]">Activity</h2>
+            <h2 className="text-[22px] font-semibold tracking-[-0.035em]">This period</h2>
             <p className="mt-0.5 text-[12px] text-ink/45">Your pay, your card and your receipts.</p>
           </div>
           <div className="flex rounded-full bg-ink/[0.05] p-1" role="tablist" aria-label="Activity view">

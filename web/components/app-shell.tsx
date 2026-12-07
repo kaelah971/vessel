@@ -35,7 +35,7 @@ export default function AppShell({
     <div className="studio min-h-dvh">
       <div className="mx-auto flex min-h-dvh w-full max-w-[460px] flex-col bg-paper shadow-[0_0_90px_-34px_rgba(8,23,15,0.45)]">
         <div className="flex items-center justify-between gap-3 bg-[#E7EDE7] px-5 py-2 text-[10px] font-semibold text-ink/55">
-          <span className="truncate">Demo workspace · Vessel Studio · testnet</span>
+          <span className="truncate">Demo workspace · Vessel Studio · Celo mainnet</span>
           <Link href="/who" className="shrink-0 text-ink underline decoration-ink/25 underline-offset-2">
             Your workspace
           </Link>

@@ -65,7 +65,7 @@ export default function WhoPage() {
           <p className="text-[10px] font-medium text-ink/35">
             Sam spends · Ava approves · Jordan runs payday · Mateo gets paid
           </p>
-          <p className="mt-1 text-[9px] uppercase tracking-[0.18em] text-ink/25">testnet · no real money</p>
+          <p className="mt-1 text-[9px] uppercase tracking-[0.18em] text-ink/25">celo mainnet · small real amounts</p>
         </div>
       </div>
     </div>
