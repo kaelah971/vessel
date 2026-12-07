@@ -1,0 +1,37 @@
+{
+  "factory": "0x144cd4e9f232fef5b01bd80b88c2037474e5a179",
+  "workspaceId": "0x9ea4915ce7afc2f461e0203bee32810197657b9b70c1c2f4f490e6d603deafc1",
+  "vault": "0x5f9509B6eF82a1D73D7B3afcA8EB245fCE1aF7F6",
+  "owner": "0xcA9774D53057950dBb210F0218Ff72b4Ef69CD56",
+  "agent": "0x929Eb2079a5CA73D401C5906A294984Dd924Dc57",
+  "token": "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f",
+  "name": "Vessel Test Studio",
+  "createdAt": "1796634739",
+  "seats": [
+    {
+      "id": 0,
+      "name": "Test Owner",
+      "role": "Founder"
+    },
+    {
+      "id": 1,
+      "name": "Test Spender",
+      "role": "Product lead"
+    },
+    {
+      "id": 2,
+      "name": "Test Finance",
+      "role": "Treasury lead"
+    },
+    {
+      "id": 3,
+      "name": "Test Contractor",
+      "role": "Copywriter"
+    }
+  ],
+  "txHash": "0x921838617f88f7f2f9e00217ade9d2c903a1ea29bd9042debaf127827313760d",
+  "blockNumber": "84733981",
+  "gasUsed": "2010732",
+  "tag": "celo_ea3016c702c6",
+  "createdAtIso": "2026-12-07T09:12:19.000Z"
+}

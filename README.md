@@ -110,7 +110,7 @@ The same agent pays a real Airtel 50 NGN bill through AbaPay over x402. The faci
 
 - **ERC-8021:** every Vessel write carries `celo_ea3016c702c6` ([`web/lib/tag.ts`](web/lib/tag.ts)); `/api/proof/:tx` reports `tag.valid`.
 - **ERC-8004:** agent `#10328` is registered from the live agent wallet `0x929E…dc57` ([8004scan](https://8004scan.io/agents/celo/10328)).
-- **One Vessel per team:** the contract is [`contracts/Pot.sol`](contracts/Pot.sol). The app reads one live Vessel; a workspace factory is future work.
+- **One Vessel per team:** the live demo uses the contract in [`contracts/Pot.sol`](contracts/Pot.sol). The onchain workspace factory is deployed at `0x144cd4e9f232fef5b01bd80b88c2037474e5a179`: `createWorkspace` deploys a `Vessel` owned by the caller, with Self 267 as the agent and cNGN as the token, and records it against the owner's wallet. One test workspace is live at `0x5f9509B6eF82a1D73D7B3afcA8EB245fCE1aF7F6`. The app UI that reads and creates from the factory is the next step; until it is wired, `/create` remains a local preview.
 
 ### `buy` — the next data purchase
 
@@ -207,7 +207,7 @@ Without the keys the app still reads the live Vessel; write routes return an err
 
 ## What is not shipped yet
 
-- An onchain workspace factory: each team would get its own Vessel and agent session, not a local preview.
+- The app UI for the onchain workspace factory: the factory and registry contracts are live and one test workspace exists, but `/create` still uses the local preview. Each live workspace also needs its own funding and agent session.
 - A passkey Altana grant: the live grant used the private-key path.
 - A fresh Textile swap: the current wallets are below the minimums.
 - A Self-nullifier approval and an identity-derived limit.
