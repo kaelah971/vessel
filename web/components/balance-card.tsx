@@ -16,10 +16,12 @@ export default function BalanceCard({
   total,
   income,
   actions,
+  viewHref = "/app/activity",
 }: {
   total: View;
   income: View;
   actions: React.ReactNode;
+  viewHref?: string;
 }) {
   const [view, setView] = useState<ViewKey>("total");
   const [open, setOpen] = useState(false);
@@ -92,7 +94,7 @@ export default function BalanceCard({
             </div>
           </div>
           <Link
-            href="/app/activity"
+            href={viewHref}
             className="focus-ring flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white/80 ring-1 ring-inset ring-white/10 transition hover:bg-white/15"
           >
             View <ArrowUpRight className="h-3 w-3 opacity-60" />

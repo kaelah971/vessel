@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAddress } from "viem";
-import { ArrowUpRight, ChevronRight, ShieldIcon } from "@/components/icons";
+import BalanceCard, { CardAction } from "@/components/balance-card";
+import { ChevronRight, ShieldIcon } from "@/components/icons";
 import { getState } from "@/lib/chain";
 import { readFactoryWorkspace } from "@/lib/factory";
 
@@ -20,6 +21,9 @@ export default async function SharedWorkspacePage({ params }: { params: Promise<
   }
 
   const activity = state?.activity ?? [];
+  const income = activity
+    .filter((item) => item.kind === "funding")
+    .reduce((sum, item) => sum + Number(item.amount ?? 0), 0);
   const contractor = record.seats.find((seat) => seat.id === 3)?.name ?? "the contractor";
   const vendorLabel =
     state?.vendor?.toLowerCase() === "0x46e907cf4695797f3e41300aa9505f797d5ce962"
@@ -47,35 +51,39 @@ export default async function SharedWorkspacePage({ params }: { params: Promise<
           </p>
         </div>
 
-        <section className="mt-6 rounded-[30px] bg-[#101512] p-5 text-white">
-          <div className="flex items-center justify-between">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">Vessel balance</p>
-            <span className="rounded-full bg-lime/15 px-2 py-1 text-[9px] font-semibold text-lime">
-              live on Celo
-            </span>
-          </div>
-          <p className="mt-3 text-[40px] font-semibold leading-none tracking-[-0.05em]">
-            {state?.balance ?? "—"}
-            <span className="ml-1.5 text-[12px] font-medium text-white/40">cNGN</span>
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <a
-              href={`https://celoscan.io/address/${record.vault}`}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-1 rounded-full bg-white px-4 py-2.5 text-[12px] font-semibold text-ink"
-            >
-              CeloScan <ArrowUpRight className="h-3 w-3" />
-            </a>
-            <Link
-              href="/judge"
-              className="rounded-full bg-white/10 px-4 py-2.5 text-[12px] font-semibold text-white/70"
-            >
-              Open the demo
-            </Link>
-          </div>
-          <p className="mt-3 break-all font-mono text-[9px] text-white/30">{record.vault}</p>
-        </section>
+        <div className="mt-6">
+          <BalanceCard
+            total={{
+              value: state ? Number(state.balance).toFixed(2) : "0.00",
+              caption: state ? "Team balance · live on Celo" : "Reading the Vessel…",
+            }}
+            income={{ value: income.toFixed(2), caption: "Funded into the Vessel" }}
+            viewHref={`https://celoscan.io/address/${record.vault}`}
+            actions={
+              <>
+                <CardAction href="/judge">Open demo</CardAction>
+                <CardAction href="/create" variant="ghost">
+                  Create
+                </CardAction>
+                <CardAction href={`https://celoscan.io/address/${record.vault}`} variant="ghost">
+                  CeloScan
+                </CardAction>
+              </>
+            }
+          />
+        </div>
+
+        <div className="mt-2 flex items-center justify-between gap-3 px-1">
+          <p className="break-all font-mono text-[9px] text-ink/30">{record.vault}</p>
+          <a
+            href={`https://celoscan.io/address/${record.vault}`}
+            target="_blank"
+            rel="noreferrer"
+            className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink/40"
+          >
+            CeloScan
+          </a>
+        </div>
 
         <section className="mt-3 grid grid-cols-3 gap-2">
           {[

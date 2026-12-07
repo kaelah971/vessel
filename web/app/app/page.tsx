@@ -7,7 +7,7 @@ import ActivityRow from "@/components/activity-row";
 import BalanceCard, { CardAction } from "@/components/balance-card";
 import SpendSheet from "@/components/spend-sheet";
 import Tiles, { Tile } from "@/components/tiles";
-import { ArrowUpRight, ChevronRight, ShieldIcon } from "@/components/icons";
+import { ChevronRight, ShieldIcon } from "@/components/icons";
 import { getPersona, Persona, readPersonaId } from "@/lib/personas";
 import { MERIDIAN_VAULT } from "@/lib/constants";
 import { Workspace, getActiveWorkspace, shortAddress } from "@/lib/workspaces";
@@ -262,55 +262,52 @@ function OnchainHome({
     }
   }
 
-  const created = workspace.createdAt
-    ? new Date(workspace.createdAt).toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    : "";
+  const income = live?.activity
+    ? live.activity.filter((item) => item.kind === "funding").reduce((sum, item) => sum + num(item.amount), 0)
+    : 0;
 
   return (
     <>
-      <section className="rounded-[30px] bg-[#101512] p-5 text-white">
-        <div className="flex items-center justify-between">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">Vessel balance</p>
-          <span className="rounded-full bg-lime/15 px-2 py-1 text-[9px] font-semibold text-lime">live on Celo</span>
-        </div>
-        <p className="mt-3 text-[40px] font-semibold leading-none tracking-[-0.05em]">
-          {live ? money(num(live.balance)) : "…"}
-          <span className="ml-1.5 text-[12px] font-medium text-white/40">cNGN</span>
-        </p>
-        <p className="mt-2 text-[11px] text-white/45">
-          {workspace.name}
-          {created ? ` · created ${created}` : ""}
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
+      <BalanceCard
+        total={{
+          value: live ? money(num(live.balance)) : "0.00",
+          caption: live ? "Team balance · live on Celo" : "Reading the Vessel…",
+        }}
+        income={{ value: money(income), caption: "Funded into the Vessel" }}
+        actions={
+          <>
+            <CardAction href="/setup">Set up</CardAction>
+            {workspace.factoryId ? (
+              <CardAction href={`/w/${workspace.factoryId}`} variant="ghost">
+                Public view
+              </CardAction>
+            ) : null}
+            <CardAction href="/app/activity" variant="ghost">
+              Activity
+            </CardAction>
+          </>
+        }
+      />
+
+      <div className="mt-2 flex items-center justify-between gap-3 px-1">
+        <p className="break-all font-mono text-[9px] text-ink/30">{vault}</p>
+        <div className="flex shrink-0 items-center gap-3">
           <a
             href={`https://celoscan.io/address/${vault}`}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1 rounded-full bg-white px-4 py-2.5 text-[12px] font-semibold text-ink"
+            className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink/40"
           >
-            CeloScan <ArrowUpRight className="h-3 w-3" />
+            CeloScan
           </a>
           <button
             onClick={copy}
-            className="rounded-full bg-white/10 px-4 py-2.5 text-[12px] font-semibold text-white/70"
+            className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink/40"
           >
-            {copied ? "Copied" : "Copy address"}
+            {copied ? "Copied" : "Copy"}
           </button>
-          {workspace.factoryId && (
-            <Link
-              href={`/w/${workspace.factoryId}`}
-              className="rounded-full bg-white/10 px-4 py-2.5 text-[12px] font-semibold text-white/70"
-            >
-              Public view
-            </Link>
-          )}
         </div>
-        <p className="mt-3 break-all font-mono text-[9px] text-white/30">{vault}</p>
-      </section>
+      </div>
 
       <section className="mt-3 grid grid-cols-3 gap-2">
         {[
