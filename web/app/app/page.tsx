@@ -19,12 +19,15 @@ export default function AppHome() {
   const [persona, setPersona] = useState<Persona | null>(null);
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [sheet, setSheet] = useState(false);
+  const [judge, setJudge] = useState(false);
 
   useEffect(() => {
     const id = readPersonaId();
     if (id) setPersona(getPersona(id));
     setWorkspace(getActiveWorkspace());
-    if (new URLSearchParams(window.location.search).get("spend")) setSheet(true);
+    const params = new URLSearchParams(window.location.search);
+    setJudge(params.get("judge") === "1");
+    if (params.get("spend")) setSheet(true);
     const open = () => setSheet(true);
     window.addEventListener("vessel:spend", open);
     return () => window.removeEventListener("vessel:spend", open);
@@ -166,6 +169,7 @@ export default function AppHome() {
             onDone={reload}
             remaining={state.card.remaining}
             preview={preview}
+            judge={judge}
           />
         </>
       )}

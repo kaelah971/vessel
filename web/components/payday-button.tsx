@@ -10,6 +10,10 @@ export default function PaydayButton() {
   const router = useRouter();
 
   async function run() {
+    if (new URLSearchParams(window.location.search).get("judge") === "1") {
+      setResult({ error: "Judge mode — no transaction sent. This is a read-only walkthrough." });
+      return;
+    }
     if (!getActiveWorkspace().demo) {
       setResult({ error: "Preview workspace — no funds move. Fund this Vessel to run payday." });
       return;

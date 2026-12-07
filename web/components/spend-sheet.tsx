@@ -11,12 +11,14 @@ export default function SpendSheet({
   onDone,
   remaining,
   preview = false,
+  judge = false,
 }: {
   open: boolean;
   onClose: () => void;
   onDone: () => void;
   remaining: string;
   preview?: boolean;
+  judge?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<any>(null);
@@ -24,7 +26,7 @@ export default function SpendSheet({
   if (!open) return null;
 
   async function runDomain() {
-    if (preview) return;
+    if (preview || judge) return;
     setBusy(true);
     setResult(null);
     try {
@@ -56,7 +58,11 @@ export default function SpendSheet({
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/40">Agent card</p>
             <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.035em]">Spend from the pot</h2>
             <p className="mt-1 text-[12px] text-ink/45">
-              {preview ? "Preview workspace · no funds move" : `${remaining} cNGN left on Tobi's card`}
+              {judge
+                ? "Judge mode · no transaction will be sent"
+                : preview
+                  ? "Preview workspace · no funds move"
+                  : `${remaining} cNGN left on Tobi's card`}
             </p>
           </div>
           <button
@@ -71,7 +77,7 @@ export default function SpendSheet({
         <div className="mt-4 flex flex-col gap-2">
           <button
             onClick={runDomain}
-            disabled={busy || preview}
+            disabled={busy || preview || judge}
             className="focus-ring flex items-center gap-3 rounded-[22px] bg-white p-4 text-left ring-1 ring-black/[0.04] transition hover:bg-white/70 disabled:opacity-60"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-mint text-[15px] font-semibold text-[#1F6B4A]">
@@ -82,7 +88,7 @@ export default function SpendSheet({
               <span className="block text-[11px] text-ink/45">Domain &amp; tools · allowlisted</span>
             </span>
             <span className="rounded-full bg-mint px-2 py-1 text-[9px] font-semibold text-[#1F6B4A]">
-              {busy ? "Signing…" : preview ? "Preview only" : "Inside the card"}
+              {busy ? "Signing…" : judge ? "Judge mode" : preview ? "Preview only" : "Inside the card"}
             </span>
           </button>
 
@@ -129,9 +135,11 @@ export default function SpendSheet({
         )}
 
         <p className="mt-4 text-center text-[10px] text-ink/30">
-          {preview
-            ? "Preview workspace · no transaction will be sent"
-            : "Quoted against the chain before signing · tagged celo_ea3016c702c6"}
+          {judge
+            ? "Judge walkthrough · no transaction will be sent"
+            : preview
+              ? "Preview workspace · no transaction will be sent"
+              : "Quoted against the chain before signing · tagged celo_ea3016c702c6"}
         </p>
       </div>
     </div>

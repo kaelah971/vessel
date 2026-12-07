@@ -1,0 +1,43 @@
+# Security
+
+Vessel moves demo money on Celo mainnet. This page says what it protects, how, and what it does not cover.
+
+## What is protected
+
+**The team's money.** It sits in the Pot contract (`0xdf97…06d9`), not in a Vessel account. The agent key is separate from the owner key. The Pot enforces the card cap and the vendor allowlist onchain, so a bug or a bad prompt cannot spend past them.
+
+**The agent's authority.** The agent also has an Altana session key with a 200 cNGN/day cap, a contract allowlist and an expiry. The owner can revoke it in one transaction; the next call fails before any transaction is broadcast.
+
+**The approval.** A refused spend is recorded as a request. The owner approves it; the agent retries exactly once. `retry` marks the request executed before transferring, so a second retry reverts. Nothing moves before approval.
+
+**Payday.** Payday has its own cap and its own recipient allowlist. A card spend cannot drain the payday budget.
+
+**The record.** Every Vessel write carries the ERC-8021 tag `celo_ea3016c702c6`. `/api/proof/:tx` reports whether the tag is present. The ledger is the chain, not a Vessel database.
+
+**Judge mode.** The judge walkthrough opens write screens with actions disabled. It never sends a transaction. Preview workspaces are browser-local and cannot move funds.
+
+**Keys.** Private keys are not committed. The demo owner and agent keys are generated demo keys, not real people. The root `.env` and `web/.env.local` are gitignored.
+
+## What is not covered
+
+- **No third-party audit.** The contract and the web app have not been audited.
+- **The demo approval route holds the owner key.** `/api/approve` signs with the demo owner key on the server. A production build should require the owner's wallet signature; this demo is deliberately server-signed so a judge can exercise the flow.
+- **The Altana passkey path is not the live grant.** The live grant used the private-key Altana path. The passkey flow is not claimed.
+- **A fresh Textile swap is not available.** The tagged swap is historical; the current wallets are below the 1 USD₮ / 1,452.7 cNGN minimums. The current Pot was funded from recovered cNGN.
+- **The Self approval is not nullifier-bound.** The SDK verifies signed agent requests; it does not expose a nullifier-bound owner approval. The demo does not claim that criterion.
+- **Workspace creation is local.** A created workspace is a preview stored in the browser. It does not deploy a Pot or create an onchain team.
+- **Agent Vault is not claimed.** The attempt was blocked by a third-party anti-bot page. It is recorded, not hidden.
+- **`buy` is on the roadmap.** It is not integrated yet and no `buy` payment is part of the demo.
+- **The demo keys are public demo material.** Do not send real funds to the printed demo addresses.
+
+## Report a problem
+
+Please do not open a public issue for a security problem. Use GitHub's private report:
+
+[Report a vulnerability](https://github.com/kaelah971/pot/security/advisories/new)
+
+Say what you found, how to reproduce it, and what it could cost. You will get a reply within three days. If it is real, it is fixed and you are credited, if you want to be.
+
+## Known limit
+
+If the demo server itself were compromised, the server-held owner key could sign an approval. That is why this build is a demo with a small balance and a separate agent key, not a production custody system. The production path is owner-wallet signing, not a server key.
