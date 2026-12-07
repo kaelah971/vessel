@@ -57,7 +57,7 @@ export default function RulesPage() {
         <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
           <div className="rounded-2xl bg-white/[0.06] p-3">
             <p className="text-white/40">Spend limit</p>
-            <p className="mt-1 font-semibold">250 cNGN</p>
+            <p className="mt-1 font-semibold">200 cNGN</p>
           </div>
           <div className="rounded-2xl bg-white/[0.06] p-3">
             <p className="text-white/40">Expires</p>
