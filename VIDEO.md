@@ -2,7 +2,7 @@
 
 **Format:** screen capture, 1280×720, 30 fps, captions burned in, voiceover optional.
 
-**Recorded:** [web/public/video/vessel-demo.mp4](web/public/video/vessel-demo.mp4) — 90 seconds, 1280×720, captions burned in, no voiceover. Live URL: https://heyvessel.vercel.app/video/vessel-demo.mp4.
+**Recorded:** [web/public/video/vessel-demo-3min.mp4](web/public/video/vessel-demo-3min.mp4) — 3 minutes, 1280×720, female voiceover, captions burned in. Live URL: https://heyvessel.vercel.app/video/vessel-demo-3min.mp4. A 90-second cut lives at [web/public/video/vessel-demo.mp4](web/public/video/vessel-demo.mp4).
 **Rule for the shoot:** do not spend. Every shot below is read-only or replays a
 transaction that already exists. Nothing touches the 60 cNGN.
 
