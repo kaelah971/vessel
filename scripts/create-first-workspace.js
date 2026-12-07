@@ -42,9 +42,9 @@ function readEnv(file) {
   const wallet = createWalletClient({ account: owner, chain: celo, transport: http("https://forno.celo.org") });
 
   const args = {
-    name: "Vessel Test Studio",
+    name: "Meridian Studio",
     seatIds: [0, 1, 2, 3],
-    seatNames: ["Test Owner", "Test Spender", "Test Finance", "Test Contractor"],
+    seatNames: ["Amara Eze", "Tobi Adeyemi", "Kofi Mensah", "Ines Duarte"],
     seatRoles: ["Founder", "Product lead", "Treasury lead", "Copywriter"],
   };
   const call = encodeFunctionData({ abi: factoryAbi, functionName: "createWorkspace", args: [args.name, args.seatIds, args.seatNames, args.seatRoles] });
@@ -96,7 +96,7 @@ function readEnv(file) {
   console.log("ws name:", ws[2]);
 
   fs.writeFileSync(
-    path.join(ROOT, "deployments/vessel-workspace-test.json"),
+    path.join(ROOT, "deployments/vessel-workspace-first.json"),
     JSON.stringify({
       factory: FACTORY,
       workspaceId: id,
@@ -113,5 +113,5 @@ function readEnv(file) {
       createdAt: new Date().toISOString(),
     }, null, 2) + "\n",
   );
-  console.log("saved deployments/vessel-workspace-test.json");
+  console.log("saved deployments/vessel-workspace-first.json");
 })().catch((e) => { console.error("error:", e.shortMessage || e.message); process.exit(1); });

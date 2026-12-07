@@ -1,3 +1,5 @@
+import { workspaceAlias } from "./workspace-aliases";
+
 export type SeatId = "sam" | "ava" | "jordan" | "mateo";
 
 export type WorkspaceSeat = {
@@ -67,12 +69,17 @@ function isWorkspace(value: unknown): value is Workspace {
   );
 }
 
+function applyAlias(workspace: Workspace): Workspace {
+  const alias = workspaceAlias(workspace.factoryId ?? workspace.id);
+  return alias ? { ...workspace, name: alias.name, seats: alias.seats } : workspace;
+}
+
 function readStored(): Workspace[] {
   if (!hasStorage()) return [];
   try {
     const raw = JSON.parse(window.localStorage.getItem(WORKSPACES_KEY) || "[]");
     if (!Array.isArray(raw)) return [];
-    return raw.filter(isWorkspace).filter((ws) => !ws.demo);
+    return raw.filter(isWorkspace).filter((ws) => !ws.demo).map(applyAlias);
   } catch {
     return [];
   }
@@ -186,17 +193,20 @@ export function workspaceFromOnchain(record: {
   createdAt: number;
   seats: Array<{ id: number; name: string; role: string }>;
 }): Workspace {
+  const alias = workspaceAlias(record.id);
   return {
     id: record.id,
-    name: record.name,
+    name: alias?.name ?? record.name,
     demo: false,
     onchain: true,
     factoryId: record.id,
     vault: record.vault,
     ownerAddress: record.owner,
     createdAt: record.createdAt,
-    seats: record.seats
-      .filter((seat) => SEAT_BY_FACTORY_ID[seat.id])
-      .map((seat) => ({ id: SEAT_BY_FACTORY_ID[seat.id], name: seat.name, role: seat.role })),
+    seats:
+      alias?.seats ??
+      record.seats
+        .filter((seat) => SEAT_BY_FACTORY_ID[seat.id])
+        .map((seat) => ({ id: SEAT_BY_FACTORY_ID[seat.id], name: seat.name, role: seat.role })),
   };
 }

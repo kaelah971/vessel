@@ -5,27 +5,27 @@
   "owner": "0xcA9774D53057950dBb210F0218Ff72b4Ef69CD56",
   "agent": "0x929Eb2079a5CA73D401C5906A294984Dd924Dc57",
   "token": "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f",
-  "name": "Vessel Test Studio",
+  "name": "Meridian Studio",
   "createdAt": "1796634739",
   "seats": [
     {
       "id": 0,
-      "name": "Test Owner",
+      "name": "Amara Eze",
       "role": "Founder"
     },
     {
       "id": 1,
-      "name": "Test Spender",
+      "name": "Tobi Adeyemi",
       "role": "Product lead"
     },
     {
       "id": 2,
-      "name": "Test Finance",
+      "name": "Kofi Mensah",
       "role": "Treasury lead"
     },
     {
       "id": 3,
-      "name": "Test Contractor",
+      "name": "Ines Duarte",
       "role": "Copywriter"
     }
   ],
@@ -33,5 +33,6 @@
   "blockNumber": "84733981",
   "gasUsed": "2010732",
   "tag": "celo_ea3016c702c6",
-  "createdAtIso": "2026-12-07T09:12:19.000Z"
+  "createdAtIso": "2026-12-07T09:12:19.000Z",
+  "note": "Display names for the first factory workspace. The factory stores names at creation and has no rename."
 }
