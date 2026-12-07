@@ -1,14 +1,59 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import AppShell from "@/components/app-shell";
 import { ChevronRight, ShieldIcon } from "@/components/icons";
 import { useVessel } from "@/components/use-vessel";
+import { getActiveWorkspace } from "@/lib/workspaces";
 
 const PENDING_REQUEST = "0x36516fd41f31d690395de6f75de08bffc49079e9ddfbe696adabb345f04dbb70";
 
 export default function RulesPage() {
   const { state } = useVessel(false);
+  const [onchain, setOnchain] = useState(false);
+
+  useEffect(() => {
+    const workspace = getActiveWorkspace();
+    setOnchain(Boolean(workspace.onchain && workspace.vault));
+  }, []);
+
+  if (onchain) {
+    return (
+      <AppShell title="Rules">
+        <section className="rounded-[30px] bg-[#101512] p-5 text-white">
+          <div className="flex items-center justify-between">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">Policy</p>
+            <span className="rounded-full bg-white/10 px-2 py-1 text-[9px] font-semibold text-white/50">
+              not set yet
+            </span>
+          </div>
+          <p className="mt-3 text-[24px] font-semibold tracking-[-0.035em]">No card or payday rules.</p>
+          <p className="mt-2 text-[12px] leading-relaxed text-white/45">
+            This Vessel is deployed but not active. Funding it and setting a card cap, vendor allowlist and
+            payday rule are the next step.
+          </p>
+        </section>
+
+        <Link
+          href="/app"
+          className="focus-ring mt-3 flex items-center justify-between gap-3 rounded-[24px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]"
+        >
+          <div>
+            <p className="text-[13px] font-semibold">Back to the workspace</p>
+            <p className="mt-0.5 text-[11px] text-ink/45">See the Vessel, its owner and its team.</p>
+          </div>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest text-lime">
+            <ChevronRight className="!h-4 !w-4" />
+          </span>
+        </Link>
+
+        <p className="mt-4 px-2 text-center text-[10px] leading-relaxed text-ink/30">
+          Card spends, payday and approvals stay off until this workspace has its own policy.
+        </p>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell title="Rules">

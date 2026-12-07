@@ -1,7 +1,7 @@
 // One ledger across every rail the Vessel touched.
 // Pot events are read live from Celo; external settlements are immutable facts
 // with a tx hash, so they are asserted here and verified on demand.
-import { getActivity, publicClient } from "./chain";
+import { POT, getActivity, publicClient } from "./chain";
 import { TAG, readTag } from "./tag";
 
 export type LedgerRow = {
@@ -116,7 +116,7 @@ const EXTERNAL: LedgerRow[] = [
   },
 ];
 
-let cache: { at: number; rows: LedgerRow[]; checked: number } | null = null;
+const cache = new Map<string, { at: number; rows: LedgerRow[]; checked: number }>();
 const TTL_MS = 30_000;
 
 async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
@@ -132,13 +132,16 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
   return out;
 }
 
-export async function getLedger() {
+export async function getLedger(vault: `0x${string}` = POT) {
   const now = Date.now();
-  if (cache && now - cache.at < TTL_MS) {
-    return { cache: "hit", ttlMs: TTL_MS, ...summarize(cache.rows, cache.checked) };
+  const key = vault.toLowerCase();
+  const hit = cache.get(key);
+  if (hit && now - hit.at < TTL_MS) {
+    return { cache: "hit", ttlMs: TTL_MS, ...summarize(hit.rows, hit.checked, vault) };
   }
 
-  const activity = await getActivity();
+  const custom = key !== POT.toLowerCase();
+  const activity = await getActivity(vault);
   const pot: LedgerRow[] = activity.map((a) => ({
     id: a.id,
     rail: "Vessel",
@@ -156,7 +159,9 @@ export async function getLedger() {
     proof: `/api/proof/${a.txHash}`,
   }));
 
-  const rows = [...pot, ...EXTERNAL]
+  // External rails belong to the original demo Vessel. A workspace the user
+  // just deployed has only its own onchain rows.
+  const rows = (custom ? pot : [...pot, ...EXTERNAL])
     .sort((a, b) => (b.blockNumber ?? 0) - (a.blockNumber ?? 0))
     .slice(0, 28);
 
@@ -174,14 +179,14 @@ export async function getLedger() {
     }
   });
 
-  cache = { at: now, rows, checked: withTx.length };
-  return { cache: "miss", ttlMs: TTL_MS, ...summarize(rows, withTx.length) };
+  cache.set(key, { at: now, rows, checked: withTx.length });
+  return { cache: "miss", ttlMs: TTL_MS, ...summarize(rows, withTx.length, vault) };
 }
 
-function summarize(rows: LedgerRow[], checked: number) {
+function summarize(rows: LedgerRow[], checked: number, vault: `0x${string}` = POT) {
   return {
     ok: true,
-    pot: "0xdf97446ccb8dd646ee603a5fad685376258606d9",
+    pot: vault,
     tag: TAG,
     counts: {
       rows: rows.length,

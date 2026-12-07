@@ -12,7 +12,7 @@ It holds the team's money, buys what the team needs inside rules the owner set, 
 
 Built for **Agents Open for Business** (Celo, 20 Nov – 7 Dec 2026).
 
-> **Status, in one line:** the live demo and every money movement are onchain on Celo mainnet. Workspace creation is a browser-local preview, not onchain yet. The honest track-by-track gaps are in [Hackathon status](#hackathon-status--honest-gaps).
+> **Status, in one line:** the live demo and every money movement are onchain on Celo mainnet. Wallet-backed workspace creation and owner discovery are onchain; per-workspace funding and agent sessions are not shipped yet. The honest track-by-track gaps are in [Hackathon status](#hackathon-status--honest-gaps).
 
 ---
 
@@ -116,7 +116,7 @@ Everything else can be fixed later. Those four cannot.
 
 **Vessel is the product; `Pot` is the on-chain contract. The app reads exactly one live Pot.**
 
-> **One live Pot, not two.** The app reads **Pot #3** at `0xdf97…06d9` (60 cNGN). **Pot #2** at `0x49a4…95f1` is a retired deployment that still holds 40 cNGN; it is not wired to the app and no UI reads it. **Pot #1** at `0x584D…c013` is retired and empty. Creating a workspace does not deploy a Pot.
+> **One live Pot, not two.** The app reads **Pot #3** at `0xdf97…06d9` (60 cNGN). **Pot #2** at `0x49a4…95f1` is a retired deployment that still holds 40 cNGN; it is not wired to the app and no UI reads it. **Pot #1** at `0x584D…c013` is retired and empty. A workspace created with a connected wallet deploys a separate `Vessel` from the factory; the walkthrough still reads Pot #3.
 
 | Contract | Status | cNGN now | UI uses it? |
 |---|---|---:|---|
@@ -230,11 +230,13 @@ id and settlement tx differ. Evidence:
 
 ### Workspaces
 
-The demo workspace is always available from `/who`. **Create a workspace** lets an owner name a workspace, add up to three workers and their roles, and optionally connect a wallet as the owner address. The creator lands in the owner seat; everyone else picks their seat from the workspace.
+The demo workspace is always available from `/who`. **Create a workspace** lets an owner name a workspace, add up to three workers and their roles, and connect a wallet to deploy it onchain. The creator lands in the owner seat; everyone else picks their seat from the workspace.
 
-Preview workspaces are stored in the browser and reuse the demo's sample funds. They never send a transaction; the spend, approve, and payday actions are disabled inside a preview. The four seats map to the product's positions: owner (approve), team member (spend from the card), finance (run payday), and contractor (get paid).
+With a connected wallet, **Create a workspace** calls `VesselFactory.createWorkspace` on Celo. The caller becomes the owner, a new `Vessel` is deployed, and the factory records it under the owner's address. Without a wallet, the same form still produces a browser-local preview.
 
-**Not onchain yet.** Creating a workspace does not deploy a Pot or create an onchain team. An onchain workspace registry/factory is the next step in [ROADMAP.md](ROADMAP.md); it needs a new Pot per workspace, its own agent session, and funding, which is why this hackathon build keeps creation as a clearly labelled preview. The live demo workspace remains the onchain product.
+`/who` finds factory workspaces with `workspacesOf(owner)` and reads each one with `getWorkspace`. Selecting a factory workspace opens a home that reads its balance, owner and agent directly from that vault. Preview workspaces stay local and reuse the demo's sample funds; they never send a transaction.
+
+**Activation is not shipped yet.** A newly deployed Vessel is read-only: it has no cNGN funding, no card/payday policy and no per-workspace agent session. Those are the next steps in [ROADMAP.md](ROADMAP.md). The live demo workspace remains the fully funded onchain product.
 
 ### UI
 

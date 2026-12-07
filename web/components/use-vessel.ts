@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import baseline from "@/lib/baseline.json";
+import { getActiveWorkspace } from "@/lib/workspaces";
 
 export type VesselState = {
   pot: string;
@@ -62,10 +63,27 @@ export function useVessel(withLedger = false) {
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
+    // A workspace deployed by the factory has its own Vessel. Read that vault;
+    // everything else falls back to the demo Vessel.
+    const active = getActiveWorkspace();
+    const vault = active.onchain && active.vault ? active.vault : null;
+    const query = vault ? `?vault=${encodeURIComponent(vault)}` : "";
+
     try {
-      const r = await fetch("/api/state", { cache: "no-store" });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error || "state failed");
+      let j: any;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const r = await fetch(`/api/state${query}`, { cache: "no-store" });
+          j = await r.json();
+          if (!r.ok) throw new Error(j.error || "state failed");
+          break;
+        } catch (e) {
+          // A vault deployed seconds ago can be a few blocks behind on the RPC.
+          // Keep the screen on "reading" instead of flashing an error.
+          if (!vault || attempt >= 3) throw e;
+          await new Promise((resolve) => setTimeout(resolve, 4000));
+        }
+      }
       setState(j);
       setLive(true);
       setError(null);
@@ -74,7 +92,7 @@ export function useVessel(withLedger = false) {
     }
     if (withLedger) {
       try {
-        const r = await fetch("/api/ledger", { cache: "no-store" });
+        const r = await fetch(`/api/ledger${query}`, { cache: "no-store" });
         const j = await r.json();
         if (r.ok) setLedger(j.rows);
       } catch {

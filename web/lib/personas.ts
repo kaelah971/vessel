@@ -66,25 +66,29 @@ function initialsOf(name: string) {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-function personaFromSeat(seat: WorkspaceSeat): Persona {
+function personaFromSeat(seat: WorkspaceSeat, onchain: boolean): Persona {
   const meta = SEAT_META[seat.id];
   return {
     id: seat.id,
     name: seat.name,
     role: seat.role,
-    blurb: meta.blurb,
+    blurb: onchain ? "Seat recorded onchain. Card and payday setup come next." : meta.blurb,
     initials: initialsOf(seat.name),
     tint: meta.tint,
     ink: meta.ink,
-    center: meta.center,
+    // A workspace deployed by the factory has no per-workspace card or payday
+    // policy yet, so the middle button creates another workspace instead of
+    // dropping the person into the demo flows.
+    center: onchain ? { label: "New workspace", href: "/create" } : meta.center,
     homeTitle: seat.role,
   };
 }
 
 export function personasFor(workspace: Workspace): Persona[] {
+  const onchain = Boolean(workspace.onchain && workspace.vault);
   return SEAT_ORDER.flatMap((id) => {
     const seat = workspace.seats.find((candidate) => candidate.id === id);
-    return seat ? [personaFromSeat(seat)] : [];
+    return seat ? [personaFromSeat(seat, onchain)] : [];
   });
 }
 

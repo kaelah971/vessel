@@ -14,6 +14,7 @@ export const MEMBER = (process.env.MEMBER_ADDRESS || "0x08737edBC879D641B0Fdb687
 export const VENDOR = (process.env.VENDOR_ADDRESS || "0x46e907cf4695797F3e41300Aa9505F797D5Ce962") as `0x${string}`;
 export const PAYEE = (process.env.PAYEE_ADDRESS || "0x09455A618c25d8d14Bcc254Ab2d114f41F49328d") as `0x${string}`;
 const DEPLOY_BLOCK = 84522432n;
+const FACTORY_DEPLOY_BLOCK = 84733849n;
 const RPC = process.env.CELO_RPC || "https://forno.celo.org";
 const UNIT = 1_000_000n;
 
@@ -85,20 +86,21 @@ export type ActivityItem = {
   actor: string; txHash: string; blockNumber: string; requestId?: string;
 };
 
-export async function getActivity(): Promise<ActivityItem[]> {
-  return cached("activity", 12_000, loadActivity);
+export async function getActivity(vault: `0x${string}` = POT): Promise<ActivityItem[]> {
+  return cached(`activity:${vault.toLowerCase()}`, 12_000, () => loadActivity(vault));
 }
 
-async function loadActivity(): Promise<ActivityItem[]> {
+async function loadActivity(vault: `0x${string}`): Promise<ActivityItem[]> {
   // forno rejects eth_getLogs ranges over 5,000 blocks; walk the range in
   // parallel chunks so a cold read costs one round trip, not five.
+  const start = vault.toLowerCase() === POT.toLowerCase() ? DEPLOY_BLOCK : FACTORY_DEPLOY_BLOCK;
   const latest = await publicClient.getBlockNumber();
   const ranges: Array<{ from: bigint; to: bigint }> = [];
-  for (let from = DEPLOY_BLOCK; from <= latest; from += 5000n) {
+  for (let from = start; from <= latest; from += 5000n) {
     ranges.push({ from, to: from + 4999n > latest ? latest : from + 4999n });
   }
   const chunks = await Promise.all(
-    ranges.map(({ from, to }) => publicClient.getContractEvents({ address: POT, abi: potAbi, fromBlock: from, toBlock: to })),
+    ranges.map(({ from, to }) => publicClient.getContractEvents({ address: vault, abi: potAbi, fromBlock: from, toBlock: to })),
   );
   const logs: any[] = chunks.flat();
   const items: ActivityItem[] = [];
@@ -122,22 +124,22 @@ async function loadActivity(): Promise<ActivityItem[]> {
   return items.sort((x, y) => Number(y.blockNumber) - Number(x.blockNumber)).slice(0, 40);
 }
 
-export async function getState() {
-  return cached("state", 12_000, loadState);
+export async function getState(vault: `0x${string}` = POT) {
+  return cached(`state:${vault.toLowerCase()}`, 12_000, () => loadState(vault));
 }
 
-async function loadState() {
+async function loadState(vault: `0x${string}`) {
   const [balance, cardRaw, spent, remaining, allowed, paydayCap, paydaySpent, payeeOk, agent, activity] = await Promise.all([
-    publicClient.readContract({ address: POT, abi: potAbi, functionName: "balance" }),
-    publicClient.readContract({ address: POT, abi: potAbi, functionName: "cards", args: [MEMBER] }),
-    publicClient.readContract({ address: POT, abi: potAbi, functionName: "spent", args: [MEMBER] }),
-    publicClient.readContract({ address: POT, abi: potAbi, functionName: "remaining", args: [MEMBER] }),
-    publicClient.readContract({ address: POT, abi: potAbi, functionName: "allowed", args: [MEMBER, VENDOR] }),
-    publicClient.readContract({ address: POT, abi: potAbi, functionName: "paydayCap" }),
-    publicClient.readContract({ address: POT, abi: potAbi, functionName: "paydaySpent" }),
-    publicClient.readContract({ address: POT, abi: potAbi, functionName: "payees", args: [PAYEE] }),
-    publicClient.readContract({ address: POT, abi: potAbi, functionName: "agent" }),
-    getActivity(),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "balance" }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "cards", args: [MEMBER] }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "spent", args: [MEMBER] }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "remaining", args: [MEMBER] }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "allowed", args: [MEMBER, VENDOR] }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "paydayCap" }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "paydaySpent" }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "payees", args: [PAYEE] }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "agent" }),
+    getActivity(vault),
   ]);
   const c: any = cardRaw;
   const cap = Array.isArray(c) ? c[0] : c.cap;
@@ -145,7 +147,7 @@ async function loadState() {
   const periodDays = Array.isArray(c) ? c[2] : c.periodDays;
   const active = Array.isArray(c) ? c[3] : c.active;
   return {
-    pot: POT, member: MEMBER, vendor: VENDOR, payee: PAYEE, agent,
+    pot: vault, member: MEMBER, vendor: VENDOR, payee: PAYEE, agent,
     balance: cngn(balance),
     card: { cap: cngn(cap), spent: cngn(spent), remaining: cngn(remaining), periodStart: Number(periodStart), periodDays: Number(periodDays), active, allowed },
     payday: { cap: cngn(paydayCap), spent: cngn(paydaySpent), payeeAllowed: payeeOk, payee: PAYEE },

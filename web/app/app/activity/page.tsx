@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AppShell from "@/components/app-shell";
 import ActivityRow, { RowTone } from "@/components/activity-row";
 import SpendChart, { Category } from "@/components/spend-chart";
 import { useVessel, LedgerRow } from "@/components/use-vessel";
+import { getActiveWorkspace } from "@/lib/workspaces";
 
 const CATEGORIES: Category[] = [
   { label: "Design", value: 90, display: "90.00", color: "#0E3B2C", highlight: true },
@@ -35,6 +36,12 @@ type DisplayRow = {
 export default function ActivityPage() {
   const { state, ledger } = useVessel(true);
   const [tab, setTab] = useState<"expense" | "income">("expense");
+  const [onchain, setOnchain] = useState(false);
+
+  useEffect(() => {
+    const workspace = getActiveWorkspace();
+    setOnchain(Boolean(workspace.onchain && workspace.vault));
+  }, []);
 
   const rows: DisplayRow[] = ledger
     ? ledger.map(fromLedger)
@@ -62,6 +69,46 @@ export default function ActivityPage() {
       kind: a.kind,
       href: `https://celoscan.io/tx/${a.txHash}`,
     }));
+
+  if (onchain) {
+    return (
+      <AppShell title="Activity">
+        <section className="rounded-[30px] bg-white p-5 shadow-[0_14px_40px_-30px_rgba(8,23,15,0.55)]">
+          <h2 className="text-[22px] font-semibold tracking-[-0.035em]">This Vessel</h2>
+          <p className="mt-0.5 text-[12px] text-ink/45">
+            Only events from this workspace&apos;s vault. Funding and card activity appear here.
+          </p>
+          <div className="mt-3">
+            {rows.length === 0 ? (
+              <p className="py-4 text-[12px] text-ink/40">
+                No activity yet. The first event will be the funding deposit.
+              </p>
+            ) : (
+              rows.map((row, i) => (
+                <ActivityRow
+                  key={row.id}
+                  title={row.title}
+                  sub={row.sub}
+                  amount={row.amount}
+                  amountNote={row.note}
+                  tone={row.tone}
+                  kind={row.kind}
+                  glyph={row.glyph}
+                  href={row.href}
+                  last={i === rows.length - 1}
+                />
+              ))
+            )}
+          </div>
+        </section>
+
+        <p className="mt-4 px-2 text-center text-[10px] leading-relaxed text-ink/30">
+          Read from this workspace&apos;s Vessel on Celo. Card spends, payday and approvals stay off until it
+          is funded and given its own policy.
+        </p>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell title="Activity">

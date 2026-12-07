@@ -7,9 +7,9 @@ import ActivityRow from "@/components/activity-row";
 import BalanceCard, { CardAction } from "@/components/balance-card";
 import SpendSheet from "@/components/spend-sheet";
 import Tiles, { Tile } from "@/components/tiles";
-import { ChevronRight, ShieldIcon } from "@/components/icons";
+import { ArrowUpRight, ChevronRight, ShieldIcon } from "@/components/icons";
 import { getPersona, Persona, readPersonaId } from "@/lib/personas";
-import { Workspace, getActiveWorkspace } from "@/lib/workspaces";
+import { Workspace, getActiveWorkspace, shortAddress } from "@/lib/workspaces";
 import { useVessel, VesselState } from "@/components/use-vessel";
 
 const PENDING_REQUEST = "0x36516fd41f31d690395de6f75de08bffc49079e9ddfbe696adabb345f04dbb70";
@@ -20,6 +20,7 @@ export default function AppHome() {
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [sheet, setSheet] = useState(false);
   const [judge, setJudge] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     const id = readPersonaId();
@@ -28,6 +29,7 @@ export default function AppHome() {
     const params = new URLSearchParams(window.location.search);
     setJudge(params.get("judge") === "1");
     if (params.get("spend")) setSheet(true);
+    setHydrated(true);
     const open = () => setSheet(true);
     window.addEventListener("vessel:spend", open);
     return () => window.removeEventListener("vessel:spend", open);
@@ -39,6 +41,22 @@ export default function AppHome() {
   const cap = num(state?.card?.cap);
   const paydaySpent = num(state?.payday?.spent);
   const paydayLeft = Math.max(0, num(state?.payday?.cap) - paydaySpent);
+
+  if (!hydrated) {
+    return (
+      <AppShell>
+        <Skeleton />
+      </AppShell>
+    );
+  }
+
+  if (workspace?.onchain && workspace.vault) {
+    return (
+      <AppShell title={workspace.name}>
+        <OnchainHome workspace={workspace} state={state} error={error} />
+      </AppShell>
+    );
+  }
 
   const preview = Boolean(workspace && !workspace.demo);
 
@@ -174,6 +192,164 @@ export default function AppHome() {
         </>
       )}
     </AppShell>
+  );
+}
+
+function OnchainHome({
+  workspace,
+  state,
+  error,
+}: {
+  workspace: Workspace;
+  state: VesselState | null;
+  error: string | null;
+}) {
+  const [copied, setCopied] = useState(false);
+  const vault = workspace.vault as string;
+  const live = state && state.pot?.toLowerCase() === vault.toLowerCase() ? state : null;
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(vault);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* clipboard can be blocked; the address is visible below */
+    }
+  }
+
+  const created = workspace.createdAt
+    ? new Date(workspace.createdAt).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "";
+
+  return (
+    <>
+      <section className="rounded-[30px] bg-[#101512] p-5 text-white">
+        <div className="flex items-center justify-between">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">Vessel balance</p>
+          <span className="rounded-full bg-lime/15 px-2 py-1 text-[9px] font-semibold text-lime">live on Celo</span>
+        </div>
+        <p className="mt-3 text-[40px] font-semibold leading-none tracking-[-0.05em]">
+          {live ? money(num(live.balance)) : "…"}
+          <span className="ml-1.5 text-[12px] font-medium text-white/40">cNGN</span>
+        </p>
+        <p className="mt-2 text-[11px] text-white/45">
+          {workspace.name}
+          {created ? ` · created ${created}` : ""}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a
+            href={`https://celoscan.io/address/${vault}`}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1 rounded-full bg-white px-4 py-2.5 text-[12px] font-semibold text-ink"
+          >
+            CeloScan <ArrowUpRight className="h-3 w-3" />
+          </a>
+          <button
+            onClick={copy}
+            className="rounded-full bg-white/10 px-4 py-2.5 text-[12px] font-semibold text-white/70"
+          >
+            {copied ? "Copied" : "Copy address"}
+          </button>
+        </div>
+        <p className="mt-3 break-all font-mono text-[9px] text-white/30">{vault}</p>
+      </section>
+
+      <section className="mt-3 grid grid-cols-3 gap-2">
+        {[
+          ["Seats", String(workspace.seats.length)],
+          ["Owner", workspace.ownerAddress ? shortAddress(workspace.ownerAddress) : "—"],
+          ["Agent", live?.agent ? shortAddress(live.agent) : "—"],
+        ].map(([label, value]) => (
+          <div key={label} className="rounded-[22px] bg-white p-3.5">
+            <p className="text-[10px] text-ink/40">{label}</p>
+            <p className="mt-1 truncate text-[13px] font-semibold tracking-[-0.02em]">{value}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className="mt-3 rounded-[28px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Team</h2>
+          <Link href="/who" className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">
+            Switch
+          </Link>
+        </div>
+        <div className="mt-1">
+          {workspace.seats.map((seat, index) => (
+            <div
+              key={seat.id}
+              className={`flex items-center gap-3 py-2.5 ${index ? "border-t border-line" : ""}`}
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-mint text-[11px] font-semibold text-[#1F6B4A]">
+                {initials(seat.name)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-semibold">{seat.name}</p>
+                <p className="text-[10px] text-ink/40">{seat.role}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-3 rounded-[24px] bg-mint/70 p-4 text-[11px] leading-relaxed text-[#1F6B4A]">
+        <p>
+          <span className="font-semibold">This Vessel is real.</span> Funding, a card policy and a per-workspace
+          agent session are the next step. Until then, card spends, payday and approvals stay off.
+        </p>
+      </section>
+
+      <section className="mt-3 rounded-[28px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Activity</h2>
+          {live?.activity?.length ? (
+            <a
+              href={`https://celoscan.io/address/${vault}`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40"
+            >
+              CeloScan
+            </a>
+          ) : null}
+        </div>
+        <div className="mt-1">
+          {live?.activity?.length ? (
+            live.activity.slice(0, 4).map((a, i, arr) => {
+              const row = present(a);
+              return (
+                <ActivityRow
+                  key={a.id}
+                  title={row.title}
+                  sub={row.sub}
+                  amount={row.amount}
+                  amountNote={row.amountNote}
+                  tone={row.tone}
+                  kind={a.kind}
+                  glyph={row.glyph}
+                  last={i === arr.length - 1}
+                  href={a.txHash ? `https://celoscan.io/tx/${a.txHash}` : undefined}
+                />
+              );
+            })
+          ) : (
+            <p className="py-3 text-[12px] text-ink/40">
+              No activity yet. The first event will be the funding deposit.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <p className="mt-4 px-1 text-center text-[10px] text-ink/30">
+        {error ? `Live state unavailable · ${error}` : "Read from Celo · deployed by VesselFactory"}
+      </p>
+    </>
   );
 }
 
@@ -320,6 +496,13 @@ function Skeleton() {
       <div className="h-[140px] rounded-[28px] bg-ink/5" />
     </div>
   );
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 function num(value: string | number | undefined | null) {

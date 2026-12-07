@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, ShieldIcon, WalletIcon } from "@/components/icons";
 import { writePersonaId } from "@/lib/personas";
+import { createOnchainWorkspace } from "@/lib/factory";
 import { createWorkspace, shortAddress } from "@/lib/workspaces";
 
 type WorkerId = "sam" | "jordan" | "mateo";
@@ -41,6 +42,10 @@ const INITIAL_WORKERS: WorkerDraft[] = [
   },
 ];
 
+type Ethereum = {
+  request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
+};
+
 export default function CreateWorkspacePage() {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -50,7 +55,24 @@ export default function CreateWorkspacePage() {
   const [ownerAddress, setOwnerAddress] = useState<string | undefined>();
   const [walletNote, setWalletNote] = useState("");
   const [connecting, setConnecting] = useState(false);
+  const [creatingOnchain, setCreatingOnchain] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    // If the wallet already authorised this site, show it as the owner without
+    // making the person connect twice.
+    const ethereum = (window as unknown as { ethereum?: Ethereum }).ethereum;
+    if (!ethereum) return;
+    ethereum
+      .request({ method: "eth_accounts" })
+      .then((accounts) => {
+        const address = (accounts as string[])?.[0];
+        if (address) setOwnerAddress(address);
+      })
+      .catch(() => {
+        /* the Connect button still works */
+      });
+  }, []);
 
   function updateWorker(id: WorkerId, patch: Partial<WorkerDraft>) {
     setWorkers((list) => list.map((worker) => (worker.id === id ? { ...worker, ...patch } : worker)));
@@ -82,7 +104,7 @@ export default function CreateWorkspacePage() {
     setConnecting(false);
   }
 
-  function create() {
+  async function create() {
     if (!name.trim()) {
       setError("Give the workspace a name.");
       return;
@@ -98,14 +120,45 @@ export default function CreateWorkspacePage() {
     }
 
     setError("");
-    createWorkspace({
-      name,
-      employer: { name: employerName, role: employerRole },
-      workers: filled.map((worker) => ({ id: worker.id, name: worker.name, role: worker.role })),
-      ownerAddress,
-    });
-    writePersonaId("ava");
-    router.push("/app");
+
+    if (!ownerAddress) {
+      createWorkspace({
+        name,
+        employer: { name: employerName, role: employerRole },
+        workers: filled.map((worker) => ({ id: worker.id, name: worker.name, role: worker.role })),
+        ownerAddress,
+      });
+      writePersonaId("ava");
+      router.push("/app");
+      return;
+    }
+
+    setCreatingOnchain(true);
+    try {
+      const seatId = (id: WorkerId) => (id === "sam" ? 1 : id === "jordan" ? 2 : 3);
+      const result = await createOnchainWorkspace({
+        name,
+        employer: { name: employerName, role: employerRole },
+        workers: filled.map((worker) => ({
+          id: seatId(worker.id),
+          name: worker.name,
+          role: worker.role,
+        })),
+      });
+      createWorkspace({
+        name,
+        employer: { name: employerName, role: employerRole },
+        workers: filled.map((worker) => ({ id: worker.id, name: worker.name, role: worker.role })),
+        ownerAddress: result.owner,
+        onchain: { id: result.id, vault: result.vault, ownerAddress: result.owner },
+      });
+      writePersonaId("ava");
+      router.push("/app");
+    } catch (e: any) {
+      setError(e?.shortMessage || e?.message || "Could not create the workspace onchain. Do you have CELO for gas?");
+    } finally {
+      setCreatingOnchain(false);
+    }
   }
 
   return (
@@ -183,7 +236,9 @@ export default function CreateWorkspacePage() {
                   {ownerAddress ? `Wallet ${shortAddress(ownerAddress)}` : "Connect wallet"}
                 </p>
                 <p className="mt-0.5 text-[10px] text-ink/40">
-                  {ownerAddress ? "This address owns the workspace." : "Optional. Your address becomes the owner."}
+                  {ownerAddress
+                    ? "This wallet owns the new Vessel. You need a little CELO for gas."
+                    : "Connect a wallet to deploy a real Vessel. Without one, this is a preview."}
                 </p>
               </div>
               <button
@@ -246,13 +301,21 @@ export default function CreateWorkspacePage() {
           <button
             type="button"
             onClick={create}
-            className="focus-ring flex w-full items-center justify-center gap-1.5 rounded-full bg-forest px-4 py-3.5 text-[13px] font-semibold text-lime transition active:scale-[0.99]"
+            disabled={creatingOnchain}
+            className="focus-ring flex w-full items-center justify-center gap-1.5 rounded-full bg-forest px-4 py-3.5 text-[13px] font-semibold text-lime transition active:scale-[0.99] disabled:opacity-60"
           >
-            Create workspace <ChevronRight className="h-3.5 w-3.5" />
+            {creatingOnchain
+              ? "Deploying Vessel…"
+              : ownerAddress
+                ? "Create onchain workspace"
+                : "Create preview workspace"}{" "}
+            <ChevronRight className="h-3.5 w-3.5" />
           </button>
 
           <p className="px-2 text-center text-[10px] leading-relaxed text-ink/35">
-            Preview workspace · saved in this browser. No funds move until the Vessel is funded.
+            {ownerAddress
+              ? "The factory deploys a Vessel owned by your wallet. No team funds move; gas is paid in CELO."
+              : "Preview workspace · saved in this browser. Connect a wallet to deploy a real Vessel."}
           </p>
         </div>
       </div>

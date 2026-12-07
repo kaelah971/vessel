@@ -13,6 +13,12 @@ export type Workspace = {
   createdAt: number;
   ownerAddress?: string;
   seats: WorkspaceSeat[];
+  /** True when this workspace has a real Vessel deployed by the factory. */
+  onchain?: boolean;
+  /** Factory workspace id (bytes32 hex). */
+  factoryId?: string;
+  /** The Vessel vault address. */
+  vault?: string;
 };
 
 export const SEAT_ORDER: SeatId[] = ["ava", "sam", "jordan", "mateo"];
@@ -114,6 +120,7 @@ export function createWorkspace(input: {
   employer: { name: string; role: string };
   workers: Array<{ id: Exclude<SeatId, "ava">; name: string; role: string }>;
   ownerAddress?: string;
+  onchain?: { id: string; vault: string; ownerAddress?: string };
 }): Workspace {
   const name = input.name.trim().slice(0, 42);
   const employerName = input.employer.name.trim().slice(0, 42);
@@ -136,12 +143,15 @@ export function createWorkspace(input: {
   }
 
   const workspace: Workspace = {
-    id: `ws_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
+    id: input.onchain?.id ?? `ws_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
     name: name || "Untitled workspace",
     demo: false,
     createdAt: Date.now(),
-    ownerAddress: input.ownerAddress,
+    ownerAddress: input.onchain?.ownerAddress ?? input.ownerAddress,
     seats,
+    onchain: Boolean(input.onchain),
+    factoryId: input.onchain?.id,
+    vault: input.onchain?.vault,
   };
 
   saveWorkspace(workspace);
@@ -158,4 +168,35 @@ function defaultRole(id: Exclude<SeatId, "ava">) {
 export function shortAddress(address?: string) {
   if (!address) return "";
   return address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
+}
+
+const SEAT_BY_FACTORY_ID: Record<number, SeatId> = {
+  0: "ava",
+  1: "sam",
+  2: "jordan",
+  3: "mateo",
+};
+
+/** Convert a factory record into the local workspace shape. */
+export function workspaceFromOnchain(record: {
+  id: string;
+  name: string;
+  vault: string;
+  owner: string;
+  createdAt: number;
+  seats: Array<{ id: number; name: string; role: string }>;
+}): Workspace {
+  return {
+    id: record.id,
+    name: record.name,
+    demo: false,
+    onchain: true,
+    factoryId: record.id,
+    vault: record.vault,
+    ownerAddress: record.owner,
+    createdAt: record.createdAt,
+    seats: record.seats
+      .filter((seat) => SEAT_BY_FACTORY_ID[seat.id])
+      .map((seat) => ({ id: SEAT_BY_FACTORY_ID[seat.id], name: seat.name, role: seat.role })),
+  };
 }

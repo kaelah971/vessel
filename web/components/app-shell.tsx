@@ -40,7 +40,7 @@ export default function AppShell({
         <div className="flex items-center justify-between gap-3 bg-[#E7EDE7] px-5 py-2 text-[10px] font-semibold text-ink/55">
           <span className="truncate">
             {workspace && !workspace.demo
-              ? `${workspace.name} · preview workspace · Celo`
+              ? `${workspace.name} · ${workspace.onchain ? "onchain workspace" : "preview workspace"} · Celo`
               : "Demo workspace · Vessel Studio · Celo mainnet"}
           </span>
           <Link href="/who" className="shrink-0 text-ink underline decoration-ink/25 underline-offset-2">

@@ -41,7 +41,15 @@ Vessel holds the team's money, buys what the team needs inside the rules the own
 | ERC-8004 | agent 10328 |
 | Tests | 19/19 Foundry |
 
-> **The name.** The product is **Vessel**. The Solidity file is still `contracts/Pot.sol` for historical reasons; every product surface calls it the Vessel contract. The earlier contracts at `0x49a4…95f1` (40 cNGN) and `0x584D…c013` (empty) are retired and no screen reads them. Creating a workspace does not deploy a contract.
+> **The name.** The product is **Vessel**. The Solidity file is still `contracts/Pot.sol` for historical reasons; every product surface calls it the Vessel contract. The earlier contracts at `0x49a4…95f1` (40 cNGN) and `0x584D…c013` (empty) are retired and no screen reads them. Creating a workspace with a connected wallet deploys a `Vessel` from the factory; without a wallet, `/create` still makes a local preview.
+
+### Make your own Vessel
+
+1. Open [`/create`](https://heyvessel.vercel.app/create) and connect a Celo wallet with a little CELO for gas.
+2. Name the workspace and add at least one teammate. The factory deploys a `Vessel` owned by your wallet and records it against your address.
+3. Open [`/who`](https://heyvessel.vercel.app/who) and press **Find my workspaces**. The app reads `workspacesOf(owner)` from the factory and shows the new Vessel.
+
+A new Vessel is read-only until it is funded with cNGN and given its own card/payday policy and agent session. Without a connected wallet, `/create` still produces a local preview.
 
 **Watch it:** [the 3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4) · [download the MP4](https://heyvessel.vercel.app/download)
 
@@ -110,7 +118,7 @@ The same agent pays a real Airtel 50 NGN bill through AbaPay over x402. The faci
 
 - **ERC-8021:** every Vessel write carries `celo_ea3016c702c6` ([`web/lib/tag.ts`](web/lib/tag.ts)); `/api/proof/:tx` reports `tag.valid`.
 - **ERC-8004:** agent `#10328` is registered from the live agent wallet `0x929E…dc57` ([8004scan](https://8004scan.io/agents/celo/10328)).
-- **One Vessel per team:** the live demo uses the contract in [`contracts/Pot.sol`](contracts/Pot.sol). The onchain workspace factory is deployed at `0x144cd4e9f232fef5b01bd80b88c2037474e5a179`: `createWorkspace` deploys a `Vessel` owned by the caller, with Self 267 as the agent and cNGN as the token, and records it against the owner's wallet. One test workspace is live at `0x5f9509B6eF82a1D73D7B3afcA8EB245fCE1aF7F6`. The app UI that reads and creates from the factory is the next step; until it is wired, `/create` remains a local preview.
+- **One Vessel per team:** the live demo uses the contract in [`contracts/Pot.sol`](contracts/Pot.sol). The onchain workspace factory is deployed at `0x144cd4e9f232fef5b01bd80b88c2037474e5a179`: `createWorkspace` deploys a `Vessel` owned by the caller, with Self 267 as the agent and cNGN as the token, and records it against the owner's wallet. The app creates from the factory when a wallet is connected and finds workspaces with `workspacesOf(owner)` on `/who`. One test workspace is live at `0x5f9509B6eF82a1D73D7B3afcA8EB245fCE1aF7F6`; a Vessel is read-only until it is funded and given its own policy and agent session.
 
 ### `buy` — the next data purchase
 
@@ -144,7 +152,7 @@ flowchart LR
   V --> R[Onchain receipts]
 ```
 
-One `spend` or `pay` call is the only way out. [`web/lib/policy.ts`](web/lib/policy.ts) runs before every adapter; [`contracts/Pot.sol`](contracts/Pot.sol) enforces the same caps a second time. The UI reads the live Vessel through [`web/lib/chain.ts`](web/lib/chain.ts). Workspace data lives in [`web/lib/workspaces.ts`](web/lib/workspaces.ts) and never touches a contract.
+One `spend` or `pay` call is the only way out. [`web/lib/policy.ts`](web/lib/policy.ts) runs before every adapter; [`contracts/Pot.sol`](contracts/Pot.sol) enforces the same caps a second time. The UI reads the live Vessel through [`web/lib/chain.ts`](web/lib/chain.ts). Workspace data lives in [`web/lib/workspaces.ts`](web/lib/workspaces.ts); a workspace created with a wallet points at its factory vault and its state is read from that address.
 
 The full walkthrough is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -207,7 +215,7 @@ Without the keys the app still reads the live Vessel; write routes return an err
 
 ## What is not shipped yet
 
-- The app UI for the onchain workspace factory: the factory and registry contracts are live and one test workspace exists, but `/create` still uses the local preview. Each live workspace also needs its own funding and agent session.
+- Per-workspace activation: the factory, wallet creation and owner discovery are live, but a new Vessel still needs cNGN funding, its own card/payday policy and its own agent session before money can move from it.
 - A passkey Altana grant: the live grant used the private-key path.
 - A fresh Textile swap: the current wallets are below the minimums.
 - A Self-nullifier approval and an identity-derived limit.

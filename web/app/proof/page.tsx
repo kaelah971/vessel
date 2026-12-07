@@ -151,6 +151,12 @@ const identity: ProofRow[] = [
   },
   {
     tag: "celo",
+    title: "Workspace factory",
+    detail: "0x144cd4e9…a179 · deploys a Vessel per owner",
+    href: "https://celoscan.io/address/0x144cd4e9f232fef5b01bd80b88c2037474e5a179",
+  },
+  {
+    tag: "celo",
     title: "Owner and agent",
     detail: "0xcA97…CD56 · 0x929E…dc57",
     href: "https://celoscan.io/address/0xcA9774D53057950dBb210F0218Ff72b4Ef69CD56",
@@ -282,8 +288,9 @@ export default function ProofPage() {
           <div className="mt-6 flex items-start gap-2.5 rounded-[22px] bg-mint/70 p-4 text-[11px] leading-relaxed text-[#1F6B4A]">
             <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
-              Read-only. This page connects no wallet and sends no transaction. The demo workspace is the live
-              onchain product; workspace creation is a browser-local preview.
+              Read-only. This page connects no wallet and sends no transaction. The demo workspace is the fully
+              funded onchain product. A workspace created with a connected wallet deploys its own read-only
+              Vessel; funding and an agent session are the next step.
             </p>
           </div>
 
