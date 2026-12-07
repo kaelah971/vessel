@@ -1,4 +1,4 @@
-import { createPublicClient, http, encodeFunctionData, decodeEventLog, getAddress, isAddress } from "viem";
+import { createPublicClient, http, encodeFunctionData, decodeEventLog, getAddress, isAddress, zeroAddress } from "viem";
 import { celo } from "viem/chains";
 import type { Abi } from "viem";
 import factoryAbiJson from "./factoryAbi.json";
@@ -55,6 +55,32 @@ async function ensureCelo(eth: EthereumProvider) {
   }
 }
 
+function toRecord(
+  id: `0x${string}`,
+  workspace: readonly [string, string, string, bigint, readonly FactorySeat[]],
+): OnchainWorkspaceRecord {
+  return {
+    id,
+    owner: workspace[0],
+    vault: workspace[1],
+    name: workspace[2],
+    createdAt: Number(workspace[3]) * 1000,
+    seats: workspace[4].map((seat) => ({ id: Number(seat.id), name: seat.name, role: seat.role })),
+  };
+}
+
+export async function readFactoryWorkspace(id: string): Promise<OnchainWorkspaceRecord | null> {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(id)) return null;
+  const workspace = (await publicClient.readContract({
+    address: VESSEL_FACTORY,
+    abi: ABI,
+    functionName: "getWorkspace",
+    args: [id as `0x${string}`],
+  })) as readonly [string, string, string, bigint, readonly FactorySeat[]];
+  if (!workspace[1] || workspace[1].toLowerCase() === zeroAddress) return null;
+  return toRecord(id as `0x${string}`, workspace);
+}
+
 export async function readFactoryWorkspaces(owner: string): Promise<OnchainWorkspaceRecord[]> {
   if (!isAddress(owner)) return [];
   const account = getAddress(owner);
@@ -73,15 +99,7 @@ export async function readFactoryWorkspaces(owner: string): Promise<OnchainWorks
         functionName: "getWorkspace",
         args: [id],
       })) as readonly [string, string, string, bigint, readonly FactorySeat[]];
-
-      return {
-        id,
-        owner: workspace[0],
-        vault: workspace[1],
-        name: workspace[2],
-        createdAt: Number(workspace[3]) * 1000,
-        seats: workspace[4].map((seat) => ({ id: Number(seat.id), name: seat.name, role: seat.role })),
-      };
+      return toRecord(id, workspace);
     }),
   );
 }

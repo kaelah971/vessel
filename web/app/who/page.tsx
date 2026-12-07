@@ -220,6 +220,14 @@ export default function WhoPage() {
               {walletError || panelNote}
             </p>
           )}
+          {onchain && workspace.factoryId && (
+            <Link
+              href={`/w/${workspace.factoryId}`}
+              className="mt-2 flex items-center justify-center rounded-full bg-white/70 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink/50 ring-1 ring-black/[0.04]"
+            >
+              Open the public workspace view
+            </Link>
+          )}
         </div>
 
         <div className="mt-4 flex flex-col gap-2.5 px-4">

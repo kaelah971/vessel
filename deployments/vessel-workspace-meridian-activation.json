@@ -1,0 +1,68 @@
+{
+  "vault": "0xbBD311CEBf426D80fd96eae0832FeD3d5c5c7825",
+  "owner": "0xcA9774D53057950dBb210F0218Ff72b4Ef69CD56",
+  "agent": "0x929Eb2079a5CA73D401C5906A294984Dd924Dc57",
+  "member": "0x08737edBC879D641B0Fdb687C36125eD6199C9a6",
+  "vendor": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
+  "payee": "0x09455A618c25d8d14Bcc254Ab2d114f41F49328d",
+  "token": "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f",
+  "funded": "80",
+  "card": {
+    "cap": "40",
+    "periodDays": 30
+  },
+  "payday": {
+    "cap": "30",
+    "periodDays": 30
+  },
+  "tag": "celo_ea3016c702c6",
+  "funding": [
+    {
+      "amount": "60",
+      "txHash": "0x98b8cb76239ef03e0654931974518cd04801ee047b4c4159d58fe44574e51b8c",
+      "blockNumber": "84746173"
+    },
+    {
+      "amount": "20",
+      "txHash": "0x747b82f0f373d7ae8c003f59e0fabe657e1382ae446c52563e32bc423afc8183",
+      "blockNumber": "84746413"
+    }
+  ],
+  "proof": {
+    "cardPayment": "0xdf55e15897af015e7908526440cc8de5211e37a39608f2a8236befd9af9a879d",
+    "payday": "0x4fb9ca52c3174b0d8d8253d9b63848399520c6c32b8ecd46510ef11fae364014"
+  },
+  "steps": {
+    "approve": {
+      "hash": "0x5bb2c0173267bb45a2df32ed201e81c327089c47cc0fe0986e7b4832ec28427d",
+      "blockNumber": "84746411",
+      "gasUsed": "56159"
+    },
+    "deposit": {
+      "hash": "0x747b82f0f373d7ae8c003f59e0fabe657e1382ae446c52563e32bc423afc8183",
+      "blockNumber": "84746413",
+      "gasUsed": "82932"
+    },
+    "setCard": {
+      "hash": "0x29daa533b43e34905eda4115c95e7806f535443319f124051fd295ed684e2015",
+      "blockNumber": "84746415",
+      "gasUsed": "34485"
+    },
+    "setVendor": {
+      "hash": "0xf7521d566e4a047a03ff9127aab4f3c1a48760f3eb06c22187b7f2a95691f94d",
+      "blockNumber": "84746417",
+      "gasUsed": "29422"
+    },
+    "setPaydayCap": {
+      "hash": "0xcaa635019af7df4576235bfcba8fdadc8605ca133975ab6fc853def05d5ad1fb",
+      "blockNumber": "84746419",
+      "gasUsed": "33209"
+    },
+    "setPayee": {
+      "hash": "0x0e85ebf52ae771c2b274717e8a100dd5e862f3ac9b756c18baea0c879dcdb9ca",
+      "blockNumber": "84746422",
+      "gasUsed": "28569"
+    }
+  },
+  "activatedAt": "2026-12-07T12:39:40.771Z"
+}

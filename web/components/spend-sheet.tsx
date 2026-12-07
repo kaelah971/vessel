@@ -12,13 +12,15 @@ export default function SpendSheet({
   remaining,
   preview = false,
   judge = false,
+  vault,
 }: {
   open: boolean;
   onClose: () => void;
-  onDone: () => void;
+  onDone: (result?: any) => void;
   remaining: string;
   preview?: boolean;
   judge?: boolean;
+  vault?: string;
 }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<any>(null);
@@ -33,11 +35,12 @@ export default function SpendSheet({
       const r = await fetch("/api/spend", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "domain" }),
+        body: JSON.stringify({ action: "domain", vault }),
       });
       const j = await r.json();
-      setResult({ ...j, action: "domain" });
-      onDone();
+      const next = { ...j, action: "domain" };
+      setResult(next);
+      onDone(next);
     } catch (e: any) {
       setResult({ action: "domain", ok: false, error: e?.message || "failed" });
     }
@@ -92,21 +95,38 @@ export default function SpendSheet({
             </span>
           </button>
 
-          <Link
-            href={`/approve/${PENDING_REQUEST}`}
-            className="focus-ring flex items-center gap-3 rounded-[22px] bg-white p-4 text-left ring-1 ring-black/[0.04] transition hover:bg-white/70"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FBEEDB] text-[15px] font-semibold text-[#9A6118]">
-              90
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-semibold">The design tool renewal</span>
-              <span className="block text-[11px] text-ink/45">Refused at the cap, then approved by Amara</span>
-            </span>
-            <span className="flex items-center gap-1 rounded-full bg-ink/[0.05] px-2 py-1 text-[9px] font-semibold text-ink/55">
-              Receipt <ChevronRight className="h-2.5 w-2.5" />
-            </span>
-          </Link>
+          {vault ? (
+            <div className="flex items-center gap-3 rounded-[22px] bg-white p-4 text-left ring-1 ring-black/[0.04]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FBEEDB] text-[15px] font-semibold text-[#9A6118]">
+                90
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14px] font-semibold">The design tool renewal</span>
+                <span className="block text-[11px] text-ink/45">
+                  Over this card&apos;s cap. It needs the owner&apos;s approval first.
+                </span>
+              </span>
+              <span className="rounded-full bg-ink/[0.05] px-2 py-1 text-[9px] font-semibold text-ink/55">
+                Needs owner
+              </span>
+            </div>
+          ) : (
+            <Link
+              href={`/approve/${PENDING_REQUEST}`}
+              className="focus-ring flex items-center gap-3 rounded-[22px] bg-white p-4 text-left ring-1 ring-black/[0.04] transition hover:bg-white/70"
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FBEEDB] text-[15px] font-semibold text-[#9A6118]">
+                90
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14px] font-semibold">The design tool renewal</span>
+                <span className="block text-[11px] text-ink/45">Refused at the cap, then approved by Amara</span>
+              </span>
+              <span className="flex items-center gap-1 rounded-full bg-ink/[0.05] px-2 py-1 text-[9px] font-semibold text-ink/55">
+                Receipt <ChevronRight className="h-2.5 w-2.5" />
+              </span>
+            </Link>
+          )}
         </div>
 
         {result && (

@@ -5,18 +5,117 @@ import { useEffect, useState } from "react";
 import AppShell from "@/components/app-shell";
 import { ChevronRight, ShieldIcon } from "@/components/icons";
 import { useVessel } from "@/components/use-vessel";
-import { getActiveWorkspace } from "@/lib/workspaces";
+import { getActiveWorkspace, shortAddress } from "@/lib/workspaces";
 
 const PENDING_REQUEST = "0x36516fd41f31d690395de6f75de08bffc49079e9ddfbe696adabb345f04dbb70";
 
 export default function RulesPage() {
   const { state } = useVessel(false);
   const [onchain, setOnchain] = useState(false);
+  const [vault, setVault] = useState<string | undefined>();
 
   useEffect(() => {
     const workspace = getActiveWorkspace();
     setOnchain(Boolean(workspace.onchain && workspace.vault));
+    setVault(workspace.vault);
   }, []);
+
+  const live = state && (!vault || state.pot.toLowerCase() === vault.toLowerCase()) ? state : null;
+  const active = Boolean(live && Number(live.card.cap) > 0);
+
+  if (onchain && active) {
+    return (
+      <AppShell title="Rules">
+        <section className="rounded-[30px] bg-[#101512] p-5 text-white">
+          <div className="flex items-center justify-between">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">Policy</p>
+            <span className="rounded-full bg-lime/15 px-2 py-1 text-[9px] font-semibold text-lime">
+              live onchain
+            </span>
+          </div>
+          <p className="mt-3 text-[24px] font-semibold tracking-[-0.035em]">The owner set the rules.</p>
+          <p className="mt-2 text-[12px] leading-relaxed text-white/45">
+            This Vessel has its own card cap, vendor allowlist and payday cap. The contract enforces them
+            before any money moves.
+          </p>
+        </section>
+
+        <section className="mt-3 rounded-[30px] bg-white p-5 shadow-[0_14px_40px_-30px_rgba(8,23,15,0.55)]">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Card</h2>
+            <span className="text-[10px] text-ink/35">{live!.card.periodDays} days</span>
+          </div>
+          <p className="mt-2 text-[26px] font-semibold tracking-[-0.04em]">
+            {live!.card.cap}
+            <span className="ml-1 text-[11px] font-medium text-ink/35">cNGN cap</span>
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className="rounded-2xl bg-ink/[0.03] p-3">
+              <p className="text-[10px] text-ink/40">Remaining</p>
+              <p className="tabular mt-1 text-[18px] font-semibold">{live!.card.remaining}</p>
+            </div>
+            <div className="rounded-2xl bg-ink/[0.03] p-3">
+              <p className="text-[10px] text-ink/40">Spent</p>
+              <p className="tabular mt-1 text-[18px] font-semibold">{live!.card.spent}</p>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between rounded-2xl bg-mint/60 px-3 py-2.5">
+            <div>
+              <p className="text-[11px] font-semibold text-[#20513A]">Domain &amp; tools</p>
+              <p className="text-[10px] text-[#20513A]/60">the only vendor this card can pay</p>
+            </div>
+            <span className="rounded-full bg-white/70 px-2 py-1 text-[9px] font-semibold text-[#20513A]">
+              {live!.card.allowed ? "allowlisted" : "not allowed"}
+            </span>
+          </div>
+        </section>
+
+        <section className="mt-3 rounded-[30px] bg-white p-5 shadow-[0_14px_40px_-30px_rgba(8,23,15,0.55)]">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Payday</h2>
+            <span className="text-[10px] text-ink/35">{live!.payday.cap} cap</span>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className="rounded-2xl bg-ink/[0.03] p-3">
+              <p className="text-[10px] text-ink/40">Paid</p>
+              <p className="tabular mt-1 text-[18px] font-semibold">{live!.payday.spent}</p>
+            </div>
+            <div className="rounded-2xl bg-ink/[0.03] p-3">
+              <p className="text-[10px] text-ink/40">Payee</p>
+              <p className="mt-1 truncate text-[12px] font-semibold">
+                {live!.payday.payeeAllowed ? "Ines Duarte" : "not allowed"}
+              </p>
+            </div>
+          </div>
+          <p className="mt-3 font-mono text-[9px] text-ink/30">{live!.payday.payee}</p>
+        </section>
+
+        <section className="mt-3 rounded-[30px] bg-white p-5 shadow-[0_14px_40px_-30px_rgba(8,23,15,0.55)]">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Agent</h2>
+            <span className="text-[10px] text-ink/35">{shortAddress(live!.agent)}</span>
+          </div>
+          <p className="mt-2 text-[12px] leading-relaxed text-ink/50">
+            The Vessel&apos;s own agent signs spends and payday. No delegated Altana session is attached to
+            this workspace.
+          </p>
+        </section>
+
+        <Link
+          href="/app"
+          className="focus-ring mt-3 flex items-center justify-between gap-3 rounded-[24px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]"
+        >
+          <div>
+            <p className="text-[13px] font-semibold">Back to the workspace</p>
+            <p className="mt-0.5 text-[11px] text-ink/45">See the Vessel, its owner and its team.</p>
+          </div>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest text-lime">
+            <ChevronRight className="!h-4 !w-4" />
+          </span>
+        </Link>
+      </AppShell>
+    );
+  }
 
   if (onchain) {
     return (

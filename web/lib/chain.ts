@@ -1,5 +1,5 @@
 import {
-  createPublicClient, createWalletClient, http, encodeFunctionData, formatUnits,
+  createPublicClient, createWalletClient, http, encodeFunctionData, formatUnits, getAddress,
   hexToString, parseEventLogs, decodeErrorResult, stringToHex,
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -65,9 +65,9 @@ async function sendTagged(role: "agent" | "owner", data: `0x${string}`, opts: { 
   return { hash, status: receipt.status, receipt };
 }
 
-async function revertReason(data: `0x${string}`) {
+async function revertReason(data: `0x${string}`, vault: `0x${string}` = POT) {
   try {
-    await publicClient.call({ account: account("agent").address, to: POT, data: withTag(data) });
+    await publicClient.call({ account: account("agent").address, to: vault, data: withTag(data) });
     return "";
   } catch (err: any) {
     const raw = err?.data || err?.cause?.data || err?.cause?.cause?.data;
@@ -76,6 +76,28 @@ async function revertReason(data: `0x${string}`) {
     }
     return err?.shortMessage || err?.message || "reverted";
   }
+}
+
+/**
+ * Writes only go to the demo Vessel or a workspace owned by the same owner and
+ * governed by the same agent. This keeps the server keys from being used on an
+ * arbitrary Vessel someone else deployed or funded.
+ */
+async function writableVault(input?: string): Promise<`0x${string}`> {
+  const vault = (input ? getAddress(input) : POT) as `0x${string}`;
+  if (vault.toLowerCase() === POT.toLowerCase()) return vault;
+
+  const [owner, agent] = await Promise.all([
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "owner" }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "agent" }),
+  ]) as [`0x${string}`, `0x${string}`];
+  if (owner.toLowerCase() !== account("owner").address.toLowerCase()) {
+    throw new Error("workspace owner is not the app owner");
+  }
+  if (agent.toLowerCase() !== account("agent").address.toLowerCase()) {
+    throw new Error("workspace agent is not the app agent");
+  }
+  return vault;
 }
 
 const memo = (s: string) => stringToHex(s, { size: 32 });
@@ -155,29 +177,31 @@ async function loadState(vault: `0x${string}`) {
   };
 }
 
-export async function spend(action: "domain" | "design") {
+export async function spend(action: "domain" | "design", vaultInput?: string) {
+  const vault = await writableVault(vaultInput);
   const amount = action === "domain" ? 20n * UNIT : 90n * UNIT;
   const data = encodeFunctionData({ abi: potAbi, functionName: "spend", args: [MEMBER, VENDOR, amount, memo(action === "domain" ? "domain-renewal" : "design-tool")] });
   if (action === "design") {
-    const reason = await revertReason(data);
-    const result = await sendTagged("agent", data, { gas: 250_000n });
+    const reason = await revertReason(data, vault);
+    const result = await sendTagged("agent", data, { to: vault, gas: 250_000n });
     if (result.status === "success") return { ok: true, hash: result.hash, amount: cngn(amount) };
     const reqData = encodeFunctionData({ abi: potAbi, functionName: "requestSpend", args: [MEMBER, VENDOR, amount, memo("design-tool")] });
-    const req = await sendTagged("agent", reqData);
+    const req = await sendTagged("agent", reqData, { to: vault });
     const requested = parseEventLogs({ abi: potAbi, eventName: "ApprovalRequested", logs: req.receipt.logs });
     return { ok: false, error: reason || "OverCap", hash: result.hash, requestId: requested[0]?.args.id || null, amount: cngn(amount) };
   }
-  const result = await sendTagged("agent", data);
-  return { ok: result.status === "success", hash: result.hash, amount: cngn(amount), error: result.status === "success" ? null : await revertReason(data) };
+  const result = await sendTagged("agent", data, { to: vault });
+  return { ok: result.status === "success", hash: result.hash, amount: cngn(amount), error: result.status === "success" ? null : await revertReason(data, vault) };
 }
 
-export async function approveRequest(id: `0x${string}`) {
+export async function approveRequest(id: `0x${string}`, vaultInput?: string) {
+  const vault = await writableVault(vaultInput);
   const approveData = encodeFunctionData({ abi: potAbi, functionName: "approve", args: [id] });
-  const approve = await sendTagged("owner", approveData);
+  const approve = await sendTagged("owner", approveData, { to: vault });
   if (approve.status !== "success") return { ok: false, approveHash: approve.hash, error: "approve failed" };
   const retryData = encodeFunctionData({ abi: potAbi, functionName: "retry", args: [id] });
-  const retry = await sendTagged("agent", retryData);
-  return { ok: retry.status === "success", approveHash: approve.hash, retryHash: retry.hash, error: retry.status === "success" ? null : await revertReason(retryData) };
+  const retry = await sendTagged("agent", retryData, { to: vault });
+  return { ok: retry.status === "success", approveHash: approve.hash, retryHash: retry.hash, error: retry.status === "success" ? null : await revertReason(retryData, vault) };
 }
 
 export async function getRequest(id: string) {
@@ -200,19 +224,21 @@ export async function getRequest(id: string) {
   };
 }
 
-export async function runPayday() {
+export async function runPayday(vaultInput?: string) {
+  const vault = await writableVault(vaultInput);
   const amount = 30n * UNIT;
   const data = encodeFunctionData({ abi: potAbi, functionName: "pay", args: [PAYEE, amount, memo("contractor-payday")] });
-  const result = await sendTagged("agent", data);
-  return { ok: result.status === "success", hash: result.hash, amount: cngn(amount), error: result.status === "success" ? null : await revertReason(data) };
+  const result = await sendTagged("agent", data, { to: vault });
+  return { ok: result.status === "success", hash: result.hash, amount: cngn(amount), error: result.status === "success" ? null : await revertReason(data, vault) };
 }
 
-export async function getPayday() {
+export async function getPayday(vaultInput?: string) {
+  const vault = (vaultInput ? getAddress(vaultInput) : POT) as `0x${string}`;
   const [cap, spent, allowed, activity] = await Promise.all([
-    publicClient.readContract({ address: POT, abi: potAbi, functionName: "paydayCap" }),
-    publicClient.readContract({ address: POT, abi: potAbi, functionName: "paydaySpent" }),
-    publicClient.readContract({ address: POT, abi: potAbi, functionName: "payees", args: [PAYEE] }),
-    getActivity(),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "paydayCap" }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "paydaySpent" }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "payees", args: [PAYEE] }),
+    getActivity(vault),
   ]);
   return { cap: cngn(cap), spent: cngn(spent), allowed, payee: PAYEE, amount: "30.000000", receipts: activity.filter((a) => a.title === "Payday" && a.to?.toLowerCase() === PAYEE.toLowerCase()) };
 }

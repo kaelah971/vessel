@@ -15,7 +15,7 @@ import { useVessel, VesselState } from "@/components/use-vessel";
 const PENDING_REQUEST = "0x36516fd41f31d690395de6f75de08bffc49079e9ddfbe696adabb345f04dbb70";
 
 export default function AppHome() {
-  const { state, error, reload } = useVessel(false);
+  const { state, error, reload, applySpend } = useVessel(false);
   const [persona, setPersona] = useState<Persona | null>(null);
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [sheet, setSheet] = useState(false);
@@ -42,6 +42,11 @@ export default function AppHome() {
   const paydaySpent = num(state?.payday?.spent);
   const paydayLeft = Math.max(0, num(state?.payday?.cap) - paydaySpent);
 
+  const onchain = Boolean(workspace?.onchain && workspace.vault);
+  const vault = onchain ? (workspace?.vault as string) : undefined;
+  const live = state && vault && state.pot.toLowerCase() === vault.toLowerCase() ? state : null;
+  const activated = Boolean(onchain && live && num(live.card.cap) > 0);
+
   if (!hydrated) {
     return (
       <AppShell>
@@ -50,15 +55,15 @@ export default function AppHome() {
     );
   }
 
-  if (workspace?.onchain && workspace.vault) {
+  if (onchain && !activated) {
     return (
-      <AppShell title={workspace.name}>
-        <OnchainHome workspace={workspace} state={state} error={error} />
+      <AppShell title={workspace!.name}>
+        <OnchainHome workspace={workspace!} state={state} error={error} />
       </AppShell>
     );
   }
 
-  const preview = Boolean(workspace && !workspace.demo);
+  const preview = Boolean(workspace && !workspace.demo && !onchain);
 
   const totalView =
     persona?.id === "mateo"
@@ -77,9 +82,13 @@ export default function AppHome() {
   const primary =
     persona?.id === "sam"
       ? { label: "Spend", onClick: () => setSheet(true) }
-      : persona
-        ? { label: persona.center.label, href: persona.center.href }
-        : null;
+      : onchain && persona?.id === "ava"
+        ? { label: "Rules", href: "/app/rules" }
+        : onchain && (persona?.id === "jordan" || persona?.id === "mateo")
+          ? { label: persona.id === "jordan" ? "Run payday" : "Get paid", href: "/payday" }
+          : persona
+            ? { label: persona.center.label, href: persona.center.href }
+            : null;
 
   const tiles: Tile[] =
     persona?.id === "jordan"
@@ -116,6 +125,23 @@ export default function AppHome() {
             </div>
           )}
 
+          {onchain && activated && (
+            <div className="mb-3 flex items-start justify-between gap-2 rounded-[22px] bg-[#E7EDE7] px-3.5 py-2.5 text-[11px] leading-snug text-ink/60">
+              <p>
+                <span className="font-semibold text-ink">Onchain workspace.</span> Live from{" "}
+                {shortAddress(vault)}.
+              </p>
+              {workspace?.factoryId && (
+                <Link
+                  href={`/w/${workspace.factoryId}`}
+                  className="shrink-0 font-semibold text-ink underline decoration-ink/25 underline-offset-2"
+                >
+                  Public view
+                </Link>
+              )}
+            </div>
+          )}
+
           <BalanceCard
             total={totalView}
             income={incomeView}
@@ -140,7 +166,17 @@ export default function AppHome() {
             <Tiles items={tiles} />
           </div>
 
-          <RoleCard persona={persona} state={state} pot={pot} remaining={remaining} cap={cap} paydayLeft={paydayLeft} onSpend={() => setSheet(true)} />
+          <RoleCard
+            persona={persona}
+            state={state}
+            pot={pot}
+            remaining={remaining}
+            cap={cap}
+            paydayLeft={paydayLeft}
+            onSpend={() => setSheet(true)}
+            onchain={onchain}
+            publicHref={workspace?.factoryId ? `/w/${workspace.factoryId}` : undefined}
+          />
 
           <section className="mt-5 rounded-[28px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]">
             <div className="flex items-baseline justify-between">
@@ -184,10 +220,14 @@ export default function AppHome() {
           <SpendSheet
             open={sheet}
             onClose={() => setSheet(false)}
-            onDone={reload}
+            onDone={(result) => {
+              if (result?.ok) applySpend(result.amount, result.hash);
+              else reload();
+            }}
             remaining={state.card.remaining}
             preview={preview}
             judge={judge}
+            vault={vault}
           />
         </>
       )}
@@ -256,6 +296,14 @@ function OnchainHome({
           >
             {copied ? "Copied" : "Copy address"}
           </button>
+          {workspace.factoryId && (
+            <Link
+              href={`/w/${workspace.factoryId}`}
+              className="rounded-full bg-white/10 px-4 py-2.5 text-[12px] font-semibold text-white/70"
+            >
+              Public view
+            </Link>
+          )}
         </div>
         <p className="mt-3 break-all font-mono text-[9px] text-white/30">{vault}</p>
       </section>
@@ -361,6 +409,8 @@ function RoleCard({
   cap,
   paydayLeft,
   onSpend,
+  onchain,
+  publicHref,
 }: {
   persona: Persona | null;
   state: VesselState;
@@ -369,8 +419,45 @@ function RoleCard({
   cap: number;
   paydayLeft: number;
   onSpend: () => void;
+  onchain: boolean;
+  publicHref?: string;
 }) {
   const memberFirst = persona?.name.split(/\s+/)[0] ?? "Team";
+
+  if (persona?.id === "ava" && onchain) {
+    return (
+      <section className="mt-3 rounded-[28px] bg-[#101512] p-4 text-white">
+        <div className="flex items-center justify-between">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">Owner controls</p>
+          <span className="rounded-full bg-lime/15 px-2 py-1 text-[9px] font-semibold text-lime">
+            live policy
+          </span>
+        </div>
+        <p className="mt-3 text-[26px] font-semibold tracking-[-0.04em]">
+          {remaining} <span className="text-[12px] font-medium text-white/40">of {cap} card cap left</span>
+        </p>
+        <p className="mt-1 text-[12px] text-white/45">
+          Payday cap {state.payday.cap} · spent {state.payday.spent}. The contract enforces both.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            href="/app/rules"
+            className="flex items-center gap-1 rounded-full bg-white px-4 py-2.5 text-[12px] font-semibold text-ink"
+          >
+            Rules <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+          {publicHref && (
+            <Link
+              href={publicHref}
+              className="rounded-full bg-white/10 px-4 py-2.5 text-[12px] font-semibold text-white/70"
+            >
+              Public view
+            </Link>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   if (persona?.id === "ava") {
     return (
@@ -419,11 +506,18 @@ function RoleCard({
   }
 
   if (persona?.id === "mateo") {
+    const paid = Number(state.payday.spent);
     return (
       <section className="mt-3 rounded-[28px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]">
         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">Copywriter</p>
-        <p className="mt-1 text-[24px] font-semibold tracking-[-0.04em]">You got paid.</p>
-        <p className="mt-1 text-[12px] text-ink/45">30 cNGN landed in cNGN, with a receipt you can open.</p>
+        <p className="mt-1 text-[24px] font-semibold tracking-[-0.04em]">
+          {paid > 0 ? "You got paid." : "No payday yet."}
+        </p>
+        <p className="mt-1 text-[12px] text-ink/45">
+          {paid > 0
+            ? `${state.payday.spent} cNGN landed in cNGN, with a receipt you can open.`
+            : "When the treasury runs payday, the receipt lands here."}
+        </p>
         <Link href="/app/activity" className="mt-4 flex items-center justify-center gap-1 rounded-full bg-forest px-4 py-3 text-[12px] font-semibold text-lime">
           Open receipts <ChevronRight className="h-3.5 w-3.5" />
         </Link>

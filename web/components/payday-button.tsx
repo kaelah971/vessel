@@ -4,7 +4,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getActiveWorkspace } from "@/lib/workspaces";
 
-export default function PaydayButton() {
+export default function PaydayButton({
+  vault,
+  active = true,
+  onDone,
+}: {
+  vault?: string;
+  active?: boolean;
+  onDone?: (result?: any) => void;
+}) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<any>(null);
   const router = useRouter();
@@ -14,16 +22,26 @@ export default function PaydayButton() {
       setResult({ error: "Judge mode — no transaction sent. This is a read-only walkthrough." });
       return;
     }
-    if (!getActiveWorkspace().demo) {
+    const workspace = getActiveWorkspace();
+    if (!workspace.demo && !(workspace.onchain && workspace.vault)) {
       setResult({ error: "Preview workspace — no funds move. Fund this Vessel to run payday." });
+      return;
+    }
+    if (!active) {
+      setResult({ error: "This workspace has no payday left this period." });
       return;
     }
     setBusy(true);
     setResult(null);
     try {
-      const r = await fetch("/api/payday", { method: "POST" });
+      const r = await fetch("/api/payday", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ vault }),
+      });
       const j = await r.json();
       setResult(j);
+      if (j.ok) onDone?.(j);
       router.refresh();
     } catch (e: any) {
       setResult({ error: e?.message || "failed" });
@@ -35,10 +53,10 @@ export default function PaydayButton() {
     <div className="mt-4">
       <button
         onClick={run}
-        disabled={busy}
+        disabled={busy || !active}
         className="focus-ring w-full rounded-full bg-lime px-4 py-3 text-[13px] font-semibold text-forest transition active:scale-[0.99] disabled:opacity-50"
       >
-        {busy ? "Paying…" : "Run payday"}
+        {busy ? "Paying…" : active ? "Run payday" : "Payday unavailable"}
       </button>
       {result &&
         (result.ok ? (

@@ -47,9 +47,9 @@ Vessel holds the team's money, buys what the team needs inside the rules the own
 
 1. Open [`/create`](https://heyvessel.vercel.app/create) and connect a Celo wallet with about 0.5 CELO for gas.
 2. Name the workspace and add at least one teammate. The factory deploys a `Vessel` owned by your wallet and records it against your address.
-3. Open [`/who`](https://heyvessel.vercel.app/who) and press **Find my workspaces**. The app reads `workspacesOf(owner)` from the factory and shows the new Vessel.
+3. Open [`/who`](https://heyvessel.vercel.app/who) and press **Find my workspaces**. The app reads `workspacesOf(owner)` from the factory and shows the new Vessel. The public read-only view is `/w/<factory workspace id>`.
 
-A new Vessel is read-only until it is funded with cNGN and given its own card/payday policy and agent session. Without a connected wallet, `/create` still produces a local preview. One create used 1.84M gas, about 0.37 CELO at current Celo prices.
+**Meridian Studio is active:** 80 cNGN funded, a 40 cNGN card cap, a 30 cNGN payday cap, and the Vessel's own agent. A 20 cNGN card payment and a 30 cNGN payday are already on its receipt trail, leaving 30 cNGN. Its public read-only view is [`/w/0x06f8970f87e01f3e562afda9e9f950f6621ce9e4b3d660316cafd8e395448e5e`](https://heyvessel.vercel.app/w/0x06f8970f87e01f3e562afda9e9f950f6621ce9e4b3d660316cafd8e395448e5e). A newly created Vessel still needs the same funding and policy setup, and `/create` does not guide that yet. Without a connected wallet, `/create` still produces a local preview. One create used 1.84M gas, about 0.37 CELO at current Celo prices.
 
 **Watch it:** [the 3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4) · [download the MP4](https://heyvessel.vercel.app/download)
 
@@ -118,7 +118,7 @@ The same agent pays a real Airtel 50 NGN bill through AbaPay over x402. The faci
 
 - **ERC-8021:** every Vessel write carries `celo_ea3016c702c6` ([`web/lib/tag.ts`](web/lib/tag.ts)); `/api/proof/:tx` reports `tag.valid`.
 - **ERC-8004:** agent `#10328` is registered from the live agent wallet `0x929E…dc57` ([8004scan](https://8004scan.io/agents/celo/10328)).
-- **One Vessel per team:** the live demo uses the contract in [`contracts/Pot.sol`](contracts/Pot.sol). The onchain workspace factory is deployed at `0x144cd4e9f232fef5b01bd80b88c2037474e5a179`: `createWorkspace` deploys a `Vessel` owned by the caller, with Self 267 as the agent and cNGN as the token, and records it against the owner's wallet. The app creates from the factory when a wallet is connected and finds workspaces with `workspacesOf(owner)` on `/who`. The **Meridian Studio** workspace is live at `0xbBD311CEBf426D80fd96eae0832FeD3d5c5c7825` with Amara Eze, Tobi Adeyemi, Kofi Mensah and Ines Duarte. The three earlier factory records are retired from the app; their chain history stays onchain. A Vessel is read-only until it is funded and given its own policy and agent session.
+- **One Vessel per team:** the live demo uses the contract in [`contracts/Pot.sol`](contracts/Pot.sol). The onchain workspace factory is deployed at `0x144cd4e9f232fef5b01bd80b88c2037474e5a179`: `createWorkspace` deploys a `Vessel` owned by the caller, with Self 267 as the agent and cNGN as the token, and records it against the owner's wallet. The app creates from the factory when a wallet is connected and finds workspaces with `workspacesOf(owner)` on `/who`. The **Meridian Studio** workspace is live at `0xbBD311CEBf426D80fd96eae0832FeD3d5c5c7825` with Amara Eze, Tobi Adeyemi, Kofi Mensah and Ines Duarte, funded with 80 cNGN and governed by a 40 cNGN card cap and 30 cNGN payday cap; 30 cNGN remains after its first card payment and payday. The three earlier factory records are retired from the app; their chain history stays onchain. A newly created Vessel is read-only until the same funding and policy setup is done.
 
 ### `buy` — the next data purchase
 
@@ -215,7 +215,7 @@ Without the keys the app still reads the live Vessel; write routes return an err
 
 ## What is not shipped yet
 
-- Per-workspace activation: the factory, wallet creation and owner discovery are live, but a new Vessel still needs cNGN funding, its own card/payday policy and its own agent session before money can move from it.
+- Self-serve activation: Meridian Studio is funded and policy-active, and the public view is live, but `/create` does not yet walk a new owner through funding, card/payday policy and seat wallet identity.
 - A passkey Altana grant: the live grant used the private-key path.
 - A fresh Textile swap: the current wallets are below the minimums.
 - A Self-nullifier approval and an identity-derived limit.

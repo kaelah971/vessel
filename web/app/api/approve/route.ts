@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getAddress, isAddress } from "viem";
 import { approveRequest } from "@/lib/chain";
 import { dropCache } from "@/lib/cache";
 
@@ -7,9 +8,10 @@ export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   try {
-    const { id } = await req.json();
+    const { id, vault } = await req.json();
     if (typeof id !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(id)) return NextResponse.json({ error: "bad id" }, { status: 400 });
-    const result = await approveRequest(id as `0x${string}`);
+    if (vault && !isAddress(vault)) return NextResponse.json({ error: "bad vault" }, { status: 400 });
+    const result = await approveRequest(id as `0x${string}`, vault ? getAddress(vault) : undefined);
     dropCache();
     return NextResponse.json(result);
   } catch (e: any) {

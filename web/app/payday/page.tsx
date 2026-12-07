@@ -1,16 +1,44 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import AppShell from "@/components/app-shell";
 import PaydayButton from "@/components/payday-button";
 import { ArrowDownLeft } from "@/components/icons";
-import { getPayday } from "@/lib/chain";
+import { useVessel } from "@/components/use-vessel";
+import { Workspace, getActiveWorkspace } from "@/lib/workspaces";
 
-export const dynamic = "force-dynamic";
+const AMOUNT = "30.00";
 
-export default async function PaydayPage() {
-  const p = await getPayday();
-  const left = Math.max(0, Number(p.cap) - Number(p.spent));
+export default function PaydayPage() {
+  const { state, reload, applyPayday } = useVessel(false);
+  const [workspace, setWorkspace] = useState<Workspace | null>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    setWorkspace(getActiveWorkspace());
+  }, []);
+
+  const onchain = Boolean(workspace?.onchain && workspace.vault);
+  const vault = onchain ? (workspace?.vault as string) : undefined;
+  const live = state && (!vault || state.pot.toLowerCase() === vault.toLowerCase()) ? state : null;
+  const cap = Number(live?.payday.cap ?? 0);
+  const spent = Number(live?.payday.spent ?? 0);
+  const left = Math.max(0, cap - spent);
+  const active = cap > 0 && left > 0;
+  const receipts = (live?.activity ?? []).filter((a) => a.kind === "payout" && a.title === "Payday");
+  const payee = live?.payday.payee ?? "";
+
+  if (!live) {
+    return (
+      <AppShell title="Payday" backHref="/app">
+        <div className="h-40 animate-pulse rounded-[30px] bg-ink/10" />
+      </AppShell>
+    );
+  }
 
   return (
-    <AppShell title="Payday" backHref="/app" kicker="Vessel Studio">
+    <AppShell title="Payday" backHref="/app" kicker={workspace?.name ?? "Vessel Studio"}>
       <section className="rounded-[30px] bg-[#101512] p-5 text-white">
         <div className="flex items-center justify-between">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">Friday</p>
@@ -19,18 +47,25 @@ export default async function PaydayPage() {
           </span>
         </div>
         <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.045em]">
-          {clean(p.amount)}
+          {AMOUNT}
           <span className="ml-1 text-[12px] font-medium text-white/40">cNGN</span>
         </p>
         <p className="mt-2 text-[12px] text-white/50">to Ines Duarte · Copywriter</p>
-        <p className="mt-1 font-mono text-[10px] text-white/25">{p.payee}</p>
-        <PaydayButton />
+        <p className="mt-1 font-mono text-[10px] text-white/25">{payee}</p>
+        <PaydayButton
+          vault={vault}
+          active={active}
+          onDone={(result) => {
+            if (result?.ok) applyPayday(result.amount, result.hash);
+            else reload();
+          }}
+        />
       </section>
 
       <section className="mt-3 grid grid-cols-3 gap-2">
         {[
-          ["Cap", p.cap],
-          ["Paid", p.spent],
+          ["Cap", clean(live.payday.cap)],
+          ["Paid", clean(live.payday.spent)],
           ["Left", String(left)],
         ].map(([label, value]) => (
           <div key={label} className="rounded-[22px] bg-white p-3.5">
@@ -46,22 +81,23 @@ export default async function PaydayPage() {
           <span className="text-[10px] text-ink/35">same agent as the card</span>
         </div>
         <div className="mt-2">
-          {p.receipts.length === 0 ? (
+          {receipts.length === 0 ? (
             <p className="py-3 text-[12px] text-ink/40">No payday has run yet.</p>
           ) : (
-            p.receipts.map((a: any, i: number) => (
+            receipts.map((a, i) => (
               <a
                 key={a.id}
                 href={`https://celoscan.io/tx/${a.txHash}`}
                 target="_blank"
-                className={`block py-3 ${i === p.receipts.length - 1 ? "" : "border-b border-line"}`}
+                rel="noreferrer"
+                className={`block py-3 ${i === receipts.length - 1 ? "" : "border-b border-line"}`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-[13px] font-semibold">Copywriter payday</p>
                     <p className="text-[11px] text-ink/40">to Ines Duarte · {a.actor}</p>
                   </div>
-                  <p className="tabular text-[13px] font-semibold">{clean(a.amount)} cNGN</p>
+                  <p className="tabular text-[13px] font-semibold">{clean(a.amount ?? 0)} cNGN</p>
                 </div>
                 <p className="mt-1 truncate font-mono text-[9px] text-ink/30">{a.txHash}</p>
               </a>
@@ -69,6 +105,25 @@ export default async function PaydayPage() {
           )}
         </div>
       </section>
+
+      <div className="mt-3 flex items-center justify-between gap-3 rounded-[22px] bg-white/70 px-4 py-3">
+        <p className="text-[11px] text-ink/45">
+          {active
+            ? "Payday spends from this Vessel."
+            : cap > 0
+              ? "No payday left this period."
+              : "This workspace has no payday cap yet."}
+        </p>
+        <button
+          onClick={() => {
+            reload();
+            router.refresh();
+          }}
+          className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40"
+        >
+          Refresh
+        </button>
+      </div>
 
       <p className="mt-4 px-2 text-center text-[10px] text-ink/30">
         Payday spends from the same Vessel. The contractor is outside the team.

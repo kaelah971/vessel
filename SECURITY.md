@@ -25,7 +25,7 @@ Vessel moves demo money on Celo mainnet. This page says what it protects, how, a
 - **The Altana passkey path is not the live grant.** The live grant used the private-key Altana path. The passkey flow is not claimed.
 - **A fresh Textile swap is not available.** The tagged swap is historical; the current wallets are below the 1 USD₮ / 1,452.7 cNGN minimums. The current Pot was funded from recovered cNGN.
 - **The Self approval is not nullifier-bound.** The SDK verifies signed agent requests; it does not expose a nullifier-bound owner approval. The demo does not claim that criterion.
-- **New workspaces are read-only.** A workspace created with a connected wallet deploys a `Vessel` from the factory and is owned by that wallet, but it is unfunded and has no card/payday policy or agent session. Without a wallet, creation is a local preview. Only the demo Vessel can currently move funds.
+- **New workspaces are not self-serve activated.** Meridian Studio is funded and has a card/payday policy; another newly created Vessel is unfunded and read-only until its owner configures it. The write API only accepts Vessels owned by the app owner and governed by the app agent, so the server keys cannot be pointed at a stranger's Vessel. Without a wallet, creation is a local preview.
 - **Agent Vault is not claimed.** The attempt was blocked by a third-party anti-bot page. It is recorded, not hidden.
 - **`buy` is on the roadmap.** It is not integrated yet and no `buy` payment is part of the demo.
 - **The demo keys are public demo material.** Do not send real funds to the printed demo addresses.

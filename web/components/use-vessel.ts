@@ -101,11 +101,69 @@ export function useVessel(withLedger = false) {
     }
   }, [withLedger]);
 
+  const applySpend = useCallback((amount: string, txHash?: string) => {
+    const value = Number(amount || 0);
+    setState((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        balance: Math.max(0, Number(prev.balance) - value).toFixed(6),
+        card: {
+          ...prev.card,
+          spent: (Number(prev.card.spent) + value).toFixed(6),
+          remaining: Math.max(0, Number(prev.card.remaining) - value).toFixed(6),
+        },
+        activity: txHash
+          ? [
+              {
+                id: `${txHash}-local`,
+                kind: "payment",
+                title: "Card payment",
+                detail: "just now",
+                amount,
+                actor: "Agent · inside card",
+                txHash,
+                blockNumber: "0",
+              },
+              ...prev.activity,
+            ]
+          : prev.activity,
+      };
+    });
+  }, []);
+
+  const applyPayday = useCallback((amount: string, txHash?: string) => {
+    const value = Number(amount || 0);
+    setState((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        balance: Math.max(0, Number(prev.balance) - value).toFixed(6),
+        payday: { ...prev.payday, spent: (Number(prev.payday.spent) + value).toFixed(6) },
+        activity: txHash
+          ? [
+              {
+                id: `${txHash}-local`,
+                kind: "payout",
+                title: "Payday",
+                detail: "just now",
+                amount,
+                actor: "Agent · payday",
+                txHash,
+                blockNumber: "0",
+              },
+              ...prev.activity,
+            ]
+          : prev.activity,
+      };
+    });
+  }, []);
+
   useEffect(() => {
     reload();
     const t = setInterval(reload, 20000);
     return () => clearInterval(t);
   }, [reload]);
 
-  return { state, ledger, live, error, reload };
+  return { state, ledger, live, error, reload, applySpend, applyPayday };
 }
