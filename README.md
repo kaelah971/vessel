@@ -14,7 +14,7 @@ Built for **Agents Open for Business** (Celo, 20 Nov – 7 Dec 2026).
 
 ## Watch the demo
 
-**[3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4)** · **[download MP4](https://heyvessel.vercel.app/download)** · [silent 90-second cut](https://heyvessel.vercel.app/video/vessel-demo.mp4) · **[live app](https://heyvessel.vercel.app)** · **[public repo](https://github.com/kaelah971/pot)**
+**[3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4)** · **[download MP4](https://heyvessel.vercel.app/download)** · **[brand kit](https://heyvessel.vercel.app/brand)** · [silent 90-second cut](https://heyvessel.vercel.app/video/vessel-demo.mp4) · **[live app](https://heyvessel.vercel.app)** · **[public repo](https://github.com/kaelah971/pot)**
 
 [![Vessel home](web/public/screens/final/home-demo.png)](https://heyvessel.vercel.app)
 
