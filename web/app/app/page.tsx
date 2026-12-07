@@ -45,7 +45,7 @@ export default function AppHome() {
   const totalView =
     persona?.id === "mateo"
       ? { value: money(paydaySpent), caption: "Paid to you · contractor" }
-      : { value: money(pot), caption: preview ? "Sample pot · preview workspace" : "Team pot · live on Celo" };
+      : { value: money(pot), caption: preview ? "Sample balance · preview workspace" : "Team balance · live on Celo" };
 
   const income = state?.activity
     ? state.activity.filter((a) => a.kind === "funding").reduce((sum, a) => sum + num(a.amount), 0)
@@ -53,7 +53,7 @@ export default function AppHome() {
 
   const incomeView = {
     value: money(income),
-    caption: "Funded into the pot",
+    caption: "Funded into the Vessel",
   };
 
   const primary =
@@ -67,7 +67,7 @@ export default function AppHome() {
     persona?.id === "jordan"
       ? [
           { value: int(paydayLeft), label: "Payday left", tint: "bg-mint", icon: "trend" },
-          { value: int(pot), label: "In the pot", tint: "bg-mint", icon: "wallet" },
+          { value: int(pot), label: "In the Vessel", tint: "bg-mint", icon: "wallet" },
           { value: int(paydaySpent), label: "Paid out", tint: "bg-mint", icon: "card" },
         ]
       : persona?.id === "mateo"

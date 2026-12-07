@@ -98,7 +98,7 @@ export default function RulesPage() {
       <section className="mt-3 rounded-[30px] bg-white p-5 shadow-[0_14px_40px_-30px_rgba(8,23,15,0.55)]">
         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">The record</p>
         <div className="mt-2 space-y-2 text-[11px]">
-          <Row k="Vessel (Pot)" v={short(state?.pot ?? "0xdf97446ccb8dd646ee603a5fad685376258606d9")} />
+          <Row k="Vessel contract" v={short(state?.pot ?? "0xdf97446ccb8dd646ee603a5fad685376258606d9")} />
           <Row k="Owner" v="0xcA97…CD56" />
           <Row k="Agent" v="Self 267 · 0x929E…dc57" />
           <Row k="Attribution" v="celo_ea3016c702c6" />

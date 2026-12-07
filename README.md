@@ -5,150 +5,147 @@
 <h1 align="center">Vessel</h1>
 
 <p align="center">
-  <b>One pot. One agent. Two rules.</b><br>
-  A small team's money on Celo: a card for buying, a payday for paying people, and an agent that works inside rules the chain enforces.
+  <b>Team money that knows its rules.</b><br>
+  A shared balance, a card for buying, a payday for paying people, and an agent that signs only inside the rules the chain enforces.
 </p>
 
 <p align="center">
   <a href="https://heyvessel.vercel.app"><img src="https://img.shields.io/badge/live-heyvessel.vercel.app-C9F86A?labelColor=08170F" alt="Live app"></a>
   <a href="https://heyvessel.vercel.app/video/vessel-demo-3min.mp4"><img src="https://img.shields.io/badge/demo-watch%203%20min-FF3B30?labelColor=08170F" alt="Demo video"></a>
-  <a href="https://heyvessel.vercel.app/judge"><img src="https://img.shields.io/badge/try%20it-as%20a%20judge-C9F86A?labelColor=08170F" alt="Try it as a judge"></a>
-  <a href="https://heyvessel.vercel.app/proof"><img src="https://img.shields.io/badge/proof-every%20payment%20on%20chain-111111" alt="Proof page"></a>
-  <a href="https://loops.house"><img src="https://img.shields.io/badge/built%20for-Celo%20Agents%20Open%20for%20Business-FCFF52?labelColor=08170F" alt="Built for Celo Agents Open for Business"></a>
+  <a href="https://heyvessel.vercel.app/judge"><img src="https://img.shields.io/badge/judge-walk%20the%20demo-C9F86A?labelColor=08170F" alt="Judge walkthrough"></a>
+  <a href="https://heyvessel.vercel.app/proof"><img src="https://img.shields.io/badge/receipts-open%20the%20ledger-111111" alt="Proof page"></a>
+  <a href="https://github.com/kaelah971/vessel"><img src="https://img.shields.io/badge/repo-kaelah971%2Fvessel-111111" alt="Public repo"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111" alt="MIT license"></a>
 </p>
 
 <p align="center">
-  <img src="docs/media/hero.png" alt="The Vessel home page" width="100%">
+  <img src="docs/media/hero.png" alt="The Vessel home screen" width="100%">
 </p>
 
-A small studio in Lagos runs on the founder's card. It gets screenshotted into the team group. No limit, no record, no idea who said yes. A subscription lapses on a Friday, the site goes down, and payday is split across three apps while the contractor waits for proof.
+A small studio in Lagos runs on the founder's card. It gets screenshotted into the team chat. No limit, no record, no idea who said yes. A subscription lapses on a Friday, the site goes down, and payday is split across three apps while the contractor waits for proof.
 
-Vessel gives that team one pot, one agent, and two rules: **a card for buying** and **a payday for paying people**. The owner sets the rules onchain. The agent spends inside them without asking; outside them the chain refuses, nothing moves, the owner approves, and the agent retries exactly once. Every write carries the Celo attribution tag and leaves a receipt.
+Vessel is the account that replaces that group chat. The team keeps its money in one shared balance. The owner writes the rules. An agent does the buying and the paying, but only inside those rules; outside them the chain refuses, nothing moves, and a human decides.
 
-**Watch the 3-minute demo:** [vessel-demo-3min.mp4](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4), a read-only walkthrough of the live onchain demo. A [silent 90-second cut](https://heyvessel.vercel.app/video/vessel-demo.mp4) is also available.
+> **The name.** The product is **Vessel**. The Solidity file is still `contracts/Pot.sol` for historical reasons; every product surface calls it the Vessel contract. One live Vessel: `0xdf97…06d9`, holding 60 cNGN. The earlier contracts at `0x49a4…95f1` (40 cNGN) and `0x584D…c013` (empty) are retired and no screen reads them. Creating a workspace does not deploy a contract.
 
-> **What is real, in one box**
->
-> Pot #3 and every money movement are on Celo mainnet. The card, the refusal, the approval, the retry, the payday, the Altana key, the Textile swap, the Self gate and the x402 bill all have a transaction or a live endpoint.
->
-> **One live Pot.** The app reads Pot #3 (`0xdf97…06d9`, 60 cNGN). Pot #2 (`0x49a4…95f1`, 40 cNGN) is retired and no UI reads it; Pot #1 is empty. Workspace creation does not deploy a Pot.
->
-> The **demo workspace** is the onchain product. **Workspace creation** is a browser-local preview: it adds seats and names, never moves funds, and is clearly labelled. An onchain workspace factory is on the [roadmap](ROADMAP.md).
->
-> Three tracks are claimed: **Altana**, **Corridors (Textile FX)** and **Self Agent ID**. Agent Vault was attempted and is **not claimed**. The exact remaining gaps are in [Hackathon status](#hackathon-status) and the full historical record is in [EVIDENCE.md](EVIDENCE.md).
+**Watch it:** [the 3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4) · [download the MP4](https://heyvessel.vercel.app/download)
 
-## Judges: start here
+## The three rules
 
-No pass is needed. Every write is disabled in judge mode, so you can click through without moving money.
+**A card is a limit plus a list.** The card has a monthly cap and a vendor allowlist. Inside them, the agent pays without asking. Outside them, the contract reverts.
 
-| Path | What you see | Minutes |
-|---|---|---|
-| [/judge](https://heyvessel.vercel.app/judge), step 1 | You are the owner. Amara's home: 60 cNGN pot, 100 cNGN card cap, one allowlisted vendor. Open the 90 cNGN refusal receipt. | 1 |
-| [/judge](https://heyvessel.vercel.app/judge), step 2 | You are the spender. Tobi opens the spend sheet for a 20 cNGN domain renewal; it is inside the card and needs no approval. The sheet is in judge mode. | 1 |
-| [/judge](https://heyvessel.vercel.app/judge), step 3 | You are the treasury. Kofi opens payday: 30 cNGN to Ines, outside the team, with its own cap and receipt. | 0.5 |
-| [/judge](https://heyvessel.vercel.app/judge), step 4 | Try to break it. 90 cNGN against 60. Refused, approved, retried once; a second retry reverts `RequestExecuted`. | 0.5 |
-| [/proof](https://heyvessel.vercel.app/proof) | Every payment, key grant, key revoke, Textile swap, Self proof and x402 bill, each with a link. | 1 |
-| `curl https://heyvessel.vercel.app/api/ledger` | The same ledger as JSON. | 0.5 |
-| `curl https://heyvessel.vercel.app/api/state` | The live Pot state the app reads. | 0.5 |
+**A payday is a limit plus a list.** Payday has its own run cap and its own recipient allowlist. A card spend cannot eat the payroll.
+
+**An approval is a one-shot record.** A refused spend becomes a request. The owner approves it; the agent retries once. A second retry reverts `RequestExecuted`. The receipt names the human who approved it.
+
+Every write carries `celo_ea3016c702c6`. The balance, the card, the approval and the payday all live in the same contract, so the receipt trail is one chain, not four dashboards.
+
+## Walk the demo like a judge
+
+No pass, no wallet, no transaction. Every write screen is opened in **judge mode**, which disables the action.
+
+1. **Start at [`/judge`](https://heyvessel.vercel.app/judge).** It walks the owner, the spender, the treasury and the refusal in about three minutes.
+2. **Owner.** Amara sees a 60 cNGN balance, a 100 cNGN card cap and one allowlisted vendor. The 90 cNGN design tool in “Your last call” was refused onchain because only 60 remained.
+3. **Spender.** Tobi never sees the balance controls. He opens a 20 cNGN domain renewal, inside the card, and the spend sheet runs in judge mode.
+4. **Treasury.** Kofi opens payday: 30 cNGN to Ines, outside the team, with its own cap and its own receipt.
+5. **Break it.** The 90 against 60 refusal, the owner approval and the single retry are all on the receipt. The second retry is the revert.
+6. **Open the record.** [`/proof`](https://heyvessel.vercel.app/proof) lists every transaction, key grant, revoke, swap, Self gate and x402 bill.
+7. **Prefer JSON?** `curl https://heyvessel.vercel.app/api/ledger` returns the ledger; `curl https://heyvessel.vercel.app/api/state` returns the live balance the app reads.
 
 <p align="center">
-  <img src="docs/media/judge.png" alt="The Vessel judge page: owner, spender, treasury and the refusal, one step at a time" width="100%">
-  <br><sub>The judge page walks the owner, the spender, the treasury and the refusal, one step at a time.</sub>
+  <img src="docs/media/judge.png" alt="The Vessel judge walkthrough: owner, spender, treasury and the refusal" width="100%">
+  <br><sub>A judge can walk both sides of the same balance without moving money.</sub>
 </p>
 
-## How it uses each partner
+## The rails
 
-### Altana: the agent can spend, but only a little, and only where allowed
+### Altana — the leash
 
-The pot's agent is the Self-verified key `0x929E…dc57`. It does not get the owner's key. It gets an Altana session key with a **200 cNGN/day** cap, a contract allowlist (cNGN, USDT and the Altana/x402 contracts), an expiry, and a one-transaction revoke. The owner can switch it off at any time.
+The agent does not hold the owner's key. It holds an Altana session with a **200 cNGN/day** cap, a contract allowlist, an expiry and a one-transaction revoke. The owner can cut it off at any time. The session is what makes an autonomous spender tolerable.
 
-- Session B grant: [script](scripts/17-altana-live-session.mjs), [live state](deployments/altana-live.json), [grant tx](https://celoscan.io/tx/0x789107eb742a0adc47aa6482b87ee4b1fd0f9f56ec9b29b51bc43f3eb2d35089)
-- Cap refusal and revoke: [script](scripts/11-altana-cap-and-revoke.mjs); Session A's [revoke tx](https://celoscan.io/tx/0x523f26c22ba3a1807e0c6064232cf8b100878c7d8236e26166615de0eaeef1c3); the next call was refused before any transaction went out (`Key hash … is unknown`).
-- Honest limit: the live grant used the **private-key Altana path**, not the passkey wallet named in the TRD. A passkey + session costs roughly 12–18 CELO; the remaining demo wallets hold ~5.3 CELO total, so it cannot be re-run without new funds.
+- Grant: [script](scripts/17-altana-live-session.mjs), [live state](deployments/altana-live.json), [tx](https://celoscan.io/tx/0x789107eb742a0adc47aa6482b87ee4b1fd0f9f56ec9b29b51bc43f3eb2d35089)
+- Revoke: [script](scripts/11-altana-cap-and-revoke.mjs), [tx](https://celoscan.io/tx/0x523f26c22ba3a1807e0c6064232cf8b100878c7d8236e26166615de0eaeef1c3); the next call was refused before broadcast (`Key hash … is unknown`)
+- **Still open:** the live grant used the private-key Altana path, not the passkey wallet in the TRD. A passkey + session costs roughly 12–18 CELO; the remaining demo wallets hold ~5.3 CELO.
 
-### Textile FX: the contractor gets local money
+### Textile — the currency
 
-A tagged Textile conversion funded the Vessel: **1 USD₮ → 1,452.555189 cNGN**, then the cNGN was deposited into the Pot. Payday sends cNGN to a recipient who is outside the team, so the money leaves the team in the currency it actually uses.
+The Vessel was funded by a tagged Textile conversion: **1 USD₮ → 1,452.555189 cNGN**, deposited into the team balance. Payday then sends cNGN to a recipient outside the team, so the money arrives in the currency the contractor actually uses.
 
 - Swap: [tx](https://celoscan.io/tx/0xbde9d782676ce0a68005f85f9001c0d8bca599d873c0b98c3ab0d1a25216739c) · [deposit](https://celoscan.io/tx/0x16081e8088aa2afc449283e424bd5de1518f68035bb46fe33c97f296ad5d0db0) · [external payday](https://celoscan.io/tx/0x1bf3faa312b48c663b036fd21b098f340d24f7df33ce56928ea65c9c4da0456d)
 - Evidence: [`deployments/corridor-fresh.json`](deployments/corridor-fresh.json)
-- Honest limit: the tagged swap happened on the old Pot. A fresh swap in the current funding flow is blocked by liquidity: Textile requires **1 USD₮**, the wallets hold **0.078739 USD₮**, and cNGN outside the Pot is below the 1,452.7 cNGN minimum. The current Pot was funded from recovered cNGN.
+- **Still open:** the tagged swap happened on the retired contract. A fresh swap in the current flow is blocked by liquidity: Textile requires **1 USD₮**, the wallets hold **0.078739 USD₮**, and cNGN outside the Vessel is below the 1,452.7 cNGN minimum. The current balance was funded from recovered cNGN.
 
-### Self Agent ID: the agent is a verified human-backed agent
+### Self — the human
 
-Unsigned callers never see a price or a service. They get **401 `self_agent_required`**. Signed as Self Agent ID **267**, the agent is served. The same gate protects `/api/agent/spend` and `/api/agent/bill`.
+Unsigned callers get **401 `self_agent_required`**. Signed as Self Agent ID **267**, the agent is served. The same gate protects `/api/agent/spend` and `/api/agent/bill`.
 
 - Gate: [`web/app/api/agent/spend/route.ts`](web/app/api/agent/spend/route.ts) · [`web/lib/self.ts`](web/lib/self.ts)
 - Evidence: [`deployments/self-evidence.json`](deployments/self-evidence.json) (`isVerified: true`, `hasHumanProof: true`, passport strength 100)
-- Honest limit: the demo does not tie an approval to a Self **nullifier**, and it does not derive a limit from the agent's identity. The SDK exposes signed agent requests, not a nullifier-bound approval; doing that properly needs a contract/flow change.
+- **Still open:** an approval is not tied to a Self **nullifier**, and the limit is not derived from the agent's identity. The SDK exposes signed agent requests, not a nullifier-bound owner approval.
 
-### x402 · AbaPay: a real bill, paid by the agent
+### x402 — the bill
 
-The same ledger pays a real Airtel 50 NGN bill through AbaPay over x402. The agent signs the payment; the facilitator settles in USDT; the receipt is filed with every other payment.
+The same agent pays a real Airtel 50 NGN bill through AbaPay over x402. The facilitator settles in USDT; the receipt sits with every other payment.
 
 - Route: [`web/app/api/agent/bill/route.ts`](web/app/api/agent/bill/route.ts)
-- Evidence: [`deployments/x402-gate-402-v2.json`](deployments/x402-gate-402-v2.json) · [settlement tx](https://celoscan.io/tx/0xfecfee0debec359e3e84e189a0d898c3d732257490e39c0ecff510bdea99fd5f) · **0.03763 USD₮**
+- Evidence: [`deployments/x402-gate-402-v2.json`](deployments/x402-gate-402-v2.json) · [settlement](https://celoscan.io/tx/0xfecfee0debec359e3e84e189a0d898c3d732257490e39c0ecff510bdea99fd5f) · **0.03763 USD₮**
 
-### `buy` (roadmap): the agent buys the data it needs to decide
+### Celo — the receipt
 
-A Vessel spend should not start with a blind guess. The [roadmap](ROADMAP.md) adds a pre-spend data check via [buy](https://usebuy.ai): a live domain price, a sanctions or merchant screen, a bill catalogue, or a browser confirmation, paid per request over x402 in USDC/USD₮. The card still enforces the cap. This is **not integrated yet**; it is a post-hackathon step.
-
-### Also on Celo
-
-- **ERC-8021:** every Vessel write carries `celo_ea3016c702c6` ([`web/lib/tag.ts`](web/lib/tag.ts)). `/api/proof/:tx` reports `tag.valid`.
+- **ERC-8021:** every Vessel write carries `celo_ea3016c702c6` ([`web/lib/tag.ts`](web/lib/tag.ts)); `/api/proof/:tx` reports `tag.valid`.
 - **ERC-8004:** agent `#10254` is registered on the Celo identity registry ([8004scan](https://8004scan.io/agents/celo/10254)).
-- **One Pot per team:** the contract is [`contracts/Pot.sol`](contracts/Pot.sol). The app reads exactly one live Pot; a workspace factory is future work.
+- **One Vessel per team:** the contract is [`contracts/Pot.sol`](contracts/Pot.sol). The app reads one live Vessel; a workspace factory is future work.
 
-## Claims you can check
+### `buy` — the next data purchase
 
-| Claim | Evidence | File |
+A spend should not start with a blind guess. The [roadmap](ROADMAP.md) adds a pre-spend data check through [buy](https://usebuy.ai): a live domain price, a merchant screen, a bill catalogue or a browser confirmation, paid per request over x402. The card still enforces the cap. **Not integrated yet.**
+
+## The receipt trail
+
+| What happened | Open the proof | Where it lives |
 |---|---|---|
-| A card is a cap plus a vendor allowlist, enforced onchain | Pot `cards` and `allowed`; the 90 cNGN spend reverts `OverCap` | [`contracts/Pot.sol`](contracts/Pot.sol), [`web/lib/chain.ts`](web/lib/chain.ts) |
-| A refusal is not a payment | [refusal tx](https://celoscan.io/tx/0x023fc10aad576a1d4d2a43f5bace065cba59e3d6d9827bb883ed0d545f7c4d92), then [request](https://celoscan.io/tx/0x44129133c5782d639bfbcaad6070c1dffbae03124f0f7e3fbfb59af1fc59363d) | [`web/lib/chain.ts`](web/lib/chain.ts) |
-| The owner approves; the agent retries exactly once | [approve](https://celoscan.io/tx/0xd6ec847306671d8439f14897b7df9854edb2f9695c63dbb9f81872102ec6ade3), [retry](https://celoscan.io/tx/0xa6a52eaba08499fd51b645c59dba05352afd5385a574395b26db7248680080a1) | [`contracts/Pot.sol`](contracts/Pot.sol) |
+| A card is a cap plus a vendor allowlist, enforced onchain | Vessel `cards` / `allowed`; the 90 cNGN spend reverts `OverCap` | [`contracts/Pot.sol`](contracts/Pot.sol), [`web/lib/chain.ts`](web/lib/chain.ts) |
+| A refusal is not a payment | [refusal](https://celoscan.io/tx/0x023fc10aad576a1d4d2a43f5bace065cba59e3d6d9827bb883ed0d545f7c4d92) → [request](https://celoscan.io/tx/0x44129133c5782d639bfbcaad6070c1dffbae03124f0f7e3fbfb59af1fc59363d) | [`web/lib/chain.ts`](web/lib/chain.ts) |
+| The owner approves; the agent retries exactly once | [approve](https://celoscan.io/tx/0xd6ec847306671d8439f14897b7df9854edb2f9695c63dbb9f81872102ec6ade3) → [retry](https://celoscan.io/tx/0xa6a52eaba08499fd51b645c59dba05352afd5385a574395b26db7248680080a1) | [`contracts/Pot.sol`](contracts/Pot.sol) |
 | Payday reaches outside the team | [30 cNGN to Ines](https://celoscan.io/tx/0xeaf961871b860835e1f1d44136944c454310f57f7842cf58849453a4a3895435) | [`web/app/payday/page.tsx`](web/app/payday/page.tsx) |
 | The agent has a capped session, not the owner key | [grant](https://celoscan.io/tx/0x789107eb742a0adc47aa6482b87ee4b1fd0f9f56ec9b29b51bc43f3eb2d35089), [revoke](https://celoscan.io/tx/0x523f26c22ba3a1807e0c6064232cf8b100878c7d8236e26166615de0eaeef1c3) | [`deployments/altana-live.json`](deployments/altana-live.json) |
 | Textile turns USD₮ into cNGN | [1 USD₮ → 1,452.555189 cNGN](https://celoscan.io/tx/0xbde9d782676ce0a68005f85f9001c0d8bca599d873c0b98c3ab0d1a25216739c) | [`deployments/corridor-fresh.json`](deployments/corridor-fresh.json) |
 | Self refuses unsigned agents and serves 267 | 401 `self_agent_required` → 200 signed | [`deployments/self-evidence.json`](deployments/self-evidence.json) |
 | x402 pays a real bill | [Airtel 50 NGN · 0.03763 USD₮](https://celoscan.io/tx/0xfecfee0debec359e3e84e189a0d898c3d732257490e39c0ecff510bdea99fd5f) | [`web/app/api/agent/bill/route.ts`](web/app/api/agent/bill/route.ts) |
-| Workspaces are a preview, not a Pot | They never call the chain and write actions are disabled | [`web/lib/workspaces.ts`](web/lib/workspaces.ts), [`web/app/create/page.tsx`](web/app/create/page.tsx) |
 
-## Architecture
+## How the money moves
 
 ```mermaid
 flowchart LR
-  O[Owner · Amara] --> P[Pot #3 · cNGN]
-  A[Agent · Self 267] --> P
-  P --> V[Allowlisted vendor]
-  P --> C[Contractor outside the team]
-  A --> AL[Altana session · cap + allowlist + expiry]
-  A --> FX[Textile FX · USD₮ to cNGN]
-  A --> X4[x402 · AbaPay bill]
-  A -. roadmap .-> BUY[buy · paid data before a spend]
-  P --> L[Onchain events and receipts]
+  O[Owner] --> V[Vessel · cNGN]
+  A[Agent · Self 267] --> V
+  V --> M[Allowlisted vendor]
+  V --> C[Contractor outside the team]
+  A --> AL[Altana session]
+  A --> FX[Textile FX]
+  A --> X4[x402 · AbaPay]
+  A -. roadmap .-> B[buy data]
+  V --> R[Onchain receipts]
 ```
 
-One `spend` or `pay` call is the only path to move money. The policy layer in [`web/lib/policy.ts`](web/lib/policy.ts) runs before every adapter call; the chain enforces the same caps again in [`contracts/Pot.sol`](contracts/Pot.sol). The UI reads Pot #3 through [`web/lib/chain.ts`](web/lib/chain.ts) and shows the result in [`web/app/app/page.tsx`](web/app/app/page.tsx). Workspace data lives in [`web/lib/workspaces.ts`](web/lib/workspaces.ts) and never touches a contract.
+One `spend` or `pay` call is the only way out. [`web/lib/policy.ts`](web/lib/policy.ts) runs before every adapter; [`contracts/Pot.sol`](contracts/Pot.sol) enforces the same caps a second time. The UI reads the live Vessel through [`web/lib/chain.ts`](web/lib/chain.ts). Workspace data lives in [`web/lib/workspaces.ts`](web/lib/workspaces.ts) and never touches a contract.
 
 The full walkthrough is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Safe by design
+## What the chain refuses
 
-- **No custody of team money.** It sits in the Pot; the agent has a capped session key, not the owner key.
-- **Two fences.** The card cap and vendor allowlist are enforced by the Pot; the Altana session adds a daily cap, a contract allowlist and an expiry.
-- **Approval is one-shot.** `retry` marks the request executed before transferring; a second retry reverts.
-- **Payday has its own cap and allowlist.** A card spend cannot drain the payday budget.
-- **Revocation is one transaction.** The next call fails before any transaction is broadcast.
-- **The record is onchain.** Every write carries `celo_ea3016c702c6`; `/api/proof/:tx` checks it.
-- **Judge mode is read-only.** The judge walkthrough opens write screens with actions disabled; it never sends a transaction.
-- **Workspaces are previews.** A created workspace is local, labelled preview, and cannot move funds.
-- **No private keys committed.** The demo keys are generated and disclosed in [SECURITY.md](SECURITY.md).
-- **The demo has one server-side caveat.** `/api/approve` signs with the demo owner key on the server; a production build should require the owner's wallet signature. The agent key is separate from the owner key.
+- **Spending past the cap.** `OverCap` reverts the card.
+- **Paying an unlisted vendor.** `VendorNotAllowed` reverts the card.
+- **Paying an unlisted contractor.** `PayeeNotAllowed` reverts payday.
+- **Spending a dead key.** A revoked Altana session fails before broadcast.
+- **Approving twice.** `RequestExecuted` reverts the second retry.
+- **Breaking the payday cap.** `PaydayOverCap` reverts the run.
+- **Moving money from a preview workspace.** The preview never calls the chain; judge mode disables the write screens.
+- **The demo caveat.** `/api/approve` signs with the demo owner key on the server. A production build should require the owner's wallet signature; the agent key is separate.
 
-## Run it locally
+The full security note is in [SECURITY.md](SECURITY.md).
 
-Node 20+ for the web app.
+## Run the demo
 
 ```bash
 cd web
@@ -156,55 +153,54 @@ npm install
 npm run dev
 ```
 
-The app runs on `http://localhost:3000`. `npm run build` in `web` is the production build.
+The app runs at `http://localhost:3000`; `npm run build` in `web` is the production build.
 
-The root scripts use `viem` and `solc` for deployment, configuration and proof capture:
+The root scripts use `viem` and `solc` for the mainnet proofs:
 
 ```bash
 npm install
-node scripts/deploy.js          # deploy a Pot
+node scripts/deploy.js
 node scripts/17-altana-live-session.mjs
 node scripts/11-altana-cap-and-revoke.mjs
 ```
 
 Contracts: `forge test` runs the 19 Foundry tests if Foundry is installed; the recorded result is **19/19 pass**.
 
-Environment variables (names only; fill your own values):
+Environment names (values are yours):
 
 | Group | Names |
 |---|---|
-| Pot | `POT_ADDRESS`, `MEMBER_ADDRESS`, `VENDOR_ADDRESS`, `PAYEE_ADDRESS` |
+| Vessel contract | `POT_ADDRESS`, `MEMBER_ADDRESS`, `VENDOR_ADDRESS`, `PAYEE_ADDRESS` |
 | Keys | `AGENT_PRIVATE_KEY`, `OWNER_PRIVATE_KEY` |
 | Celo | `CELO_RPC`, `ATTRIBUTION_TAG` |
 | Altana | `ALTANA_WALLET_ADDRESS` |
-| Textile | Textile RFQ endpoints in the scripts |
 | Hosted only | `VERCEL_OIDC_TOKEN` |
 
-Without the keys the app still reads the live Pot; write routes return an error.
+Without the keys the app still reads the live Vessel; write routes return an error.
 
-## Layout
+## Repo map
 
-- `contracts/`: the Pot contract and its ABI.
+- `contracts/`: the Vessel contract (`Pot.sol`) and its ABI.
 - `scripts/`: deployment, Altana, Textile, x402 and proof capture.
-- `deployments/`: machine-readable evidence for every claim.
+- `deployments/`: machine-readable evidence.
 - `web/`: Next.js app, API routes, UI, screenshots and the demo video.
-- `brand/`: Vessel mark, wordmark, lockups, app icons and the brand kit.
+- `brand/`: the mark, wordmark, lockups, app icons and the brand kit.
 - `docs/media/`: README images.
-- `EVIDENCE.md`: the full historical evidence archive, including the early Pot builds and the Agent Vault attempt.
-- `SECURITY.md`: what is protected, what is not, and how to report a problem.
+- `EVIDENCE.md`: the full historical archive, including earlier contract builds.
+- `SECURITY.md`: what is protected and what is not.
 
-## Hackathon status
+## What is not shipped yet
 
-Three tracks are claimed: **Altana**, **Corridors (Textile FX)** and **Self Agent ID**. Agent Vault is attempted, not claimed.
+- An onchain workspace factory: each team would get its own Vessel and agent session, not a local preview.
+- A passkey Altana grant: the live grant used the private-key path.
+- A fresh Textile swap: the current wallets are below the minimums.
+- A Self-nullifier approval and an identity-derived limit.
+- Agent Vault: attempted, blocked by a third-party anti-bot page, **not claimed**.
+- `buy`: on the roadmap, not integrated.
 
-| Track | Proven on mainnet | Still missing |
-|---|---|---|
-| **Altana** | Session B with a 200 cNGN/day cap, allowlist and expiry; a 250 cNGN spend refused; Session A revoked in one transaction; the next call failed | The live grant used the private-key path, not the passkey wallet in the TRD. A passkey + session costs roughly 12–18 CELO; the remaining wallets hold ~5.3 CELO. |
-| **Corridors** | Tagged Textile swap 1 USD₮ → 1,452.555189 cNGN; cNGN to a recipient outside the team; ERC-8004 | The tagged swap was on the old Pot. A fresh swap is blocked by liquidity: 1 USD₮ minimum, 0.078739 USD₮ held, and cNGN below the 1,452.7 minimum. |
-| **Self Agent ID** | 401 unsigned; 200 signed as agent 267; x402 bill paid | Approval is not tied to a Self nullifier; the limit is not identity-derived. The SDK does not expose a nullifier-bound approval. |
-| **Agent Vault** | Two attempted runs, screenshots and logs | Not claimed. Hacker News returned an anti-bot “Validation required” page after the vault filled the login. |
+## Built for
 
-The full detail is in [EVIDENCE.md](EVIDENCE.md). Every claim above is real; the missing pieces are named rather than hidden.
+Agents Open for Business · Celo · 2026. The full historical record is in [EVIDENCE.md](EVIDENCE.md).
 
 ## License
 

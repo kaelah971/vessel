@@ -54,7 +54,7 @@ export default function ActivityPage() {
     .filter((a) => a.kind === "funding" || (a.kind === "payout" && a.title === "Payday"))
     .map((a) => ({
       id: a.id,
-      title: a.kind === "funding" ? "Funded the pot" : "Payday received",
+      title: a.kind === "funding" ? "Funded the Vessel" : "Payday received",
       sub: a.actor,
       amount: a.amount,
       note: "cNGN",

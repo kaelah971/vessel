@@ -34,7 +34,7 @@ Vessel moves demo money on Celo mainnet. This page says what it protects, how, a
 
 Please do not open a public issue for a security problem. Use GitHub's private report:
 
-[Report a vulnerability](https://github.com/kaelah971/pot/security/advisories/new)
+[Report a vulnerability](https://github.com/kaelah971/vessel/security/advisories/new)
 
 Say what you found, how to reproduce it, and what it could cost. You will get a reply within three days. If it is real, it is fixed and you are credited, if you want to be.
 

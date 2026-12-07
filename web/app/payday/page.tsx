@@ -71,7 +71,7 @@ export default async function PaydayPage() {
       </section>
 
       <p className="mt-4 px-2 text-center text-[10px] text-ink/30">
-        Payday spends from the same pot. The contractor is outside the team.
+        Payday spends from the same Vessel. The contractor is outside the team.
       </p>
     </AppShell>
   );

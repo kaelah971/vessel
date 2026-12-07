@@ -16,7 +16,7 @@ Built for **Agents Open for Business** (Celo, 20 Nov – 7 Dec 2026).
 
 ## Watch the demo
 
-**[3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4)** · **[download MP4](https://heyvessel.vercel.app/download)** · **[brand kit](https://heyvessel.vercel.app/brand)** · [silent 90-second cut](https://heyvessel.vercel.app/video/vessel-demo.mp4) · **[live app](https://heyvessel.vercel.app)** · **[public repo](https://github.com/kaelah971/pot)**
+**[3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4)** · **[download MP4](https://heyvessel.vercel.app/download)** · **[brand kit](https://heyvessel.vercel.app/brand)** · [silent 90-second cut](https://heyvessel.vercel.app/video/vessel-demo.mp4) · **[live app](https://heyvessel.vercel.app)** · **[public repo](https://github.com/kaelah971/vessel)**
 
 [![Vessel home](web/public/screens/final/home-demo.png)](https://heyvessel.vercel.app)
 
@@ -78,7 +78,7 @@ We are entering **three tracks**. The core of each is proven on Celo mainnet; th
 | **Self Agent ID** | Unsigned `POST /api/agent/spend` and `/api/agent/bill` → **401 `self_agent_required`**; signed as Self Agent ID **267** → **200**; x402 bill priced and settled | Approval is not tied to a Self **nullifier**, and the limit is not derived from the agent's identity. The SDK exposes signed agent requests, not a nullifier-bound approval; doing this properly needs a contract/flow change. |
 | **Agent Vault** | Two attempted runs (own vendor and Hacker News), with screenshots and machine-readable logs | Not claimed. Hacker News returned its own “Validation required” anti-bot page after the vault filled the login. Not entering this track. |
 
-**Repo and video:** the repo is public at [github.com/kaelah971/pot](https://github.com/kaelah971/pot); the 3-minute demo is [here](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4), with a [silent 90-second cut](https://heyvessel.vercel.app/video/vessel-demo.mp4).
+**Repo and video:** the repo is public at [github.com/kaelah971/vessel](https://github.com/kaelah971/vessel); the 3-minute demo is [here](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4), with a [silent 90-second cut](https://heyvessel.vercel.app/video/vessel-demo.mp4).
 
 ---
 

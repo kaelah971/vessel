@@ -67,7 +67,7 @@ export default function WhoPage() {
           </h1>
           <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-ink/50">
             {workspace.demo
-              ? "Four people, one pot. Each seat sees a different side of the same money."
+              ? "Four seats, one Vessel. Each seat sees a different side of the same money."
               : `${workspace.name} is ready. Pick a seat to step into the preview.`}
           </p>
         </div>

@@ -59,8 +59,8 @@ export default function Landing() {
             </h1>
 
             <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/55">
-              One pot. One agent. A card for buying, a payday for paying people — inside rules the
-              owner sets and the chain enforces.
+              One Vessel. One agent. A card for buying, a payday for paying people — inside rules
+              the owner sets and the chain enforces.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -151,7 +151,7 @@ function PhoneMock() {
                 60<span className="text-white/30">.00</span>
                 <span className="ml-1 text-[8px] font-medium text-white/40">cNGN</span>
               </p>
-              <p className="mt-1 text-[7px] text-white/40">Team pot · live on Celo</p>
+              <p className="mt-1 text-[7px] text-white/40">Team balance · live on Celo</p>
               <div className="mt-3 flex gap-1.5">
                 {["Review", "History", "Rules"].map((label, i) => (
                   <span

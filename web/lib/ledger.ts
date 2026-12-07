@@ -95,7 +95,7 @@ const EXTERNAL: LedgerRow[] = [
     tagged: null,
     tagCodes: null,
     proof: null,
-    note: "Quote refused; nothing moved and the Pot's 60 cNGN was untouched.",
+    note: "Quote refused; nothing moved and the Vessel's 60 cNGN was untouched.",
   },
   {
     id: "textile:swap:0xbde9",
@@ -141,7 +141,7 @@ export async function getLedger() {
   const activity = await getActivity();
   const pot: LedgerRow[] = activity.map((a) => ({
     id: a.id,
-    rail: "Vessel · Pot",
+    rail: "Vessel",
     kind: a.kind,
     title: a.title,
     detail: a.detail,

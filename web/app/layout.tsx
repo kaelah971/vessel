@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Vessel — team money, onchain",
-  description: "One pot, one agent. A card for buying, a payday for paying people.",
+  description: "One Vessel, one agent. A card for buying, a payday for paying people.",
 };
 
 export const viewport: Viewport = {

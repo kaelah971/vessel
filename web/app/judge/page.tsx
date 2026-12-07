@@ -10,21 +10,21 @@ const steps = [
   {
     n: "01",
     title: "You are the owner",
-    body: "Amara's home shows one pot, one card and one allowlisted vendor. The card has a 100 cNGN cap for 30 days. The 90 cNGN design tool in “Your last call” was refused onchain because only 60 cNGN remained.",
+    body: "Amara's home shows one balance, one card and one allowlisted vendor. The card has a 100 cNGN cap for 30 days. The 90 cNGN design tool in “Your last call” was refused onchain because only 60 cNGN remained.",
     primary: { label: "Open Amara's home", seat: "ava" as const, href: "/app?judge=1" },
     secondary: { label: "Open the refusal receipt", href: `/approve/${PENDING_REQUEST}?judge=1` },
   },
   {
     n: "02",
     title: "You are the spender",
-    body: "Tobi sees a card, not the pot. He asks the agent to renew the domain for 20 cNGN. The vendor is allowlisted and the card has room, so it pays without asking. The spend sheet opens in judge mode; nothing is sent.",
+    body: "Tobi sees a card, not the balance. He asks the agent to renew the domain for 20 cNGN. The vendor is allowlisted and the card has room, so it pays without asking. The spend sheet opens in judge mode; nothing is sent.",
     primary: { label: "Open Tobi's spend sheet", seat: "sam" as const, href: "/app?spend=1&judge=1" },
     secondary: { label: "See the domain receipt", href: "/app/activity?judge=1" },
   },
   {
     n: "03",
     title: "You are the treasury",
-    body: "Kofi runs payday. Thirty cNGN goes to Ines, the copywriter, outside the team. It has its own cap and its own allowlist, and it uses the same agent and the same pot.",
+    body: "Kofi runs payday. Thirty cNGN goes to Ines, the copywriter, outside the team. It has its own cap and its own allowlist, and it uses the same agent and the same Vessel.",
     primary: { label: "Open Kofi's payday", seat: "jordan" as const, href: "/payday?judge=1" },
     secondary: { label: "See the payday receipt", href: "/payday?judge=1" },
   },
@@ -66,7 +66,7 @@ export default function JudgePage() {
           </h1>
           <p className="mt-4 max-w-[560px] text-[14px] leading-relaxed text-ink/55">
             This is the live Vessel demo on Celo mainnet. The owner, the spender and the treasury each see a
-            different side of the same pot. Every write is disabled in judge mode, so you can click through
+            different side of the same Vessel. Every write is disabled in judge mode, so you can click through
             without moving money.
           </p>
 

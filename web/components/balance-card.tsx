@@ -56,7 +56,7 @@ export default function BalanceCard({
         className="absolute inset-x-5 top-0 flex h-28 items-start justify-between rounded-t-[30px] bg-[#D5EDDA] px-5 pt-3 text-[#1D4E38]"
       >
         <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#1D4E38]/55">
-          Vessel pot
+          Vessel
         </span>
         <span className="rounded-full bg-white/60 px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#1D4E38]/65">
           Celo

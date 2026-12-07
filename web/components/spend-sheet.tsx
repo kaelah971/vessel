@@ -56,7 +56,7 @@ export default function SpendSheet({
         <div className="mt-4 flex items-start justify-between">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/40">Agent card</p>
-            <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.035em]">Spend from the pot</h2>
+            <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.035em]">Spend from the Vessel</h2>
             <p className="mt-1 text-[12px] text-ink/45">
               {judge
                 ? "Judge mode · no transaction will be sent"

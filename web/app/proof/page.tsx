@@ -13,14 +13,14 @@ type ProofRow = {
 const core: ProofRow[] = [
   {
     tag: "core",
-    title: "Pot #3 deployed",
+    title: "Vessel deployed",
     detail: "Owner 0xcA97…CD56 · agent set to the Self-verified key",
     tx: "0x47bd1c76cbc255eff16e13ad92c906a2ef904676691d3661b140a5b2e17f3876",
   },
   {
     tag: "core",
     title: "Funded 220 cNGN",
-    detail: "The pot that the clean story runs on",
+    detail: "The balance the clean story runs on",
     tx: "0x2f0a80358fd5c5c24fe7f4b19cfa02497aa17ed5a0a67d5395da97559998c9db",
   },
   {
@@ -97,7 +97,7 @@ const textile: ProofRow[] = [
   },
   {
     tag: "textile",
-    title: "cNGN deposited into the Pot",
+    title: "cNGN deposited into the Vessel",
     detail: "The corridor funds the Vessel",
     tx: "0x16081e8088aa2afc449283e424bd5de1518f68035bb46fe33c97f296ad5d0db0",
   },
@@ -120,7 +120,7 @@ const selfX402: ProofRow[] = [
     tag: "self",
     title: "Self Agent ID 267 → 200",
     detail: "isVerified true · hasHumanProof true · passport strength 100",
-    href: "https://github.com/kaelah971/pot/blob/main/deployments/self-evidence.json",
+    href: "https://github.com/kaelah971/vessel/blob/main/deployments/self-evidence.json",
   },
   {
     tag: "x402",
@@ -145,7 +145,7 @@ const identity: ProofRow[] = [
   },
   {
     tag: "celo",
-    title: "Pot #3 contract",
+    title: "Vessel contract",
     detail: "0xdf97446ccb8dd646ee603a5fad685376258606d9",
     href: "https://celoscan.io/address/0xdf97446ccb8dd646ee603a5fad685376258606d9",
   },
@@ -237,7 +237,7 @@ export default function ProofPage() {
           <div className="mt-7 grid grid-cols-2 gap-2 rounded-[24px] bg-[#101512] p-4 text-white sm:grid-cols-4">
             {[
               ["Network", "Celo mainnet"],
-              ["Pot #3", "60 cNGN"],
+              ["Vessel", "60 cNGN"],
               ["Tag", "celo_ea3016c702c6"],
               ["Agent", "Self 267"],
             ].map(([label, value]) => (
@@ -264,7 +264,7 @@ export default function ProofPage() {
               Judge walkthrough
             </Link>
             <a
-              href="https://github.com/kaelah971/pot/blob/main/EVIDENCE.md"
+              href="https://github.com/kaelah971/vessel/blob/main/EVIDENCE.md"
               target="_blank"
               rel="noreferrer"
               className="rounded-full bg-white px-3.5 py-2 text-[10px] font-semibold text-ink/65 ring-1 ring-black/[0.05]"

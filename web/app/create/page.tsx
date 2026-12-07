@@ -28,7 +28,7 @@ const INITIAL_WORKERS: WorkerDraft[] = [
   {
     id: "jordan",
     label: "Finance",
-    hint: "Funds the pot and runs payday",
+    hint: "Funds the Vessel and runs payday",
     name: "",
     role: "Treasury lead",
   },

@@ -76,7 +76,7 @@ export default function DownloadPage() {
             Play in browser
           </a>
           <a
-            href="https://github.com/kaelah971/pot"
+            href="https://github.com/kaelah971/vessel"
             target="_blank"
             rel="noreferrer"
             className="flex flex-1 items-center justify-center rounded-full bg-white px-4 py-3 text-[11px] font-semibold text-ink/70 ring-1 ring-black/[0.06]"

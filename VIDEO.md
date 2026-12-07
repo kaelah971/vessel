@@ -2,7 +2,7 @@
 
 **Main demo (3:00):** [web/public/video/vessel-demo-3min.mp4](web/public/video/vessel-demo-3min.mp4) — 1280×720, 30 fps, American female voice, captions burned in. Live: https://heyvessel.vercel.app/video/vessel-demo-3min.mp4
 
-**Short cut (1:30):** [web/public/video/vessel-demo.mp4](web/public/video/vessel-demo.mp4) — same product, faster cut, no voiceover.
+**Short cut (1:30):** [web/public/video/vessel-demo.mp4](web/public/video/vessel-demo.mp4) — an older silent 90-second cut kept as an archive. It predates the Vessel wording and is not the main demo.
 
 The 3-minute version follows the structure of the ClipPay reference: a cold-open problem story, full-site reveal, both sides of the product, a cheat/refusal proof, the integration explainer, and an end card. Voice: `en-US-JennyNeural` at +0%, calm and instructional.
 
@@ -65,7 +65,7 @@ transaction that already exists. Nothing touches the 60 cNGN.
 | 1:14–1:26 | `/api/ledger`: rows across Pot, Altana, x402, Textile, one refusal. Counts. | `12 rows · 8 tagged · 1 refusal` | One ledger, four rails, one refusal recorded honestly. Every row links to its transaction. |
 | 1:26–1:36 | Session A revocation, then Session B grant: cap 250, expiry 12 Dec. | `revoked in one tx · cap · expiry` | Revoke is one transaction. Session A is gone; the agent's next call reverts. That is the whole safety model. |
 | 1:36–1:44 | Payday page, contractor receipt. | `payday · 30 cNGN` | And on Friday, the same agent runs payday. |
-| 1:44–1:52 | Pot address, tag, repo URL. | `github.com/kaelah971/pot` | The machine works until it shouldn't. Then a human decides. |
+| 1:44–1:52 | Pot address, tag, repo URL. | `github.com/kaelah971/vessel` | The machine works until it shouldn't. Then a human decides. |
 
 ---
 

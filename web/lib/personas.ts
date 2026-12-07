@@ -46,7 +46,7 @@ const SEAT_META: Record<
     center: { label: "Spend", action: "spend" },
   },
   jordan: {
-    blurb: "Fund the pot and run payday.",
+    blurb: "Fund the Vessel and run payday.",
     tint: "bg-butter",
     ink: "text-[#5C521C]",
     center: { label: "Payday", href: "/payday" },

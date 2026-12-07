@@ -1,5 +1,5 @@
 {
-  "name": "pot",
+  "name": "vessel",
   "version": "1.0.0",
   "description": "**An agent that runs a small company's money.**",
   "main": "index.js",
