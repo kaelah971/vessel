@@ -5,8 +5,8 @@
 <h1 align="center">Vessel</h1>
 
 <p align="center">
-  <b>Team money that knows its rules.</b><br>
-  A shared balance, a card for buying, a payday for paying people, and an agent that signs only inside the rules the chain enforces.
+  <b>An agent that runs a small company's money.</b><br>
+  Vessel holds the team's cNGN, buys what the team needs inside a card the owner configures, asks permission when a spend falls outside it, and runs payday. Every write is on Celo, with a receipt.
 </p>
 
 <p align="center">
@@ -22,23 +22,39 @@
   <img src="docs/media/hero.png" alt="The Vessel home screen" width="100%">
 </p>
 
-A small studio in Lagos runs on the founder's card. It gets screenshotted into the team chat. No limit, no record, no idea who said yes. A subscription lapses on a Friday, the site goes down, and payday is split across three apps while the contractor waits for proof.
+A small studio in Lagos does not have a finance department. It has a founder's debit card, a team group chat, and a Friday payday split across three apps. The card gets screenshotted. The renewal gets missed. The contractor waits for proof.
 
-Vessel is the account that replaces that group chat. The team keeps its money in one shared balance. The owner writes the rules. An agent does the buying and the paying, but only inside those rules; outside them the chain refuses, nothing moves, and a human decides.
+Vessel holds the team's money, buys what the team needs inside the rules the owner set, asks permission when a spend is outside them, and runs payday. The owner sets the rules onchain. The agent spends inside them without asking; outside them the contract refuses, nothing moves, the owner approves, and the agent retries exactly once.
 
-> **The name.** The product is **Vessel**. The Solidity file is still `contracts/Pot.sol` for historical reasons; every product surface calls it the Vessel contract. One live Vessel: `0xdf97…06d9`, holding 60 cNGN. The earlier contracts at `0x49a4…95f1` (40 cNGN) and `0x584D…c013` (empty) are retired and no screen reads them. Creating a workspace does not deploy a contract.
+## The live demo
+
+| Item | Value |
+|---|---|
+| Vessel contract | `0xdf97…06d9` · 60 cNGN |
+| Owner | `0xcA97…CD56` |
+| Agent | `0x929E…dc57` · Self Agent ID 267 |
+| Card | 100 cNGN / 30 days · 60 remaining, 40 spent |
+| Vendor | Domain & tools (the only allowlisted vendor) |
+| Payday | 30 cNGN to Ines · cap 200 |
+| Altana session | 200 cNGN/day · expires 12 Dec 2026 |
+| Attribution | `celo_ea3016c702c6` |
+| ERC-8004 | agent 10254 |
+| Tests | 19/19 Foundry |
+
+> **The name.** The product is **Vessel**. The Solidity file is still `contracts/Pot.sol` for historical reasons; every product surface calls it the Vessel contract. The earlier contracts at `0x49a4…95f1` (40 cNGN) and `0x584D…c013` (empty) are retired and no screen reads them. Creating a workspace does not deploy a contract.
 
 **Watch it:** [the 3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4) · [download the MP4](https://heyvessel.vercel.app/download)
 
-## The three rules
+## The two halves
 
-**A card is a limit plus a list.** The card has a monthly cap and a vendor allowlist. Inside them, the agent pays without asking. Outside them, the contract reverts.
+| | Card | Payday |
+|---|---|---|
+| Who receives | a vendor | a person |
+| What limits it | monthly cap + vendor allowlist | run cap + recipient allowlist |
+| When a human appears | over the cap, or an unlisted vendor | over the run cap |
+| What it produces | a receipt and who authorised it | a receipt and who authorised it |
 
-**A payday is a limit plus a list.** Payday has its own run cap and its own recipient allowlist. A card spend cannot eat the payroll.
-
-**An approval is a one-shot record.** A refused spend becomes a request. The owner approves it; the agent retries once. A second retry reverts `RequestExecuted`. The receipt names the human who approved it.
-
-Every write carries `celo_ea3016c702c6`. The balance, the card, the approval and the payday all live in the same contract, so the receipt trail is one chain, not four dashboards.
+An approval is one-shot: a refused spend becomes a request, the owner approves it, the agent retries once, and a second retry reverts `RequestExecuted`. Every write carries `celo_ea3016c702c6`; the balance, card, approval and payday live in the same contract, so the trail is one chain, not four dashboards.
 
 ## Walk the demo like a judge
 
