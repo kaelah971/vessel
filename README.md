@@ -110,7 +110,15 @@ Everything else can be fixed later. Those four cannot.
 
 ## Vessel — current demo
 
-**Vessel is the product; `Pot` is the on-chain contract.**
+**Vessel is the product; `Pot` is the on-chain contract. The app reads exactly one live Pot.**
+
+> **One live Pot, not two.** The app reads **Pot #3** at `0xdf97…06d9` (60 cNGN). **Pot #2** at `0x49a4…95f1` is a retired deployment that still holds 40 cNGN; it is not wired to the app and no UI reads it. **Pot #1** at `0x584D…c013` is retired and empty. Creating a workspace does not deploy a Pot.
+
+| Contract | Status | cNGN now | UI uses it? |
+|---|---|---:|---|
+| **Pot #3** `0xdf97…06d9` | **live** | **60** | **yes** |
+| Pot #2 `0x49a4…95f1` | retired | 40 | no |
+| Pot #1 `0x584D…c013` | retired | 0 | no |
 
 **https://heyvessel.vercel.app**
 
@@ -302,7 +310,7 @@ in `deployments/x402-settlement.json`.
 
 ---
 
-## History — Pot #2 and earlier
+## History — retired Pot #2 and Pot #1 (not used by the app)
 
 **Ownership fixed. Refusal flow proven. Altana + a real AbaPay bill delivered. Three-page UI live on Vercel.**
 
