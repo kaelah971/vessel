@@ -1,6 +1,8 @@
 # Vessel — evidence archive
 
 > This is the full historical evidence archive. The judge-facing overview is [README.md](README.md).
+>
+> **ERC-8004 note:** the live agent wallet `0x929E…dc57` was re-registered as **agent #10328**. The older **#10254** belongs to the retired agent wallet `0x9EBD…Aaf6` and is kept here only as history.
 
 > Vessel is the product; `Pot` is the on-chain contract.
 

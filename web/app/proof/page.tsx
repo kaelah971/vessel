@@ -139,9 +139,9 @@ const identity: ProofRow[] = [
   },
   {
     tag: "celo",
-    title: "ERC-8004 agent #10254",
-    detail: "Registered on the Celo identity registry",
-    href: "https://8004scan.io/agents/celo/10254",
+    title: "ERC-8004 agent #10328",
+    detail: "Registered from the live agent wallet 0x929E…dc57",
+    href: "https://8004scan.io/agents/celo/10328",
   },
   {
     tag: "celo",

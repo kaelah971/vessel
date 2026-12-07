@@ -38,7 +38,7 @@ Vessel holds the team's money, buys what the team needs inside the rules the own
 | Payday | 30 cNGN to Ines · cap 200 |
 | Altana session | 200 cNGN/day · expires 12 Dec 2026 |
 | Attribution | `celo_ea3016c702c6` |
-| ERC-8004 | agent 10254 |
+| ERC-8004 | agent 10328 |
 | Tests | 19/19 Foundry |
 
 > **The name.** The product is **Vessel**. The Solidity file is still `contracts/Pot.sol` for historical reasons; every product surface calls it the Vessel contract. The earlier contracts at `0x49a4…95f1` (40 cNGN) and `0x584D…c013` (empty) are retired and no screen reads them. Creating a workspace does not deploy a contract.
@@ -109,7 +109,7 @@ The same agent pays a real Airtel 50 NGN bill through AbaPay over x402. The faci
 ### Celo — the receipt
 
 - **ERC-8021:** every Vessel write carries `celo_ea3016c702c6` ([`web/lib/tag.ts`](web/lib/tag.ts)); `/api/proof/:tx` reports `tag.valid`.
-- **ERC-8004:** agent `#10254` is registered on the Celo identity registry ([8004scan](https://8004scan.io/agents/celo/10254)).
+- **ERC-8004:** agent `#10328` is registered from the live agent wallet `0x929E…dc57` ([8004scan](https://8004scan.io/agents/celo/10328)).
 - **One Vessel per team:** the contract is [`contracts/Pot.sol`](contracts/Pot.sol). The app reads one live Vessel; a workspace factory is future work.
 
 ### `buy` — the next data purchase
