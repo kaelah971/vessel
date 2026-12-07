@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { ChevronLeft, ChevronRight, PlusIcon, WalletIcon } from "@/components/icons";
+import { readSession, signIn, signOut } from "@/lib/auth-sign";
+import { MERIDIAN_VAULT } from "@/lib/constants";
 import { Persona, PersonaId, demoPersonas, personasFor, writePersonaId } from "@/lib/personas";
 import { readFactoryWorkspaces } from "@/lib/factory";
 import {
@@ -26,11 +28,58 @@ export default function WhoPage() {
   const [workspaces, setWorkspaces] = useState<Workspace[]>([DEMO_WORKSPACE]);
   const [personas, setPersonas] = useState<Persona[]>(() => demoPersonas());
   const [account, setAccount] = useState<string | null>(null);
+  const [session, setSession] = useState<string | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
+  const [seatError, setSeatError] = useState("");
+  const [vaultState, setVaultState] = useState<{
+    member?: string;
+    finance?: string | null;
+    payee?: string;
+  } | null>(null);
   const [finding, setFinding] = useState(false);
   const [panelNote, setPanelNote] = useState("");
   const [walletError, setWalletError] = useState("");
 
   const onchain = Boolean(workspace.onchain && workspace.vault);
+  const seated = Boolean(
+    workspace.onchain && workspace.vault && workspace.vault.toLowerCase() !== MERIDIAN_VAULT.toLowerCase(),
+  );
+
+  useEffect(() => {
+    if (!workspace.onchain || !workspace.vault) {
+      setVaultState(null);
+      return;
+    }
+    fetch(`/api/state?vault=${workspace.vault}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((state) => setVaultState(state ? { member: state.member, finance: state.finance, payee: state.payee } : null))
+      .catch(() => setVaultState(null));
+  }, [workspace]);
+
+  function seatAddress(id: PersonaId): string | null {
+    if (!seated) return null;
+    if (id === "ava") return workspace.ownerAddress ?? null;
+    if (id === "sam") return vaultState?.member ?? null;
+    if (id === "jordan") return vaultState?.finance ?? workspace.ownerAddress ?? null;
+    return vaultState?.payee ?? null;
+  }
+
+  async function login() {
+    setSigningIn(true);
+    setSeatError("");
+    try {
+      setSession(await signIn());
+    } catch (e: any) {
+      setSeatError(e?.shortMessage || e?.message || "Sign-in cancelled.");
+    }
+    setSigningIn(false);
+  }
+
+  async function logout() {
+    await signOut();
+    setSession(null);
+    setSeatError("");
+  }
 
   useEffect(() => {
     const all = readWorkspaces();
@@ -38,6 +87,7 @@ export default function WhoPage() {
     setWorkspaces(all);
     setWorkspace(active);
     setPersonas(personasFor(active));
+    readSession().then(setSession).catch(() => {});
 
     // A returning owner should see factory workspaces without pressing anything.
     const ethereum = (window as unknown as { ethereum?: Ethereum }).ethereum;
@@ -60,6 +110,7 @@ export default function WhoPage() {
     writeActiveWorkspaceId(next.id);
     setWorkspace(next);
     setPersonas(personasFor(next));
+    setSeatError("");
   }
 
   async function loadOnchain(owner: string, silent = false) {
@@ -116,6 +167,20 @@ export default function WhoPage() {
   }
 
   function choose(id: PersonaId) {
+    setSeatError("");
+    if (seated) {
+      if (!vaultState) {
+        setSeatError("Reading the seat wallets. Try again in a moment.");
+        return;
+      }
+      const address = seatAddress(id);
+      if (address && (!session || session.toLowerCase() !== address.toLowerCase())) {
+        setSeatError(
+          `This seat belongs to ${shortAddress(address)}. Sign in with that wallet to use it.`,
+        );
+        return;
+      }
+    }
     writePersonaId(id);
     router.push("/app");
   }
@@ -149,7 +214,7 @@ export default function WhoPage() {
             {workspace.demo
               ? "Four seats, one Vessel. Each seat sees a different side of the same money."
               : onchain
-                ? `${workspace.name} is deployed on Celo. Pick a seat; funding and agent setup come next.`
+                ? `${workspace.name} is live on Celo. Pick a seat; each seat is matched to its wallet.`
                 : `${workspace.name} is ready. Pick a seat to step into the preview.`}
           </p>
         </div>
@@ -230,23 +295,57 @@ export default function WhoPage() {
           )}
         </div>
 
-        <div className="mt-4 flex flex-col gap-2.5 px-4">
-          {personas.map((persona, index) => (
-            <button
-              key={persona.id}
-              onClick={() => choose(persona.id)}
-              className="focus-ring group flex w-full animate-rise items-center gap-3 rounded-[26px] bg-white/85 p-4 text-left shadow-[0_10px_30px_-24px_rgba(8,23,15,0.5)] ring-1 ring-black/[0.04] transition hover:bg-white active:scale-[0.99]"
-              style={{ animationDelay: `${index * 55}ms` }}
-            >
-              <Avatar persona={persona} size={52} />
-              <div className="min-w-0 flex-1">
-                <p className="text-[16px] font-semibold tracking-[-0.02em]">{persona.name}</p>
-                <p className="text-[11px] font-medium text-ink/40">{persona.role}</p>
-                <p className="mt-1.5 text-[12px] leading-snug text-ink/55">{persona.blurb}</p>
+        {seated && (
+          <div className="mt-2 px-4">
+            <div className="flex items-center justify-between gap-3 rounded-[20px] border border-ink/10 bg-white/70 px-3.5 py-2.5">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold">
+                  {session ? `Signed in as ${shortAddress(session)}` : "Sign in for a seat"}
+                </p>
+                <p className="mt-0.5 text-[9px] leading-relaxed text-ink/40">
+                  {session
+                    ? "Seat wallets are matched to this address."
+                    : "Seats on this workspace are locked to their wallet."}
+                </p>
               </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-ink/25 transition group-hover:translate-x-0.5 group-hover:text-ink/45" />
-            </button>
-          ))}
+              <button
+                type="button"
+                onClick={session ? logout : login}
+                disabled={signingIn}
+                className="focus-ring shrink-0 rounded-full bg-forest px-3 py-2 text-[10px] font-semibold text-lime disabled:opacity-60"
+              >
+                {signingIn ? "Signing…" : session ? "Sign out" : "Sign in"}
+              </button>
+            </div>
+            {seatError && (
+              <p className="mt-1.5 px-1 text-[10px] leading-relaxed text-[#9A6118]">{seatError}</p>
+            )}
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-col gap-2.5 px-4">
+          {personas.map((persona, index) => {
+            const wallet = seatAddress(persona.id);
+            return (
+              <button
+                key={persona.id}
+                onClick={() => choose(persona.id)}
+                className="focus-ring group flex w-full animate-rise items-center gap-3 rounded-[26px] bg-white/85 p-4 text-left shadow-[0_10px_30px_-24px_rgba(8,23,15,0.5)] ring-1 ring-black/[0.04] transition hover:bg-white active:scale-[0.99]"
+                style={{ animationDelay: `${index * 55}ms` }}
+              >
+                <Avatar persona={persona} size={52} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[16px] font-semibold tracking-[-0.02em]">{persona.name}</p>
+                  <p className="text-[11px] font-medium text-ink/40">{persona.role}</p>
+                  <p className="mt-1.5 text-[12px] leading-snug text-ink/55">{persona.blurb}</p>
+                  {wallet && (
+                    <p className="mt-1 font-mono text-[9px] text-ink/30">Seat wallet {shortAddress(wallet)}</p>
+                  )}
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-ink/25 transition group-hover:translate-x-0.5 group-hover:text-ink/45" />
+              </button>
+            );
+          })}
         </div>
 
         <Link

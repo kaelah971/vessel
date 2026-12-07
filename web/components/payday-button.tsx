@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { readSession } from "@/lib/auth-sign";
 import { signPayday } from "@/lib/seat-sign";
 import { getActiveWorkspace } from "@/lib/workspaces";
 
@@ -39,7 +40,13 @@ export default function PaydayButton({
     setBusy(true);
     setResult(null);
     try {
-      const auth = secure && vault ? await signPayday(vault, owner ?? "") : undefined;
+      let auth;
+      if (secure && vault) {
+        const session = await readSession();
+        if (!session || !owner || session.toLowerCase() !== owner.toLowerCase()) {
+          auth = await signPayday(vault, owner ?? "");
+        }
+      }
       const r = await fetch("/api/payday", {
         method: "POST",
         headers: { "content-type": "application/json" },

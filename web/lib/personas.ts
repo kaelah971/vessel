@@ -72,7 +72,7 @@ function personaFromSeat(seat: WorkspaceSeat, onchain: boolean): Persona {
     id: seat.id,
     name: seat.name,
     role: seat.role,
-    blurb: onchain ? "Seat recorded onchain. Card and payday setup come next." : meta.blurb,
+    blurb: onchain ? "Seat recorded onchain. The app matches this seat to its wallet." : meta.blurb,
     initials: initialsOf(seat.name),
     tint: meta.tint,
     ink: meta.ink,

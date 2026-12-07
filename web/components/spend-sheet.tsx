@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { readSession } from "@/lib/auth-sign";
 import { PENDING_REQUEST } from "@/lib/personas";
 import { signSpend } from "@/lib/seat-sign";
 import { ArrowUpRight, ChevronRight, CloseIcon } from "./icons";
@@ -37,7 +38,13 @@ export default function SpendSheet({
     setBusy(true);
     setResult(null);
     try {
-      const auth = secure && vault ? await signSpend(vault, "domain", member ?? "") : undefined;
+      let auth;
+      if (secure && vault) {
+        const session = await readSession();
+        if (!session || !member || session.toLowerCase() !== member.toLowerCase()) {
+          auth = await signSpend(vault, "domain", member ?? "");
+        }
+      }
       const r = await fetch("/api/spend", {
         method: "POST",
         headers: { "content-type": "application/json" },

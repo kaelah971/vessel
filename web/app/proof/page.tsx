@@ -94,6 +94,12 @@ const thence: ProofRow[] = [
   },
   {
     tag: "thence",
+    title: "Signed in → 20 cNGN card payment",
+    detail: "One wallet sign-in, then the session authorised the spend",
+    tx: "0x4e446b7537f7352fbdc7c2e4feab45411224357ac428fd6fbdc6d01075f2f905",
+  },
+  {
+    tag: "thence",
     title: "90 cNGN refused → approved → retried",
     detail: "Request, owner approval and the single retry",
     tx: "0x32c6c7e4bcd494b60ebc7d72ec25327cdf4a048204b5171f7037b7a0c0c42f1e",

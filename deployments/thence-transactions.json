@@ -10,6 +10,11 @@
     "amount": "20",
     "tx": "0x4efebfe1d4fe729b5dfe0535f5022e6b4309b847d3d6f1e9eb047f8728748599"
   },
+  "sessionSpend": {
+    "amount": "20",
+    "tx": "0x4e446b7537f7352fbdc7c2e4feab45411224357ac428fd6fbdc6d01075f2f905",
+    "note": "spent from a signed wallet session with no second signature"
+  },
   "payday": {
     "amount": "30",
     "tx": "0xd048bafabf1f8bea5b134ce55b42067f3f6f23ebbdf526b0e16026fc4b3cbd02"
@@ -23,13 +28,13 @@
     "retryTx": "0x32c6c7e4bcd494b60ebc7d72ec25327cdf4a048204b5171f7037b7a0c0c42f1e"
   },
   "final": {
-    "balance": "4226.652494",
+    "balance": "4206.652494",
     "card": {
-      "cap": "20",
+      "cap": "4000",
       "active": true
     },
-    "spent": "0",
-    "remaining": "20",
+    "spent": "40",
+    "remaining": "3960",
     "paydayCap": "1000",
     "paydaySpent": "30",
     "payeeOk": true,

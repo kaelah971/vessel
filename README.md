@@ -67,15 +67,15 @@ Vessel holds the team's money, buys what the team needs inside the rules the own
 |---|---|
 | Owner | `0xdbfA…8838` |
 | Vault | `0xeAEC…6836` |
-| Balance | **4,226.652494 cNGN** |
-| Card | **4,000 cNGN / 30 days** · 0 spent |
+| Balance | **4,206.652494 cNGN** |
+| Card | **4,000 cNGN / 30 days** · 40 spent |
 | Payday | **1,000 cNGN / 30 days** · 30 paid to Bright |
 | Finance | `0xdbfA…8838` |
 | Contractor | Bright · `0x1a39…7A0A` · 30 cNGN paid |
 | Public view | [`/w/0x5d1f…df4`](https://heyvessel.vercel.app/w/0x5d1f8726660ce24d67ba990f6f7e08eba3803538fe500b4f584c5d89cdbd9df4) |
 | Evidence | [`deployments/vessel-workspace-thence.json`](deployments/vessel-workspace-thence.json) · [`deployments/thence-transactions.json`](deployments/thence-transactions.json) |
 
-Thence studio was created by a fresh owner wallet, funded by a real **CELO → USDT → cNGN** Textile swap, and paid a real 20 cNGN card spend, a 30 cNGN payday to Bright, and a 90 cNGN refusal → owner approval → agent retry.
+Thence studio was created by a fresh owner wallet, funded by a real **CELO → USDT → cNGN** Textile swap, and paid real card spends (20 + 20 cNGN), a 30 cNGN payday to Bright, and a 90 cNGN refusal → owner approval → agent retry. The second 20 cNGN spend ran from a signed wallet session with no second signature prompt.
 
 ### Fiat onramp
 
@@ -238,7 +238,7 @@ Environment names (values are yours):
 | Group | Names |
 |---|---|
 | Vessel contract | `POT_ADDRESS`, `MEMBER_ADDRESS`, `VENDOR_ADDRESS`, `PAYEE_ADDRESS` |
-| Keys | `AGENT_PRIVATE_KEY`, `OWNER_PRIVATE_KEY`, `VENDOR_PRIVATE_KEY` (demo faucet only) |
+| Keys | `AGENT_PRIVATE_KEY`, `OWNER_PRIVATE_KEY`, `VENDOR_PRIVATE_KEY` (demo faucet only), `SESSION_SECRET` |
 | Celo | `CELO_RPC`, `ATTRIBUTION_TAG` |
 | Altana | `ALTANA_WALLET_ADDRESS` |
 | Hosted only | `VERCEL_OIDC_TOKEN` |
@@ -262,7 +262,7 @@ Nothing on the current studio is blocked. These are the next improvements, not m
 
 - **Embedded Celo Naira ramp:** `/fund` handles provider discovery, customer registration, hosted KYC, status polling and bank-transfer creation through Textile's Ramp API. Textile's API currently exposes Celo only through its hosted Onstacks offer, so an Onstacks workspace key or a cNGN/Strails merchant account is the remaining access requirement for a fully in-app Celo buy.
 - **Embedded Naira off-ramp:** `/cashout` opens Textile's hosted Withdraw NGN flow. Bringing bank selection, account resolution and payout status inside the app is next; it also needs a live sell provider for the contractor’s bank.
-- **Per-seat accounts:** spends on non-demo workspaces need the spender wallet’s signature and payday needs the finance or owner wallet. Authorisation is per action; there is no separate login system yet.
+- **Per-seat accounts:** `/who` now has wallet sign-in with a signed HttpOnly session. Seats are locked to their wallets: owner, spender, finance and contractor. Spend and payday accept the session, with a per-action signature as the fallback. Live proof: [a session-authorised 20 cNGN card payment](https://celoscan.io/tx/0x4e446b7537f7352fbdc7c2e4feab45411224357ac428fd6fbdc6d01075f2f905) after one sign-in. Account recovery and a full per-person profile are next.
 - **Passkey Altana grant:** the live grant used the private-key path.
 - **Self-nullifier approval and identity-derived limit:** the SDK exposes signed agent requests, not a nullifier-bound owner approval.
 - **Agent Vault:** attempted and recorded; **not claimed**.
