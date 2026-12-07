@@ -332,7 +332,7 @@ export default function SetupPage() {
             </button>
           </div>
           <p className="mt-1 text-[9px] leading-relaxed text-ink/30">
-            Textile FX · bank transfer · KYC on their page. Connect the same owner wallet, then refresh here.
+            Onstacks · bank transfer · cNGN delivered on Celo. Sandbox today; use Textile&apos;s hosted Buy inside `/fund` for real Naira. Connect the same owner wallet, then refresh here.
           </p>
         </section>
 
