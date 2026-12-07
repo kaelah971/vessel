@@ -41,11 +41,11 @@ function memoText(memo: string) {
 function labels(addr: string) {
   const a = addr.toLowerCase();
   const map: Record<string, string> = {
-    [MEMBER.toLowerCase()]: "Sam",
+    [MEMBER.toLowerCase()]: "Tobi",
     [VENDOR.toLowerCase()]: "Domain & tools",
-    [PAYEE.toLowerCase()]: "Contractor",
+    [PAYEE.toLowerCase()]: "Ines",
     "0x9ebdeb2b8a0d1cd3abfca49d78ffa281de02aaf6": "Agent",
-    "0xca9774d53057950dbb210f0218ff72b4ef69cd56": "Ada",
+    "0xca9774d53057950dbb210f0218ff72b4ef69cd56": "Amara",
     "0x5aeadd9da2ba4cee68bb489036ffb6851d09a22d": "Altana wallet",
   };
   return map[a] || `${addr.slice(0, 6)}…${addr.slice(-4)}`;
@@ -112,9 +112,9 @@ async function loadActivity(): Promise<ActivityItem[]> {
     } else if (log.eventName === "ApprovalRequested") {
       items.push({ ...base, kind: "approval", title: "Refused spend · owner approval needed", detail: `${labels(a.member)} → ${labels(a.to)} · ${memoText(a.memo)}`, amount: cngn(a.amount), to: a.to, actor: "Agent · over cap", requestId: a.id });
     } else if (log.eventName === "Approved") {
-      items.push({ ...base, kind: "approval", title: "Owner approved", detail: `request ${a.id.slice(0, 10)}…`, actor: "Ada", requestId: a.id });
+      items.push({ ...base, kind: "approval", title: "Owner approved", detail: `request ${a.id.slice(0, 10)}…`, actor: "Amara", requestId: a.id });
     } else if (log.eventName === "Retried") {
-      items.push({ ...base, kind: "payout", title: "Approved payout", detail: `request ${a.id.slice(0, 10)}…`, actor: "Ada → Agent", requestId: a.id });
+      items.push({ ...base, kind: "payout", title: "Approved payout", detail: `request ${a.id.slice(0, 10)}…`, actor: "Amara → Agent", requestId: a.id });
     } else if (log.eventName === "Deposited") {
       items.push({ ...base, kind: "funding", title: "Vessel funded", detail: labels(a.by), amount: cngn(a.amount), actor: "Depositor" });
     }

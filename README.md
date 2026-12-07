@@ -8,6 +8,31 @@ It holds the team's money, buys what the team needs inside rules the owner set, 
 
 Built for **Agents Open for Business** (Celo, 20 Nov – 7 Dec 2026).
 
+> **Status, in one line:** the live demo and every money movement are onchain on Celo mainnet. Workspace creation is a browser-local preview, not onchain yet. The honest track-by-track gaps are in [Hackathon status](#hackathon-status--honest-gaps).
+
+---
+
+## Watch the demo
+
+**[90-second walkthrough](https://heyvessel.vercel.app/video/vessel-demo.mp4)** · **[live app](https://heyvessel.vercel.app)** · **[public repo](https://github.com/kaelah971/pot)**
+
+[![Vessel home](web/public/screens/final/home-demo.png)](https://heyvessel.vercel.app)
+
+## What Vessel is
+
+A small business keeps its money in one pot. Vessel gives the team two rules over that pot:
+
+- **A card** — a monthly cap plus an allowlist of vendors. The agent buys inside it.
+- **A payday** — a run cap plus an allowlist of people. The same agent pays them.
+
+The owner sets both rules onchain. The agent spends without asking while it is inside the rules. Outside them, the chain refuses, nothing moves, the owner approves, and the agent retries **exactly once**. Every write carries the ERC-8021 attribution tag and leaves a receipt that names the key and the approver. The demo runs on **Celo mainnet** in **cNGN**, with payday reaching a recipient outside the team.
+
+### Try it
+
+1. Open **https://heyvessel.vercel.app**.
+2. Enter the demo and pick a seat: **Tobi Adeyemi** (Product lead, spends), **Amara Eze** (Founder, approves), **Kofi Mensah** (Treasury lead, runs payday), **Ines Duarte** (Copywriter, gets paid).
+3. From **Your workspace → Create a workspace**, an owner can add a team and enter a preview. Preview workspaces are stored in the browser and never move funds.
+
 ---
 
 ## Read in this order
@@ -40,6 +65,36 @@ A project may enter all four and win up to two, one placement per track. **We en
 
 ---
 
+## Hackathon status — honest gaps
+
+We are entering **three tracks**. The core of each is proven on Celo mainnet; the specific criteria still missing are listed here rather than hidden.
+
+| Track | Proven on mainnet | Still missing |
+|---|---|---|
+| **Altana** | Session B granted with a cap, contract allowlist and expiry; a 250 cNGN spend refused; Session A revoked in one tx; the next call reverts | The live grant used the **private-key Altana path**, not the passkey wallet named in the TRD. A new passkey + session registration costs ~12 CELO; the remaining demo wallets hold ~5.3 CELO total (~$0.27), so this cannot be re-run without new funds. |
+| **Corridors** | A tagged Textile swap (**1 USD₮ → 1,452.555189 cNGN**) executed on mainnet; cNGN paid to a recipient outside the team; ERC-8004 registration | The swap was on the **old Pot**. A fresh swap in the current funding flow is blocked by liquidity and funds: Textile requires **1 USD₮** minimum and the agent holds **0.078739 USD₮**; CELO is ~$0.05, so swapping into 1 USD₮ would need ~20 CELO. The current Pot was funded from recovered cNGN. |
+| **Self Agent ID** | Unsigned `POST /api/agent/spend` and `/api/agent/bill` → **401 `self_agent_required`**; signed as Self Agent ID **267** → **200**; x402 bill priced and settled | Approval is not tied to a Self **nullifier**, and the limit is not derived from the agent's identity. The SDK exposes signed agent requests, not a nullifier-bound approval; doing this properly needs a contract/flow change. |
+| **Agent Vault** | Two attempted runs (own vendor and Hacker News), with screenshots and machine-readable logs | Not claimed. Hacker News returned its own “Validation required” anti-bot page after the vault filled the login. Not entering this track. |
+
+**Repo and video:** the repo is public at [github.com/kaelah971/pot](https://github.com/kaelah971/pot); the 90-second video is [here](https://heyvessel.vercel.app/video/vessel-demo.mp4).
+
+---
+
+## Integrations
+
+| Rail | What it actually does | Evidence |
+|---|---|---|
+| **Celo mainnet · cNGN** | Holds the team's money; 6-decimal cNGN at `0xF682…1a4f` | Pot balance and every transfer below |
+| **Altana** | Agent spending authority: session key with cap, contract allowlist, expiry, one-tx revoke | `deployments/altana-live.json`; grant `0x789107…5089`, revoke `0x523f26…ef1c3` |
+| **Textile FX** | USD₮ → cNGN corridor used to fund the Vessel | `0xbde9d782…739c` (swap), `0x16081e80…0db0` (deposit) |
+| **Self Agent ID** | Human-backed agent identity; unsigned callers get 401, verified agent 267 is served | `deployments/self-evidence.json`; registry `0xaC3DF9…5944` |
+| **x402 · AbaPay** | A real Airtel 50 NGN bill settled in USDT through the x402 facilitator | `0xfecfee0d…fd5f`; `deployments/x402-gate-402-v2.json` |
+| **ERC-8004** | Agent registered on Celo; agent ID **10254** | [8004scan](https://8004scan.io/agents/celo/10254) |
+| **ERC-8021** | Every Vessel write carries `celo_ea3016c702c6` | `/api/proof/:tx` reports `tag.valid` |
+| **Vercel · Next.js** | The live UI, API routes, receipts, ledger and video | https://heyvessel.vercel.app |
+
+---
+
 ## The irreversible stuff
 
 Do these before the agent sends a single transaction:
@@ -57,7 +112,7 @@ Everything else can be fixed later. Those four cannot.
 
 **Vessel is the product; `Pot` is the on-chain contract.**
 
-**https://pot-delta-sooty.vercel.app**
+**https://heyvessel.vercel.app**
 
 | Item | Value |
 |---|---|
@@ -71,8 +126,20 @@ Everything else can be fixed later. Those four cannot.
 | Payday | 30 cNGN to Contractor; cap 200 |
 | Verification | Sourcify **exact_match** (`matchId 60952572`) |
 | Tests | 19/19 Foundry tests pass |
+| Video | [90-second walkthrough](https://heyvessel.vercel.app/video/vessel-demo.mp4) |
 
-### Clean story — exactly once
+## Screenshots
+
+| | |
+|---|---|
+| **Home — the card, Total/Income dropdown**<br><img src="web/public/screens/final/home-demo.png" width="260" /> | **Activity — every rail in one ledger**<br><img src="web/public/screens/final/activity.png" width="260" /> |
+| **Approval — refused, approved, retried once**<br><img src="web/public/screens/final/approve.png" width="260" /> | **Payday — reaching outside the team**<br><img src="web/public/screens/final/payday.png" width="260" /> |
+| **Rules — cap, allowlist, agent session**<br><img src="web/public/screens/final/rules.png" width="260" /> | **Who — four seats, one pot**<br><img src="web/public/screens/final/who-demo.png" width="260" /> |
+| **Create a workspace — owner setup**<br><img src="web/public/screens/final/create-filled.png" width="260" /> | **Preview workspace — clearly labelled**<br><img src="web/public/screens/final/home-preview-owner.png" width="260" /> |
+
+More: [landing](web/public/screens/final/landing-desktop.png) · [income view](web/public/screens/final/home-income.png) · [preview spend sheet](web/public/screens/final/spend-preview-sheet.png) · [full activity](web/public/screens/final/activity-full.png).
+
+### Proof of transactions — exactly once
 
 | Beat | Result | Tx |
 |---|---|---|
@@ -149,6 +216,14 @@ id and settlement tx differ. Evidence:
 [`deployments/x402-gate-402-v2.json`](deployments/x402-gate-402-v2.json),
 [`deployments/x402-settlement.json`](deployments/x402-settlement.json).
 
+### Workspaces
+
+The demo workspace is always available from `/who`. **Create a workspace** lets an owner name a workspace, add up to three workers and their roles, and optionally connect a wallet as the owner address. The creator lands in the owner seat; everyone else picks their seat from the workspace.
+
+Preview workspaces are stored in the browser and reuse the demo's sample funds. They never send a transaction; the spend, approve, and payday actions are disabled inside a preview. The four seats map to the product's positions: owner (approve), team member (spend from the card), finance (run payday), and contractor (get paid).
+
+**Not onchain yet.** Creating a workspace does not deploy a Pot or create an onchain team. An onchain workspace registry/factory is the next step in [ROADMAP.md](ROADMAP.md); it needs a new Pot per workspace, its own agent session, and funding, which is why this hackathon build keeps creation as a clearly labelled preview. The live demo workspace remains the onchain product.
+
 ### UI
 
 | Page | Screenshot |
@@ -165,7 +240,7 @@ expected browser 401 resource message.
 ### Agent runtime, ledger, and proofs
 
 Four live endpoints make the agent's decision and the record inspectable, not just
-described. All are on `https://pot-delta-sooty.vercel.app`.
+described. All are on `https://heyvessel.vercel.app`.
 
 | Endpoint | What it returns | Proof |
 |---|---|---|
@@ -243,7 +318,7 @@ in `deployments/x402-settlement.json`.
 | Verification | Sourcify **exact_match** (`matchId 60931253`); Celoscan external verification submitted by Sourcify, confirmation still needs an API key |
 | Tests | **19/19** Foundry tests pass (`forge test`) |
 | Altana wallet | `0x5AEADD9Da2Ba4cee68bB489036FFB6851D09A22d` · 17.299671 cNGN |
-| UI | https://pot-delta-sooty.vercel.app |
+| UI | https://heyvessel.vercel.app |
 | Tag / identity | `celo_ea3016c702c6` · ERC-8004 agent `10254` |
 
 ### Why there is a new Pot
@@ -435,7 +510,7 @@ cNGN→USDT RFQ minimum is **1,452.7 cNGN**, and liquid cNGN outside the Pot was
 test. The Pot's 60 cNGN was not touched, so no approve or swap was sent.
 
 A fresh 1 USD₮→cNGN conversion could not be run either: after the 50 NGN bill
-settled, **all** USDT outside the Pot is **0.004479** (Altana; the vendor and
+settled, **all** USDT outside the Pot is **0.078739** (Altana; the vendor and
 old agent hold none), below Textile's **1 USDT** minimum. The recorded
 **1 USD₮ → 1,452.555189 cNGN** conversion remains valid onchain. No round trip
 was fabricated to manufacture a transaction.
@@ -445,4 +520,4 @@ Evidence: [`deployments/corridor-fresh.json`](deployments/corridor-fresh.json).
 
 Owner, member, vendor, and payee are **generated demo keys**, not real people. The owner key is separate from the agent key; no private key is committed. The vendor and payee are not independent users; the onchain paths and policy boundaries are real.
 
-**Time check:** submissions close Mon 7 Dec 09:00 GMT. Three tracks have a demo path, with Altana Session B left live for inspection; the Agent Vault attempt is recorded above and is **not claimed**. The x402 path now has a **fresh session-signed settlement** (Airtel 50 NGN, request `202612051953gkbra8yvbukv`, tx `0xfecfee0d…fd5f`); the corridor attempt is recorded as a quote refusal with its exact minimum. Next is the 90-second video.
+**Time check:** submissions close Mon 7 Dec 09:00 GMT. Three tracks have a demo path, with Altana Session B left live for inspection; the Agent Vault attempt is recorded above and is **not claimed**. The x402 path now has a **fresh session-signed settlement** (Airtel 50 NGN, request `202612051953gkbra8yvbukv`, tx `0xfecfee0d…fd5f`); the corridor attempt is recorded as a quote refusal with its exact minimum. The **90-second video is recorded** and linked at the top; the repo is public.

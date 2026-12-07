@@ -45,8 +45,8 @@ export type Verdict = {
 function label(addr: string) {
   const a = addr.toLowerCase();
   if (a === VENDOR.toLowerCase()) return "Domain & tools";
-  if (a === PAYEE.toLowerCase()) return "Contractor";
-  if (a === MEMBER.toLowerCase()) return "Sam";
+  if (a === PAYEE.toLowerCase()) return "Ines";
+  if (a === MEMBER.toLowerCase()) return "Tobi";
   return `${addr.slice(0, 6)}…${addr.slice(-4)}`;
 }
 

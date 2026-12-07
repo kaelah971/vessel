@@ -22,7 +22,7 @@ export default async function PaydayPage() {
           {clean(p.amount)}
           <span className="ml-1 text-[12px] font-medium text-white/40">cNGN</span>
         </p>
-        <p className="mt-2 text-[12px] text-white/50">to Mateo Ruiz · Contractor</p>
+        <p className="mt-2 text-[12px] text-white/50">to Ines Duarte · Copywriter</p>
         <p className="mt-1 font-mono text-[10px] text-white/25">{p.payee}</p>
         <PaydayButton />
       </section>
@@ -58,8 +58,8 @@ export default async function PaydayPage() {
               >
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[13px] font-semibold">Contractor payday</p>
-                    <p className="text-[11px] text-ink/40">to Mateo Ruiz · {a.actor}</p>
+                    <p className="text-[13px] font-semibold">Copywriter payday</p>
+                    <p className="text-[11px] text-ink/40">to Ines Duarte · {a.actor}</p>
                   </div>
                   <p className="tabular text-[13px] font-semibold">{clean(a.amount)} cNGN</p>
                 </div>

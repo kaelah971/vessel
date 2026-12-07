@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getPersona, Persona, readPersonaId } from "@/lib/personas";
+import { Workspace, getActiveWorkspace } from "@/lib/workspaces";
 import { Avatar } from "./avatar";
 import BottomNav from "./bottom-nav";
 import { ChevronLeft, HelpIcon } from "./icons";
@@ -21,6 +22,7 @@ export default function AppShell({
 }) {
   const router = useRouter();
   const [persona, setPersona] = useState<Persona | null>(null);
+  const [workspace, setWorkspace] = useState<Workspace | null>(null);
 
   useEffect(() => {
     const id = readPersonaId();
@@ -28,6 +30,7 @@ export default function AppShell({
       router.replace("/who");
       return;
     }
+    setWorkspace(getActiveWorkspace());
     setPersona(getPersona(id));
   }, [router]);
 
@@ -35,7 +38,11 @@ export default function AppShell({
     <div className="studio min-h-dvh">
       <div className="mx-auto flex min-h-dvh w-full max-w-[460px] flex-col bg-paper shadow-[0_0_90px_-34px_rgba(8,23,15,0.45)]">
         <div className="flex items-center justify-between gap-3 bg-[#E7EDE7] px-5 py-2 text-[10px] font-semibold text-ink/55">
-          <span className="truncate">Demo workspace · Vessel Studio · Celo mainnet</span>
+          <span className="truncate">
+            {workspace && !workspace.demo
+              ? `${workspace.name} · preview workspace · Celo`
+              : "Demo workspace · Vessel Studio · Celo mainnet"}
+          </span>
           <Link href="/who" className="shrink-0 text-ink underline decoration-ink/25 underline-offset-2">
             Your workspace
           </Link>

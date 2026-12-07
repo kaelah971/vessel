@@ -1,6 +1,8 @@
 # Vessel — 90-second demo
 
 **Format:** screen capture, 1280×720, 30 fps, captions burned in, voiceover optional.
+
+**Recorded:** [web/public/video/vessel-demo.mp4](web/public/video/vessel-demo.mp4) — 90 seconds, 1280×720, captions burned in, no voiceover. Live URL: https://heyvessel.vercel.app/video/vessel-demo.mp4.
 **Rule for the shoot:** do not spend. Every shot below is read-only or replays a
 transaction that already exists. Nothing touches the 60 cNGN.
 

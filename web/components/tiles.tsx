@@ -13,7 +13,7 @@ export default function Tiles({ items }: { items: Tile[] }) {
             className={`animate-rise rounded-[24px] ${tile.tint} p-3.5`}
             style={{ animationDelay: `${80 + i * 60}ms` }}
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/70 text-ink/50">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/70 text-[#1F6B4A]">
               <Icon className="h-3.5 w-3.5" />
             </span>
             <p className="tabular mt-4 text-[21px] font-semibold leading-none tracking-[-0.04em]">

@@ -130,7 +130,7 @@ Deferred from the hackathon build, kept here so nothing is lost.
 
 **Visibility:** reconciliation · accounting export · audit link · monthly summaries · per-department P&L · FX gain/loss reporting
 
-**Platform:** public API · webhooks · `buy` skill · MCP server · other agents paying in · white-label
+**Platform:** public API · webhooks · `buy` skill · MCP server · other agents paying in · white-label · **onchain workspace registry/factory** (per-workspace Pot, owner wallet, agent session, funding and seat discovery from any wallet)
 
 ---
 
@@ -162,7 +162,7 @@ Written down now so they can't be rationalised later:
 
 | When | What |
 |---|---|
-| Sun 6 Dec | submit — all four tracks |
+| Sun 6 Dec | submit — three claimed tracks |
 | Mon 7 Dec | pilot one-pager; message 10 businesses |
 | By 29 Dec | Prezenti Frontier application |
 | Jan | 5 pilot teams, first real payday |

@@ -26,7 +26,7 @@
       "txHash": "0x024651e619ae3d005d494e91d72db64363039da53c244b7afbc420fede719817",
       "blockNumber": "84580096",
       "kind": "payment",
-      "title": "Card payment · Sam",
+      "title": "Card payment · Tobi",
       "detail": "domain-renewal · Domain & tools",
       "amount": "20",
       "to": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
@@ -38,7 +38,7 @@
       "blockNumber": "84558898",
       "kind": "payout",
       "title": "Payday",
-      "detail": "contractor-payday · Contractor",
+      "detail": "contractor-payday · Ines",
       "amount": "30",
       "to": "0x09455A618c25d8d14Bcc254Ab2d114f41F49328d",
       "actor": "Agent · payday"
@@ -50,7 +50,7 @@
       "kind": "payout",
       "title": "Approved payout",
       "detail": "request 0x36516fd4…",
-      "actor": "Ada → Agent",
+      "actor": "Amara → Agent",
       "requestId": "0x36516fd41f31d690395de6f75de08bffc49079e9ddfbe696adabb345f04dbb70"
     },
     {
@@ -60,7 +60,7 @@
       "kind": "approval",
       "title": "Owner approved",
       "detail": "request 0x36516fd4…",
-      "actor": "Ada",
+      "actor": "Amara",
       "requestId": "0x36516fd41f31d690395de6f75de08bffc49079e9ddfbe696adabb345f04dbb70"
     },
     {
@@ -69,7 +69,7 @@
       "blockNumber": "84558873",
       "kind": "approval",
       "title": "Refused spend · owner approval needed",
-      "detail": "Sam → Domain & tools · design-tool",
+      "detail": "Tobi → Domain & tools · design-tool",
       "amount": "90",
       "to": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
       "actor": "Agent · over cap",
@@ -80,7 +80,7 @@
       "txHash": "0xd19bfc0b6be5d42f8cc8ad272abd43c8bb96192cdd8ccbcf15b29c175bdcda66",
       "blockNumber": "84558864",
       "kind": "payment",
-      "title": "Card payment · Sam",
+      "title": "Card payment · Tobi",
       "detail": "domain-renewal · Domain & tools",
       "amount": "20",
       "to": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { getActiveWorkspace } from "@/lib/workspaces";
 
 export default function PaydayButton() {
   const [busy, setBusy] = useState(false);
@@ -9,6 +10,10 @@ export default function PaydayButton() {
   const router = useRouter();
 
   async function run() {
+    if (!getActiveWorkspace().demo) {
+      setResult({ error: "Preview workspace — no funds move. Fund this Vessel to run payday." });
+      return;
+    }
     setBusy(true);
     setResult(null);
     try {

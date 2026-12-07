@@ -112,6 +112,14 @@ export function ChevronLeft({ className, strokeWidth = 2 }: IconProps) {
   );
 }
 
+export function ChevronDown({ className, strokeWidth = 2 }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={base(className)} aria-hidden>
+      <path d="m5 9 7 7 7-7" />
+    </svg>
+  );
+}
+
 export function CloseIcon({ className, strokeWidth = 2 }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" className={base(className)} aria-hidden>

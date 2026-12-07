@@ -9,6 +9,7 @@ import SpendSheet from "@/components/spend-sheet";
 import Tiles, { Tile } from "@/components/tiles";
 import { ChevronRight, ShieldIcon } from "@/components/icons";
 import { getPersona, Persona, readPersonaId } from "@/lib/personas";
+import { Workspace, getActiveWorkspace } from "@/lib/workspaces";
 import { useVessel, VesselState } from "@/components/use-vessel";
 
 const PENDING_REQUEST = "0x36516fd41f31d690395de6f75de08bffc49079e9ddfbe696adabb345f04dbb70";
@@ -16,11 +17,13 @@ const PENDING_REQUEST = "0x36516fd41f31d690395de6f75de08bffc49079e9ddfbe696adabb
 export default function AppHome() {
   const { state, error, reload } = useVessel(false);
   const [persona, setPersona] = useState<Persona | null>(null);
+  const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [sheet, setSheet] = useState(false);
 
   useEffect(() => {
     const id = readPersonaId();
     if (id) setPersona(getPersona(id));
+    setWorkspace(getActiveWorkspace());
     if (new URLSearchParams(window.location.search).get("spend")) setSheet(true);
     const open = () => setSheet(true);
     window.addEventListener("vessel:spend", open);
@@ -34,14 +37,20 @@ export default function AppHome() {
   const paydaySpent = num(state?.payday?.spent);
   const paydayLeft = Math.max(0, num(state?.payday?.cap) - paydaySpent);
 
+  const preview = Boolean(workspace && !workspace.demo);
+
   const totalView =
     persona?.id === "mateo"
       ? { value: money(paydaySpent), caption: "Paid to you · contractor" }
-      : { value: money(pot), caption: "Team pot · live on Celo" };
+      : { value: money(pot), caption: preview ? "Sample pot · preview workspace" : "Team pot · live on Celo" };
 
-  const cardView = {
-    value: money(remaining),
-    caption: `${remaining} of ${cap} cNGN left · agent card`,
+  const income = state?.activity
+    ? state.activity.filter((a) => a.kind === "funding").reduce((sum, a) => sum + num(a.amount), 0)
+    : 0;
+
+  const incomeView = {
+    value: money(income),
+    caption: "Funded into the pot",
   };
 
   const primary =
@@ -54,20 +63,20 @@ export default function AppHome() {
   const tiles: Tile[] =
     persona?.id === "jordan"
       ? [
-          { value: int(paydayLeft), label: "Payday left", tint: "bg-butter", icon: "trend" },
-          { value: int(pot), label: "In the pot", tint: "bg-lav", icon: "wallet" },
+          { value: int(paydayLeft), label: "Payday left", tint: "bg-mint", icon: "trend" },
+          { value: int(pot), label: "In the pot", tint: "bg-mint", icon: "wallet" },
           { value: int(paydaySpent), label: "Paid out", tint: "bg-mint", icon: "card" },
         ]
       : persona?.id === "mateo"
         ? [
             { value: int(paydaySpent), label: "Paid to you", tint: "bg-mint", icon: "wallet" },
-            { value: "0", label: "Pending", tint: "bg-lav", icon: "trend" },
-            { value: "0", label: "Fees", tint: "bg-butter", icon: "card" },
+            { value: "0", label: "Pending", tint: "bg-mint", icon: "trend" },
+            { value: "0", label: "Fees", tint: "bg-mint", icon: "card" },
           ]
         : [
-            { value: int(pot), label: "Cash", tint: "bg-lav", icon: "wallet" },
+            { value: int(pot), label: "Cash", tint: "bg-mint", icon: "wallet" },
             { value: int(remaining), label: "Card left", tint: "bg-mint", icon: "card" },
-            { value: int(spent), label: "Spent", tint: "bg-butter", icon: "trend" },
+            { value: int(spent), label: "Spent", tint: "bg-mint", icon: "trend" },
           ];
 
   return (
@@ -76,9 +85,19 @@ export default function AppHome() {
         <Skeleton />
       ) : (
         <>
+          {preview && (
+            <div className="mb-3 flex items-start gap-2 rounded-[22px] bg-mint/70 px-3.5 py-2.5 text-[11px] leading-snug text-[#1F6B4A]">
+              <ShieldIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <p>
+                <span className="font-semibold">Preview workspace.</span> The numbers are sample data from the
+                Vessel demo. Fund this workspace to go live.
+              </p>
+            </div>
+          )}
+
           <BalanceCard
             total={totalView}
-            card={cardView}
+            income={incomeView}
             actions={
               <>
                 {primary && "onClick" in primary ? (
@@ -105,9 +124,16 @@ export default function AppHome() {
           <section className="mt-5 rounded-[28px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]">
             <div className="flex items-baseline justify-between">
               <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Activity</h2>
-              <Link href="/app/activity" className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">
-                See all
-              </Link>
+              <div className="flex items-center gap-2">
+                {preview && (
+                  <span className="rounded-full bg-mint px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#1F6B4A]">
+                    sample
+                  </span>
+                )}
+                <Link href="/app/activity" className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">
+                  See all
+                </Link>
+              </div>
             </div>
             <div className="mt-1">
               {state.activity.slice(0, 4).map((a, i, arr) => {
@@ -134,7 +160,13 @@ export default function AppHome() {
             {error ? `Live state unavailable · ${error}` : "Read from Celo · every write is tagged"}
           </p>
 
-          <SpendSheet open={sheet} onClose={() => setSheet(false)} onDone={reload} remaining={state.card.remaining} />
+          <SpendSheet
+            open={sheet}
+            onClose={() => setSheet(false)}
+            onDone={reload}
+            remaining={state.card.remaining}
+            preview={preview}
+          />
         </>
       )}
     </AppShell>
@@ -158,6 +190,8 @@ function RoleCard({
   paydayLeft: number;
   onSpend: () => void;
 }) {
+  const memberFirst = persona?.name.split(/\s+/)[0] ?? "Team";
+
   if (persona?.id === "ava") {
     return (
       <section className="mt-3 rounded-[28px] bg-[#101512] p-4 text-white">
@@ -193,7 +227,7 @@ function RoleCard({
             <p className="mt-1 text-[24px] font-semibold tracking-[-0.04em]">{paydayLeft} left</p>
             <p className="mt-1 text-[12px] text-ink/45">Cap {state.payday.cap} · paid {state.payday.spent}</p>
           </div>
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-butter text-[#5C521C]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-mint text-[#1F6B4A]">
             <ShieldIcon className="h-4 w-4" />
           </span>
         </div>
@@ -207,7 +241,7 @@ function RoleCard({
   if (persona?.id === "mateo") {
     return (
       <section className="mt-3 rounded-[28px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">Contractor</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">Copywriter</p>
         <p className="mt-1 text-[24px] font-semibold tracking-[-0.04em]">You got paid.</p>
         <p className="mt-1 text-[12px] text-ink/45">30 cNGN landed in cNGN, with a receipt you can open.</p>
         <Link href="/app/activity" className="mt-4 flex items-center justify-center gap-1 rounded-full bg-forest px-4 py-3 text-[12px] font-semibold text-lime">
@@ -221,7 +255,9 @@ function RoleCard({
     <section className="mt-3 rounded-[28px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">Sam&apos;s card</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">
+            {memberFirst}&apos;s card
+          </p>
           <p className="mt-1 text-[24px] font-semibold tracking-[-0.04em]">
             {remaining}
             <span className="ml-1 text-[12px] font-medium text-ink/35">of {cap} cNGN</span>
@@ -271,7 +307,7 @@ function present(a: VesselState["activity"][number]) {
 function Skeleton() {
   return (
     <div className="animate-pulse space-y-3">
-      <div className="h-[248px] rounded-[34px] bg-ink/10" />
+      <div className="h-[276px] rounded-[30px] bg-ink/10" />
       <div className="grid grid-cols-3 gap-2.5">
         <div className="h-[118px] rounded-[24px] bg-ink/5" />
         <div className="h-[118px] rounded-[24px] bg-ink/5" />

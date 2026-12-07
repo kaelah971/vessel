@@ -15,7 +15,7 @@ export default function RulesPage() {
       <section className="rounded-[30px] bg-white p-5 shadow-[0_14px_40px_-30px_rgba(8,23,15,0.55)]">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">Sam&apos;s card</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">Tobi&apos;s card</p>
             <p className="mt-1.5 text-[28px] font-semibold leading-none tracking-[-0.045em]">
               {state?.card.cap ?? "100"}
               <span className="ml-1 text-[12px] font-medium text-ink/35">cNGN / {state?.card.periodDays ?? 30} days</span>
@@ -75,7 +75,7 @@ export default function RulesPage() {
         <h2 className="mt-1 text-[17px] font-semibold tracking-[-0.025em]">The owner decides.</h2>
         <p className="mt-1.5 text-[12px] leading-relaxed text-ink/50">
           Over the cap or outside the allowlist, the chain refuses and nothing moves. A request goes
-          to Ava. She approves, the agent retries once.
+          to Amara. She approves, the agent retries once.
         </p>
 
         <div className="mt-3 flex items-center gap-3 rounded-[20px] bg-mint p-3">

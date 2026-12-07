@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, CardIcon, CheckIcon, TrendIcon } from "@/components/icons";
+import { ArrowUpRight, CardIcon, CheckIcon, ChevronDown, TrendIcon } from "@/components/icons";
 
 export default function Landing() {
   return (
@@ -25,6 +25,12 @@ export default function Landing() {
             <span className="hidden items-center gap-1.5 text-[11px] text-white/45 sm:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-lime" /> live on Celo
             </span>
+            <Link
+              href="/create"
+              className="focus-ring hidden rounded-full border border-white/15 px-4 py-2 text-[12px] font-semibold text-white/70 transition hover:border-white/30 hover:text-white sm:inline-flex"
+            >
+              Create workspace
+            </Link>
             <Link
               href="/who"
               className="focus-ring rounded-full bg-lime px-4 py-2 text-[12px] font-semibold text-forest transition hover:bg-[#d7ff85]"
@@ -60,10 +66,10 @@ export default function Landing() {
                 <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
               <Link
-                href="/who"
+                href="/create"
                 className="focus-ring rounded-full border border-white/15 px-5 py-3 text-[13px] font-semibold text-white/70 transition hover:border-white/30 hover:text-white"
               >
-                Choose a seat
+                Create a workspace
               </Link>
             </div>
 
@@ -117,39 +123,49 @@ function PhoneMock() {
         </div>
 
         <div className="px-3.5 pt-2">
-          <div className="rounded-[26px] bg-[#101512] p-4 text-white">
-            <div className="flex items-center justify-between">
-              <span className="text-[7px] font-semibold uppercase tracking-[0.2em] text-white/40">
-                Your money
-              </span>
-              <span className="flex rounded-full bg-white/10 p-0.5 text-[7px] font-semibold">
-                <span className="rounded-full bg-white px-1.5 py-0.5 text-ink">TOTAL</span>
-                <span className="px-1.5 py-0.5 text-white/50">CARD</span>
-              </span>
-            </div>
-            <p className="mt-3 text-[30px] font-semibold leading-none tracking-[-0.05em]">
-              60<span className="text-white/30">.00</span>
-            </p>
-            <p className="mt-1 text-[7px] text-white/40">Team pot · live on Celo</p>
-            <div className="mt-3 flex gap-1.5">
-              {["Spend", "Send", "Rules"].map((label, i) => (
-                <span
-                  key={label}
-                  className={`rounded-full px-2 py-1 text-[7px] font-semibold ${
-                    i === 0 ? "bg-white text-ink" : "bg-white/10 text-white/60"
-                  }`}
-                >
-                  {label}
+          <div className="relative">
+            <div
+              aria-hidden
+              className="absolute inset-x-4 -top-1.5 h-7 rounded-t-[20px] bg-[#D5EDDA]"
+            />
+            <div className="relative rounded-[24px] bg-[linear-gradient(150deg,#2E7A57_0%,#134B35_48%,#06291D_100%)] p-4 text-white">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1 text-[7px] font-semibold text-white/70">
+                  <span className="flex h-3 w-3 items-center justify-center rounded-full bg-lime text-[6px] font-bold text-forest">
+                    ₦
+                  </span>
+                  cNGN
                 </span>
-              ))}
+                <span className="flex items-center gap-0.5 rounded-full bg-white/10 px-1.5 py-0.5 text-[7px] font-semibold text-white/80">
+                  TOTAL
+                  <ChevronDown className="h-2 w-2" />
+                </span>
+              </div>
+              <p className="mt-3 text-[30px] font-semibold leading-none tracking-[-0.05em]">
+                60<span className="text-white/30">.00</span>
+                <span className="ml-1 text-[8px] font-medium text-white/40">cNGN</span>
+              </p>
+              <p className="mt-1 text-[7px] text-white/40">Team pot · live on Celo</p>
+              <div className="mt-3 flex gap-1.5">
+                {["Review", "History", "Rules"].map((label, i) => (
+                  <span
+                    key={label}
+                    className={`rounded-full px-2 py-1 text-[7px] font-semibold ${
+                      i === 0 ? "bg-white text-ink" : "bg-white/10 text-white/60"
+                    }`}
+                  >
+                    {label}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 
           <div className="mt-2 grid grid-cols-3 gap-1.5">
             {[
-              ["60", "Cash", "bg-lav"],
+              ["60", "Cash", "bg-mint"],
               ["60", "Card left", "bg-mint"],
-              ["40", "Spent", "bg-butter"],
+              ["40", "Spent", "bg-mint"],
             ].map(([value, label, tint]) => (
               <div key={label} className={`rounded-[14px] ${tint} p-2`}>
                 <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white/70">
@@ -171,7 +187,7 @@ function PhoneMock() {
             {[
               ["Paid after approval", "Design tool · 90", "check"],
               ["Card payment", "Domain · 20", "card"],
-              ["Payday", "Mateo · 30", "check"],
+              ["Payday", "Ines · 30", "check"],
             ].map(([title, sub, glyph]) => (
               <div key={title} className="mt-2 flex items-center gap-2 border-t border-line pt-2 first:border-0 first:pt-0">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-mint text-[#1F6B4A]">

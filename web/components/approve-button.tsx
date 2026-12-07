@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { getActiveWorkspace } from "@/lib/workspaces";
 
 export default function ApproveButton({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
@@ -9,6 +10,10 @@ export default function ApproveButton({ id }: { id: string }) {
   const router = useRouter();
 
   async function run() {
+    if (!getActiveWorkspace().demo) {
+      setResult({ error: "Preview workspace — no funds move. Fund this Vessel to approve payments." });
+      return;
+    }
     setBusy(true);
     setResult(null);
     try {

@@ -26,7 +26,7 @@ export default async function ApprovePage({ params }: { params: Promise<{ id: st
         </p>
         <p className="mt-2 text-[13px] font-semibold text-[#7A4C10]">Refused onchain · {req.reason}</p>
         <p className="mt-1 text-[11px] leading-relaxed text-[#7A4C10]/70">
-          {req.amount} cNGN is over Sam&apos;s {req.remaining} cNGN remaining. Nothing moved. Approving
+          {req.amount} cNGN is over Tobi&apos;s {req.remaining} cNGN remaining. Nothing moved. Approving
           lets the agent retry once.
         </p>
       </section>
@@ -34,7 +34,7 @@ export default async function ApprovePage({ params }: { params: Promise<{ id: st
       <section className="mt-3 rounded-[30px] bg-white p-5 shadow-[0_14px_40px_-30px_rgba(8,23,15,0.55)]">
         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">Request</p>
         <div className="mt-2 space-y-2 text-[11px]">
-          <Row k="Who" v={`Sam · ${short(req.member)}`} />
+          <Row k="Who" v={`Tobi · ${short(req.member)}`} />
           <Row k="To" v={`Domain & tools · ${short(req.to)}`} />
           <Row k="Memo" v={req.memo} />
           <Row k="Status" v={req.executed ? "paid" : req.approved ? "approved · waiting for agent" : "waiting for owner"} />
@@ -51,7 +51,7 @@ export default async function ApprovePage({ params }: { params: Promise<{ id: st
           </span>
           <div className="min-w-0">
             <p className="text-[13px] font-semibold">Paid once.</p>
-            <p className="text-[11px] opacity-70">The retry is the only payment. The ledger names Ava.</p>
+            <p className="text-[11px] opacity-70">The retry is the only payment. The ledger names Amara.</p>
             {req.payoutHash && (
               <a href={`https://celoscan.io/tx/${req.payoutHash}`} target="_blank" className="mt-1 block truncate font-mono text-[9px] underline underline-offset-2">
                 {req.payoutHash}
