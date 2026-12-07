@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { getAddress, isAddress } from "viem";
-import { potAbi } from "@/lib/abi";
+import { getAddress, isAddress, zeroAddress } from "viem";
+import { potAbi, vesselRolesAbi } from "@/lib/abi";
 import { publicClient, runPayday } from "@/lib/chain";
 import { dropCache } from "@/lib/cache";
-import { MERIDIAN_VAULT } from "@/lib/constants";
+import { MERIDIAN_VAULT, VESSEL_ROLES } from "@/lib/constants";
 import { paydayChallenge, verifySeatAuth } from "@/lib/seat-auth";
 
 export const dynamic = "force-dynamic";
@@ -19,14 +19,19 @@ export async function POST(req: Request) {
     // Demo + Meridian are open; an owner's own workspace needs the owner wallet
     // to sign the payday intent before the agent broadcasts it.
     if (address && address.toLowerCase() !== MERIDIAN_VAULT.toLowerCase()) {
-      const owner = (await publicClient.readContract({
-        address,
-        abi: potAbi,
-        functionName: "owner",
-      })) as `0x${string}`;
+      const [owner, finance] = (await Promise.all([
+        publicClient.readContract({ address, abi: potAbi, functionName: "owner" }),
+        publicClient.readContract({
+          address: VESSEL_ROLES,
+          abi: vesselRolesAbi,
+          functionName: "financeOf",
+          args: [address],
+        }),
+      ])) as [`0x${string}`, `0x${string}`];
+      const expected = finance && finance.toLowerCase() !== zeroAddress ? finance : owner;
       const nonce = Number(body?.auth?.nonce);
-      if (!(await verifySeatAuth(body?.auth, owner, paydayChallenge(address, nonce)))) {
-        return NextResponse.json({ error: "connect the owner wallet to run payday" }, { status: 401 });
+      if (!(await verifySeatAuth(body?.auth, expected, paydayChallenge(address, nonce)))) {
+        return NextResponse.json({ error: "connect the finance or owner wallet to run payday" }, { status: 401 });
       }
     }
 

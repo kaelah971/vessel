@@ -10,6 +10,7 @@ export type VesselState = {
   vendor: string;
   payee: string;
   agent: string;
+  finance?: string | null;
   balance: string;
   card: {
     cap: string;

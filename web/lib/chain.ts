@@ -1,10 +1,11 @@
 import {
   createPublicClient, createWalletClient, http, encodeFunctionData, formatUnits, getAddress,
-  hexToString, parseEventLogs, decodeErrorResult, stringToHex,
+  hexToString, parseEventLogs, decodeErrorResult, stringToHex, zeroAddress,
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { celo } from "viem/chains";
-import { potAbi } from "./abi";
+import { potAbi, vesselRolesAbi } from "./abi";
+import { VESSEL_ROLES } from "./constants";
 import { TAG, withTag, readTag } from "./tag";
 import { TASKS, type Action } from "./plan";
 import { cached } from "./cache";
@@ -203,11 +204,12 @@ export async function getState(vault: `0x${string}` = POT) {
 }
 
 async function loadState(vault: `0x${string}`) {
-  const [policy, balance, agent, activity] = await Promise.all([
+  const [policy, balance, agent, activity, financeRaw] = await Promise.all([
     getPolicy(vault),
     publicClient.readContract({ address: vault, abi: potAbi, functionName: "balance" }),
     publicClient.readContract({ address: vault, abi: potAbi, functionName: "agent" }),
     getActivity(vault),
+    publicClient.readContract({ address: VESSEL_ROLES, abi: vesselRolesAbi, functionName: "financeOf", args: [vault] }),
   ]);
   const member = policy.member ?? MEMBER;
   const vendor = policy.vendor ?? VENDOR;
@@ -227,8 +229,9 @@ async function loadState(vault: `0x${string}`) {
   const periodStart = Array.isArray(c) ? c[1] : c.periodStart;
   const periodDays = Array.isArray(c) ? c[2] : c.periodDays;
   const active = Array.isArray(c) ? c[3] : c.active;
+  const finance = financeRaw && (financeRaw as string).toLowerCase() !== zeroAddress ? (financeRaw as `0x${string}`) : null;
   return {
-    pot: vault, member, vendor, payee, agent,
+    pot: vault, member, vendor, payee, agent, finance,
     policy: { member: policy.member ?? null, vendor: policy.vendor ?? null, payee: policy.payee ?? null },
     balance: cngn(balance),
     card: { cap: cngn(cap), spent: cngn(spent), remaining: cngn(remaining), periodStart: Number(periodStart), periodDays: Number(periodDays), active, allowed },

@@ -2,6 +2,7 @@ import { createPublicClient, http, encodeFunctionData, decodeEventLog, getAddres
 import { celo } from "viem/chains";
 import type { Abi } from "viem";
 import factoryAbiJson from "./factoryAbi.json";
+import { withTag } from "./tag";
 
 export const VESSEL_FACTORY = "0x144cd4e9f232fef5b01bd80b88c2037474e5a179" as const;
 const ABI = factoryAbiJson as unknown as Abi;
@@ -124,11 +125,11 @@ export async function createOnchainWorkspace(input: {
     })),
   ];
 
-  const data = encodeFunctionData({
+  const data = withTag(encodeFunctionData({
     abi: ABI,
     functionName: "createWorkspace",
     args: [input.name.trim(), seats.map((seat) => seat.id), seats.map((seat) => seat.name), seats.map((seat) => seat.role)],
-  });
+  }));
 
   const hash = (await eth.request({
     method: "eth_sendTransaction",

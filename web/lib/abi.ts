@@ -42,6 +42,12 @@ export const potAbi = parseAbi([
   "error RequestNotApproved()",
 ]);
 
+export const vesselRolesAbi = parseAbi([
+  "function financeOf(address vessel) view returns (address)",
+  "function setFinance(address vessel, address finance)",
+  "event FinanceSet(address indexed vessel, address indexed finance, address indexed by)",
+]);
+
 export const erc20Abi = parseAbi([
   "function approve(address spender, uint256 amount) returns (bool)",
   "function transfer(address to, uint256 amount) returns (bool)",

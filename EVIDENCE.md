@@ -12,7 +12,7 @@ It holds the team's money, buys what the team needs inside rules the owner set, 
 
 Built for **Agents Open for Business** (Celo, 20 Nov – 7 Dec 2026).
 
-> **Status, in one line:** the live demo and every money movement are onchain on Celo mainnet. Wallet-backed creation, owner discovery, a funded policy-active workspace, a public read-only view, a self-serve `/setup` flow and a 20 cNGN demo credit are shipped. Non-demo spends require the spender wallet’s signature and payday requires the owner’s. A real cNGN onramp and a separate finance-seat authority are not. The honest track-by-track gaps are in [Hackathon status](#hackathon-status--honest-gaps).
+> **Status, in one line:** the live demo and every money movement are onchain on Celo mainnet. Wallet-backed creation, owner discovery, a funded policy-active workspace, a public read-only view, a self-serve `/setup` flow, a 20 cNGN demo credit, a hosted Textile FX Naira → cNGN onramp, the `VesselRoles` finance seat and per-seat signatures are shipped. An embedded ramp/off-ramp and per-seat accounts are not. The honest track-by-track gaps are in [Hackathon status](#hackathon-status--honest-gaps).
 
 ---
 
@@ -236,7 +236,7 @@ With a connected wallet, **Create a workspace** calls `VesselFactory.createWorks
 
 `/who` finds factory workspaces with `workspacesOf(owner)` and reads each one with `getWorkspace`. Selecting a factory workspace opens a home that reads its balance, owner and agent directly from that vault. Preview workspaces stay local and reuse the demo's sample funds; they never send a transaction.
 
-**Activation is shipped for Meridian Studio.** It holds 80 cNGN, a 40 cNGN card cap, a 30 cNGN payday cap, and the Vessel's own agent. The public read-only view is `/w/0x06f8970f87e01f3e562afda9e9f950f6621ce9e4b3d660316cafd8e395448e5e`, with no wallet required. `/setup` is the owner flow for any Vessel: it sets the spender, vendor, contractor, card and payday caps from the owner wallet, funds from that wallet's cNGN, or claims one 20 cNGN demo credit from the treasury. For non-demo workspaces the spender wallet signs each spend and the owner wallet signs payday; the agent only broadcasts what the seat authorised. A real cNGN onramp and a separate finance-seat authority remain in [ROADMAP.md](ROADMAP.md).
+**Activation is shipped for Meridian Studio.** It holds 80 cNGN, a 40 cNGN card cap, a 30 cNGN payday cap, and the Vessel's own agent. The public read-only view is `/w/0x06f8970f87e01f3e562afda9e9f950f6621ce9e4b3d660316cafd8e395448e5e`, with no wallet required. `/setup` is the owner flow for any Vessel: it sets the spender, vendor, finance, contractor, card and payday caps from the owner wallet, links to Textile FX's hosted Naira → cNGN buy page, funds from that wallet's cNGN, or claims one 20 cNGN demo credit from the treasury. For non-demo workspaces the spender wallet signs each spend and the finance or owner wallet signs payday; the agent only broadcasts what the seat authorised. `VesselRoles` at `0x08f9f1cd6542d1a399f43952e447a3b449559f3f` stores the finance seat. An embedded ramp/off-ramp and per-seat accounts remain in [ROADMAP.md](ROADMAP.md).
 
 ### UI
 

@@ -63,7 +63,7 @@ export default function PaydayPage() {
           vault={vault}
           active={active}
           secure={secure}
-          owner={workspace?.ownerAddress}
+          owner={live.finance ?? workspace?.ownerAddress}
           onDone={(result) => {
             if (result?.ok) applyPayday(result.amount, result.hash);
             else reload();
@@ -71,7 +71,7 @@ export default function PaydayPage() {
         />
         {secure && (
           <p className="mt-2 text-center text-[10px] text-white/35">
-            The owner wallet signs this payday for this workspace.
+            The {live.finance ? "finance" : "owner"} wallet signs this payday for this workspace.
           </p>
         )}
       </section>

@@ -1,0 +1,83 @@
+{
+  "roles": "0x08f9f1cd6542d1a399f43952e447a3b449559f3f",
+  "deployer": "0xcA9774D53057950dBb210F0218Ff72b4Ef69CD56",
+  "txHash": "0x8a823cc118e0b4c134293320f76d6e50f2fe09242486214e3738827a07cc6f3c",
+  "blockNumber": "84749847",
+  "gasUsed": "190329",
+  "tag": "celo_ea3016c702c6",
+  "abi": [
+    {
+      "inputs": [],
+      "name": "NotVesselOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ZeroAddress",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "vessel",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "finance",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "by",
+          "type": "address"
+        }
+      ],
+      "name": "FinanceSet",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "financeOf",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "vessel",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "finance",
+          "type": "address"
+        }
+      ],
+      "name": "setFinance",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "deployedAt": "2026-12-07T13:37:20.176Z"
+}

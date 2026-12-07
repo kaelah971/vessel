@@ -19,6 +19,7 @@ const DEMO_PAYEE = "0x09455A618c25d8d14Bcc254Ab2d114f41F49328d";
 
 type VaultState = {
   balance?: string;
+  finance?: string | null;
   member?: string;
   vendor?: string;
   payee?: string;
@@ -37,6 +38,7 @@ export default function SetupPage() {
   const [member, setMember] = useState("");
   const [vendor, setVendor] = useState(DEMO_VENDOR);
   const [payee, setPayee] = useState(DEMO_PAYEE);
+  const [finance, setFinance] = useState("");
   const [cardCap, setCardCap] = useState("40");
   const [paydayCap, setPaydayCap] = useState("30");
   const [fundAmount, setFundAmount] = useState("20");
@@ -66,12 +68,14 @@ export default function SetupPage() {
     if (!ws.onchain || !ws.vault) return;
 
     setMember(ws.ownerAddress ?? "");
+    setFinance(ws.ownerAddress ?? "");
     loadVaultState(ws.vault).then((s) => {
       if (!s) return;
       setState(s);
       if (s.policy?.member) setMember(s.policy.member);
       if (s.policy?.vendor) setVendor(s.policy.vendor);
       if (s.policy?.payee) setPayee(s.policy.payee);
+      if (s.finance) setFinance(s.finance);
       if (Number(s.card?.cap) > 0) setCardCap(String(Number(s.card?.cap)));
       if (Number(s.payday?.cap) > 0) setPaydayCap(String(Number(s.payday?.cap)));
     });
@@ -128,11 +132,12 @@ export default function SetupPage() {
         member,
         vendor,
         payee,
+        finance,
         cardCap,
         cardDays: 30,
         paydayCap,
         paydayDays: 30,
-        onStep: (label, index) => setStep(`${index + 1}/4 · ${label}`),
+        onStep: (label, index) => setStep(`${index + 1}/5 · ${label}`),
       });
       await waitForPolicy(vault);
       setPolicyDone(true);
@@ -141,6 +146,16 @@ export default function SetupPage() {
     }
     setBusy(null);
     setStep("");
+  }
+
+  async function refreshBalance() {
+    if (!account) return;
+    setError("");
+    try {
+      setCngn(await readCngnBalance(account));
+    } catch (e: any) {
+      setError(e?.shortMessage || e?.message || "Could not read the cNGN balance.");
+    }
   }
 
   async function claimDemoCredit() {
@@ -301,6 +316,26 @@ export default function SetupPage() {
             </span>
             <span className="text-[13px] font-semibold">{formatUnits(cngn, 6)}</span>
           </div>
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <a
+              href="https://app.textilecredit.com/s/buy?chainId=42220"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[11px] font-semibold text-[#1F6B4A] underline decoration-[#1F6B4A]/30 underline-offset-2"
+            >
+              Buy cNGN with Naira ↗
+            </a>
+            <button
+              type="button"
+              onClick={refreshBalance}
+              className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink/40"
+            >
+              Refresh
+            </button>
+          </div>
+          <p className="mt-1 text-[9px] leading-relaxed text-ink/30">
+            Textile FX · bank transfer · KYC on their page. Connect the same owner wallet, then refresh here.
+          </p>
         </section>
 
         <section className="mx-4 mt-3 rounded-[26px] bg-white p-4 shadow-[0_10px_30px_-24px_rgba(8,23,15,0.5)] ring-1 ring-black/[0.04]">
@@ -321,9 +356,13 @@ export default function SetupPage() {
             <span className="text-[10px] text-ink/35">30 days</span>
           </div>
           <div className="mt-2 grid gap-3">
+            <Field label="Finance wallet" value={finance} onChange={setFinance} placeholder="0x…" />
             <Field label="Contractor wallet" value={payee} onChange={setPayee} placeholder="0x…" />
             <Field label="Payday cap (cNGN)" value={paydayCap} onChange={setPaydayCap} placeholder="30" inputMode="decimal" />
           </div>
+          <p className="mt-2 text-[10px] leading-relaxed text-ink/35">
+            Finance can sign payday; it does not need to be the owner wallet.
+          </p>
         </section>
 
         {error && (

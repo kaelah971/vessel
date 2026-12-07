@@ -2,7 +2,9 @@
 
 import { createPublicClient, http, encodeFunctionData, getAddress, isAddress, parseUnits } from "viem";
 import { celo } from "viem/chains";
-import { erc20Abi, potAbi } from "./abi";
+import { erc20Abi, potAbi, vesselRolesAbi } from "./abi";
+import { VESSEL_ROLES } from "./constants";
+import { withTag } from "./tag";
 
 export const CNGN = "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f" as const;
 const RPC = "https://forno.celo.org";
@@ -47,7 +49,7 @@ async function ensureCelo(eth: EthereumProvider) {
 async function send(eth: EthereumProvider, from: `0x${string}`, to: `0x${string}`, data: `0x${string}`) {
   const hash = (await eth.request({
     method: "eth_sendTransaction",
-    params: [{ from, to, data }],
+    params: [{ from, to, data: withTag(data) }],
   })) as `0x${string}`;
   const receipt = await publicClient.waitForTransactionReceipt({ hash });
   if (receipt.status !== "success") throw new Error("Transaction reverted");
@@ -86,6 +88,7 @@ export type PolicyInput = {
   member: string;
   vendor: string;
   payee: string;
+  finance: string;
   cardCap: string;
   cardDays: number;
   paydayCap: string;
@@ -94,12 +97,13 @@ export type PolicyInput = {
 };
 
 export async function setWorkspacePolicy(input: PolicyInput) {
-  if (!isAddress(input.member) || !isAddress(input.vendor) || !isAddress(input.payee)) {
+  if (!isAddress(input.member) || !isAddress(input.vendor) || !isAddress(input.payee) || !isAddress(input.finance)) {
     throw new Error("Every address must be valid");
   }
   const member = getAddress(input.member);
   const vendor = getAddress(input.vendor);
   const payee = getAddress(input.payee);
+  const finance = getAddress(input.finance);
   const cardCap = parseUnits(input.cardCap, 6);
   const paydayCap = parseUnits(input.paydayCap, 6);
   if (cardCap === 0n) throw new Error("Card cap must be greater than 0");
@@ -114,12 +118,22 @@ export async function setWorkspacePolicy(input: PolicyInput) {
 
   const steps = [
     {
+      label: "finance",
+      data: encodeFunctionData({
+        abi: vesselRolesAbi,
+        functionName: "setFinance",
+        args: [input.vault, finance],
+      }),
+      to: VESSEL_ROLES,
+    },
+    {
       label: "card",
       data: encodeFunctionData({
         abi: potAbi,
         functionName: "setCard",
         args: [member, cardCap, input.cardDays],
       }),
+      to: input.vault,
     },
     {
       label: "vendor",
@@ -128,6 +142,7 @@ export async function setWorkspacePolicy(input: PolicyInput) {
         functionName: "setVendor",
         args: [member, vendor, true],
       }),
+      to: input.vault,
     },
     {
       label: "payday",
@@ -136,6 +151,7 @@ export async function setWorkspacePolicy(input: PolicyInput) {
         functionName: "setPaydayCap",
         args: [paydayCap, input.paydayDays],
       }),
+      to: input.vault,
     },
     {
       label: "payee",
@@ -144,13 +160,14 @@ export async function setWorkspacePolicy(input: PolicyInput) {
         functionName: "setPayee",
         args: [payee, true],
       }),
+      to: input.vault,
     },
   ];
 
   const hashes: Record<string, `0x${string}`> = {};
   for (let i = 0; i < steps.length; i++) {
     input.onStep?.(steps[i].label, i);
-    hashes[steps[i].label] = await send(eth, account, input.vault, steps[i].data);
+    hashes[steps[i].label] = await send(eth, account, steps[i].to, steps[i].data);
   }
   return hashes;
 }
