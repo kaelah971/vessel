@@ -14,7 +14,7 @@ Built for **Agents Open for Business** (Celo, 20 Nov – 7 Dec 2026).
 
 ## Watch the demo
 
-**[3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4)** · [silent 90-second cut](https://heyvessel.vercel.app/video/vessel-demo.mp4) · **[live app](https://heyvessel.vercel.app)** · **[public repo](https://github.com/kaelah971/pot)**
+**[3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4)** · **[download MP4](https://heyvessel.vercel.app/download)** · [silent 90-second cut](https://heyvessel.vercel.app/video/vessel-demo.mp4) · **[live app](https://heyvessel.vercel.app)** · **[public repo](https://github.com/kaelah971/pot)**
 
 [![Vessel home](web/public/screens/final/home-demo.png)](https://heyvessel.vercel.app)
 
@@ -134,7 +134,7 @@ Everything else can be fixed later. Those four cannot.
 | Payday | 30 cNGN to Contractor; cap 200 |
 | Verification | Sourcify **exact_match** (`matchId 60952572`) |
 | Tests | 19/19 Foundry tests pass |
-| Video | [3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4) · [silent 90-second cut](https://heyvessel.vercel.app/video/vessel-demo.mp4) |
+| Video | [3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4) · [download MP4](https://heyvessel.vercel.app/download) · [silent 90-second cut](https://heyvessel.vercel.app/video/vessel-demo.mp4) |
 
 ## Screenshots
 
