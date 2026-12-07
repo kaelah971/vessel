@@ -9,19 +9,6 @@ const ROOT = path.resolve(__dirname, "..");
 const FACTORY = "0x144cd4e9f232fef5b01bd80b88c2037474e5a179";
 const factoryAbi = JSON.parse(fs.readFileSync(path.join(ROOT, "contracts/VesselFactory.abi.json"), "utf8"));
 const vesselAbi = JSON.parse(fs.readFileSync(path.join(ROOT, "contracts/Vessel.abi.json"), "utf8"));
-const factoryJson = {
-  factory: FACTORY,
-  deployer: "0xcA9774D53057950dBb210F0218Ff72b4Ef69CD56",
-  agent: "0x929Eb2079a5CA73D401C5906A294984Dd924Dc57",
-  token: "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f",
-  txHash: "0x46303e7b515c9be7e1da9936aabffed1afb91853a71711b1ba93fbe481a759ef",
-  blockNumber: "84733849",
-  gasUsed: "2721460",
-  tag: TAG,
-  abi: factoryAbi,
-  deployedAt: new Date().toISOString(),
-};
-fs.writeFileSync(path.join(ROOT, "deployments/vessel-factory.json"), JSON.stringify(factoryJson, null, 2) + "\n");
 
 function readEnv(file) {
   const env = {};
@@ -96,7 +83,7 @@ function readEnv(file) {
   console.log("ws name:", ws[2]);
 
   fs.writeFileSync(
-    path.join(ROOT, "deployments/vessel-workspace-first.json"),
+    path.join(ROOT, "deployments/vessel-workspace-meridian.json"),
     JSON.stringify({
       factory: FACTORY,
       workspaceId: id,
@@ -113,5 +100,5 @@ function readEnv(file) {
       createdAt: new Date().toISOString(),
     }, null, 2) + "\n",
   );
-  console.log("saved deployments/vessel-workspace-first.json");
+  console.log("saved deployments/vessel-workspace-meridian.json");
 })().catch((e) => { console.error("error:", e.shortMessage || e.message); process.exit(1); });

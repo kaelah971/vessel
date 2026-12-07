@@ -11,6 +11,8 @@ import {
   DEMO_WORKSPACE,
   Workspace,
   getActiveWorkspace,
+  isRetiredWorkspace,
+  readActiveWorkspaceId,
   readWorkspaces,
   saveWorkspace,
   shortAddress,
@@ -65,14 +67,15 @@ export default function WhoPage() {
     setWalletError("");
     setPanelNote("");
     try {
-      const records = await readFactoryWorkspaces(owner);
+      const records = (await readFactoryWorkspaces(owner)).filter((record) => !isRetiredWorkspace(record.id));
       for (const record of records) saveWorkspace(workspaceFromOnchain(record));
 
       const all = readWorkspaces();
       setWorkspaces(all);
 
       const active = getActiveWorkspace();
-      if (!all.some((ws) => ws.id === active.id)) {
+      const retiredActive = isRetiredWorkspace(readActiveWorkspaceId());
+      if (retiredActive || !all.some((ws) => ws.id === active.id)) {
         const first = all.find((ws) => ws.onchain && ws.vault);
         if (first) switchWorkspace(first);
       }

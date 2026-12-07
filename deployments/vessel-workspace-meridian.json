@@ -1,12 +1,11 @@
 {
   "factory": "0x144cd4e9f232fef5b01bd80b88c2037474e5a179",
-  "workspaceId": "0x9ea4915ce7afc2f461e0203bee32810197657b9b70c1c2f4f490e6d603deafc1",
-  "vault": "0x5f9509B6eF82a1D73D7B3afcA8EB245fCE1aF7F6",
+  "workspaceId": "0x06f8970f87e01f3e562afda9e9f950f6621ce9e4b3d660316cafd8e395448e5e",
+  "vault": "0xbBD311CEBf426D80fd96eae0832FeD3d5c5c7825",
   "owner": "0xcA9774D53057950dBb210F0218Ff72b4Ef69CD56",
   "agent": "0x929Eb2079a5CA73D401C5906A294984Dd924Dc57",
   "token": "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f",
   "name": "Meridian Studio",
-  "createdAt": "1796634739",
   "seats": [
     {
       "id": 0,
@@ -29,10 +28,9 @@
       "role": "Copywriter"
     }
   ],
-  "txHash": "0x921838617f88f7f2f9e00217ade9d2c903a1ea29bd9042debaf127827313760d",
-  "blockNumber": "84733981",
-  "gasUsed": "2010732",
+  "txHash": "0x29a7e46449435b8e2c9794353b339b7480926fc1b718fafa285672f033b67b3e",
+  "blockNumber": "84744937",
+  "gasUsed": "1976424",
   "tag": "celo_ea3016c702c6",
-  "createdAtIso": "2026-12-07T09:12:19.000Z",
-  "note": "Display names for the first factory workspace. The factory stores names at creation and has no rename."
+  "createdAt": "2026-12-07T12:14:57.325Z"
 }
