@@ -1,0 +1,69 @@
+{
+  "provider": "Onstacks",
+  "environment": "sandbox",
+  "checkedAt": "2026-12-07T19:24:39Z",
+  "api": "https://api.onstacks.io",
+  "onramp": {
+    "request": {
+      "direction": "on_ramp",
+      "source_asset": "NGN",
+      "source_amount": "1000000",
+      "destination_asset": "CNGN",
+      "destination_network": "celo",
+      "country_code": "NG",
+      "rail": "bank"
+    },
+    "source_display": "10,000 NGN",
+    "quotes": [
+      {
+        "provider": "stablerails",
+        "destination": "9900000000",
+        "destination_display": "9,900 cNGN",
+        "rate": "0.99",
+        "fee": null
+      },
+      {
+        "provider": "paycrest",
+        "destination": "9871715878",
+        "destination_display": "9,871.715878 cNGN",
+        "rate": "0.9871715878",
+        "fee": "28000000",
+        "fee_display": "28 cNGN"
+      }
+    ]
+  },
+  "offramp": {
+    "request": {
+      "direction": "off_ramp",
+      "source_asset": "CNGN",
+      "source_amount": "10000000000",
+      "source_network": "celo",
+      "destination_asset": "NGN",
+      "country_code": "NG",
+      "rail": "bank"
+    },
+    "source_display": "10,000 cNGN",
+    "quotes": [
+      {
+        "provider": "paycrest",
+        "destination": "987200",
+        "destination_display": "9,872 NGN",
+        "rate": "0.9872"
+      },
+      {
+        "provider": "stablerails",
+        "destination": "960000",
+        "destination_display": "9,600 NGN",
+        "rate": "0.96"
+      }
+    ],
+    "minimum_observed": "1000 cNGN (30 cNGN returned no quote)"
+  },
+  "order_creation": {
+    "status": 409,
+    "code": "provider_profile_incomplete",
+    "message": "Complete the business details required by this provider.",
+    "missing_fields": ["approved_kyb"],
+    "next": "Activate the business in the Onstacks dashboard, then retry the same flow."
+  }
+}

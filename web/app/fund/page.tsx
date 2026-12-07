@@ -1,64 +1,73 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, ShieldIcon, WalletIcon } from "@/components/icons";
+import { connectWallet, readWallet } from "@/lib/textile-sign";
 import { Workspace, getActiveWorkspace } from "@/lib/workspaces";
-import { connectWallet, readWallet, signTextileProof } from "@/lib/textile-sign";
 
-type Provider = {
+type Amount = { amount: string; asset: string; decimals?: number; network?: string };
+
+type Quote = {
+  quote_reference: string;
   provider: string;
-  displayName: string;
-  limits?: Array<{ chainId: number; currency: string; min: string; max: string }>;
-  requires?: { customerDetails?: boolean; destinationWallet?: boolean };
+  source: Amount;
+  destination: Amount;
+  fee?: Amount;
+  rate: string;
+  expires_at: string;
 };
 
-type Kyc = {
-  state: string;
-  canDeposit?: boolean;
-  rejectionReasons?: string[];
-  maxBuy?: { amount: string; currency: string };
-};
-
-type Transfer = {
-  id: string;
+type Payment = {
+  reference: string;
   status: string;
-  sourceAmount: string;
-  targetAmount: string;
-  rateLabel?: string;
-  feeLabel?: string;
-  expiresAt?: string;
-  payIn?: {
-    recipient_details?: { bank_name?: string; account_number?: string; account_name?: string };
-    expires_at?: string;
-  };
-  payOut?: { address?: string; network?: string };
+  direction: string;
+  provider?: string;
+  provider_reference?: string;
+  source?: Amount;
+  destination_amount?: Amount;
+  funding_instructions?: Record<string, unknown>;
+  failure_reason?: string;
 };
+
+type Config = { configured: boolean; environment: "sandbox" | "live" };
+
+function ngn(minor: string | number) {
+  return (Number(minor) / 100).toLocaleString("en-NG", { maximumFractionDigits: 2 });
+}
+
+function cngn(base: string | number) {
+  return (Number(base) / 1_000_000).toLocaleString("en-NG", { maximumFractionDigits: 6 });
+}
+
+function short(address?: string | null) {
+  return address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "";
+}
+
+async function readJson(res: Response) {
+  const body = await res.json().catch(() => null);
+  if (!res.ok || body?.error) {
+    const error = body?.error;
+    const failure = new Error(error?.message || "The ramp request failed.") as Error & {
+      code?: string;
+      details?: any;
+    };
+    failure.code = error?.code;
+    failure.details = error?.details;
+    throw failure;
+  }
+  return body;
+}
 
 export default function FundPage() {
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
+  const [config, setConfig] = useState<Config | null>(null);
   const [account, setAccount] = useState<string | null>(null);
-  const [providers, setProviders] = useState<Provider[]>([]);
-  const [provider, setProvider] = useState("");
-  const [details, setDetails] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    birthDate: "",
-    line1: "",
-    line2: "",
-    city: "",
-    state: "",
-    postalCode: "",
-    acceptedTerms: false,
-  });
-  const [customer, setCustomer] = useState<{ hasProviderCustomer?: boolean; rejectionReason?: string } | null>(null);
-  const [kyc, setKyc] = useState<Kyc | null>(null);
-  const [kycUrl, setKycUrl] = useState("");
   const [amount, setAmount] = useState("2000");
-  const [transfer, setTransfer] = useState<Transfer | null>(null);
-  const [claimToken, setClaimToken] = useState("");
+  const [names, setNames] = useState({ first: "", last: "" });
+  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [selected, setSelected] = useState("");
+  const [payment, setPayment] = useState<Payment | null>(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
@@ -66,198 +75,141 @@ export default function FundPage() {
   useEffect(() => {
     setWorkspace(getActiveWorkspace());
     readWallet()
-      .then((a) => {
-        if (a) setAccount(a);
+      .then((value) => {
+        if (value) setAccount(value);
       })
       .catch(() => {});
-    fetch("/api/ramp/providers?fiat=NGN&token=CNGN&chainId=42220&side=buy", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((j) => {
-        const list = j?.data?.providers ?? j?.providers ?? [];
-        setProviders(list);
-        if (list[0]) setProvider(list[0].provider);
-      })
-      .catch(() => {});
+    fetch("/api/onstacks/config", { cache: "no-store" })
+      .then((res) => res.json())
+      .then(setConfig)
+      .catch(() => setConfig({ configured: false, environment: "sandbox" }));
   }, []);
+
+  const quote = useMemo(() => quotes.find((item) => item.quote_reference === selected) ?? quotes[0], [quotes, selected]);
+  const sandbox = config?.environment !== "live";
 
   async function connect() {
     setError("");
     try {
-      const a = await connectWallet();
-      setAccount(a);
+      setAccount(await connectWallet());
     } catch (e: any) {
       setError(e?.shortMessage || e?.message || "Wallet connection cancelled.");
     }
   }
 
-  async function post(path: string, body: unknown) {
-    const r = await fetch(`/api/ramp/${path}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j?.error?.message || j?.error || "Textile request failed");
-    return j;
+  function fail(e: any) {
+    if (e?.code === "provider_profile_incomplete") {
+      setError(
+        "Onstacks still needs the business profile approved for this provider. Finish “Activate business” in the Onstacks dashboard, then retry.",
+      );
+      return;
+    }
+    if (e?.code === "quote_changed") {
+      setQuotes([]);
+      setError("The rate moved while the transfer was being created. Get a fresh quote.");
+      return;
+    }
+    setError(e?.shortMessage || e?.message || "The ramp request failed.");
   }
 
-  async function register() {
-    if (!account) return;
-    if (!details.firstName || !details.lastName || !details.email || !details.phone || !details.birthDate) {
-      setError("Fill your name, email, phone and date of birth first.");
-      return;
-    }
-    if (!details.line1 || !details.city || !details.state || !details.postalCode) {
-      setError("Textile needs a residential address before it can register you.");
-      return;
-    }
-    if (!details.acceptedTerms) {
-      setError("Accept Textile's terms to register.");
-      return;
-    }
-    setBusy("register");
+  async function getQuotes() {
     setError("");
-    setCustomer(null);
+    setNote("");
+    setPayment(null);
+    const value = Number(amount);
+    if (!Number.isFinite(value) || value < 700) {
+      setError("Enter at least ₦700.");
+      return;
+    }
+    setBusy("quote");
     try {
-      const proof = await signTextileProof(account);
-      const body = await post("customers", {
-        provider,
-        wallet: account,
-        chainId: 42220,
-        proof,
-        acceptedTerms: true,
-        firstName: details.firstName,
-        lastName: details.lastName,
-        email: details.email,
-        phone: details.phone,
-        birthDate: details.birthDate,
-        address: {
-          line1: details.line1,
-          line2: details.line2 || undefined,
-          city: details.city,
-          state: details.state,
-          postalCode: details.postalCode,
-        },
+      const res = await fetch("/api/onstacks/v1/ramp/quote", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          direction: "on_ramp",
+          source_asset: "NGN",
+          source_amount: String(Math.round(value * 100)),
+          destination_asset: "CNGN",
+          destination_network: "celo",
+          country_code: "NG",
+          rail: "bank",
+        }),
       });
-      const c = body.customer ?? body.data?.customer ?? body;
-      setCustomer(c);
-      if (c?.hasProviderCustomer === false) {
-        setError(c.rejectionReason || "Textile could not register this profile.");
+      const body = await readJson(res);
+      const list: Quote[] = body?.data?.quotes ?? [];
+      if (!list.length) {
+        setError("No provider quoted that amount right now. Try a larger amount.");
         return;
       }
-      await getKycLink();
+      setQuotes(list);
+      setSelected(body?.data?.recommended_quote_reference || list[0].quote_reference);
     } catch (e: any) {
-      setError(e?.message || "Could not register with Textile.");
+      fail(e);
     }
     setBusy("");
   }
 
-  async function getKycLink() {
-    if (!account) return;
-    setBusy("link");
-    setError("");
-    try {
-      const proof = await signTextileProof(account);
-      const body = await post("customers/kyc/link", { provider, wallet: account, chainId: 42220, proof });
-      const url = body.url ?? body.data?.url;
-      if (!url) throw new Error("Textile did not return a verification link.");
-      setKycUrl(url);
-      window.open(url, "_blank", "noopener,noreferrer");
-    } catch (e: any) {
-      setError(e?.message || "Could not open Textile verification.");
-    }
-    setBusy("");
-  }
-
-  async function checkKyc() {
-    if (!account) return;
-    setBusy("kyc");
-    setError("");
-    try {
-      const proof = await signTextileProof(account);
-      const body = await post("customers/kyc/status", { provider, wallet: account, chainId: 42220, proof, fiat: "NGN" });
-      const k = body.kyc ?? body.data?.kyc;
-      setKyc(k);
-      setNote(k ? `Textile says: ${k.state}` : "Textile has no profile for this wallet yet.");
-    } catch (e: any) {
-      setError(e?.message || "Could not read the KYC status.");
-    }
-    setBusy("");
-  }
-
-  async function createTransfer() {
-    if (!account || !kyc) return;
-    if (kyc.state !== "verified" || kyc.canDeposit === false) {
-      setError("Textile has not verified this wallet for a buy yet.");
+  async function confirm(quoteReference: string) {
+    if (!account || !quote) return;
+    if (!names.first.trim() || !names.last.trim()) {
+      setError("Enter the name on the paying bank account.");
       return;
     }
-    const n = Number(amount);
-    if (!Number.isFinite(n) || n <= 0) {
-      setError("Enter a Naira amount.");
-      return;
-    }
-    const limit = providers.find((p) => p.provider === provider)?.limits?.find((l) => l.chainId === 42220);
-    if (limit) {
-      if (n < Number(limit.min) || n > Number(limit.max)) {
-        setError(`This provider takes ₦${limit.min} to ₦${limit.max} per transfer.`);
-        return;
-      }
-    }
-    if (!details.acceptedTerms) {
-      setError("Accept Textile's terms first.");
-      return;
-    }
-    setBusy("transfer");
     setError("");
+    setNote("");
+    setBusy("confirm");
     try {
-      const proof = await signTextileProof(account);
-      const intentKey = crypto.randomUUID();
-      const body = await post("transfers", {
-        provider,
-        side: "buy",
-        fiat: "NGN",
-        token: "CNGN",
-        chainId: 42220,
-        amount: String(n),
-        wallet: account,
-        proof,
-        intentKey,
-        email: details.email || undefined,
-        acceptedTerms: true,
+      const res = await fetch(`/api/onstacks/v1/ramp/quote/${encodeURIComponent(quoteReference)}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          destination: { wallet: { address: account, network: "celo" } },
+          customer: {
+            first_name: names.first.trim(),
+            last_name: names.last.trim(),
+          },
+          idempotency_key: `vessel-fund-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        }),
       });
-      const t = body.transfer ?? body.data?.transfer;
-      const claim = body.claimToken ?? body.data?.claimToken;
-      if (!t) throw new Error("Textile did not return a transfer.");
-      setTransfer(t);
-      setClaimToken(claim || "");
-      setNote("Pay the bank account below from your Nigerian bank app.");
+      const body = await readJson(res);
+      if (body?.data) {
+        setPayment(body.data);
+        setNote("Transfer created. Send the exact Naira amount to the account below.");
+      }
     } catch (e: any) {
-      setError(e?.message || "Could not create the bank transfer.");
+      fail(e);
     }
     setBusy("");
   }
 
-  async function pollTransfer() {
-    if (!transfer || !claimToken) return;
+  async function checkPayment() {
+    if (!payment?.reference) return;
     setBusy("poll");
     setError("");
     try {
-      const r = await fetch(`/api/ramp/transfers/${transfer.id}`, {
-        headers: { "x-ramp-claim": claimToken },
+      const res = await fetch(`/api/onstacks/v1/ramp/payments/${encodeURIComponent(payment.reference)}`, {
         cache: "no-store",
       });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j?.error?.message || j?.error || "Could not read the transfer.");
-      const t = j.transfer ?? j.data?.transfer;
-      if (t) setTransfer(t);
+      const body = await readJson(res);
+      if (body?.data) {
+        setPayment(body.data);
+        if (body.data.status === "succeeded") setNote("Naira received and cNGN delivered.");
+      }
     } catch (e: any) {
-      setError(e?.message || "Could not read the transfer.");
+      fail(e);
     }
     setBusy("");
   }
 
-  const selected = providers.find((p) => p.provider === provider);
-  const limit = selected?.limits?.find((l) => l.chainId === 42220);
+  useEffect(() => {
+    if (!payment || !["pending", "processing", "requires_action"].includes(payment.status)) return;
+    const timer = setInterval(() => {
+      void checkPayment();
+    }, 12000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payment?.reference, payment?.status]);
 
   return (
     <div className="studio min-h-dvh">
@@ -271,7 +223,7 @@ export default function FundPage() {
             <ChevronLeft className="h-5 w-5" />
           </Link>
           <span className="rounded-full border border-ink/10 bg-white/60 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-ink/45">
-            Naira → cNGN
+            {sandbox ? "Sandbox" : "Naira → cNGN"}
           </span>
         </div>
 
@@ -283,22 +235,47 @@ export default function FundPage() {
             Keep it as cNGN.
           </h1>
           <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-ink/50">
-            Textile FX and its licensed providers collect Naira from your bank and deliver cNGN on Celo to your
-            wallet. KYC and the bank transfer happen inside Textile.
+            Onstacks routes the Naira leg through a licensed provider and delivers cNGN on Celo to your wallet. You
+            pay by Nigerian bank transfer.
           </p>
           {workspace?.onchain && (
             <p className="mt-2 text-[10px] text-ink/35">
-              After it lands, return to <Link href="/setup" className="font-semibold underline decoration-ink/25 underline-offset-2">/setup</Link> and fund {workspace.name}.
+              After it lands, return to{" "}
+              <Link href="/setup" className="font-semibold underline decoration-ink/25 underline-offset-2">
+                /setup
+              </Link>{" "}
+              and fund {workspace.name}.
             </p>
           )}
         </div>
 
-        <section className="mx-4 mt-5 rounded-[26px] bg-white p-4 shadow-[0_10px_30px_-24px_rgba(8,23,15,0.5)] ring-1 ring-black/[0.04]">
+        {sandbox && (
+          <section className="mx-4 mt-4 rounded-[24px] bg-[#FBEEDB]/80 p-3.5 text-[#7A4E12]">
+            <p className="text-[11px] font-semibold">Sandbox · testnet cNGN</p>
+            <p className="mt-1 text-[10px] leading-relaxed text-[#7A4E12]/80">
+              These transfers use Onstacks sandbox, so no real Naira moves and the cNGN is on a testnet. For real mainnet
+              cNGN, use Textile&apos;s hosted Buy below.
+            </p>
+          </section>
+        )}
+
+        {!config?.configured && (
+          <section className="mx-4 mt-4 rounded-[24px] bg-[#FBEEDB] p-3.5 text-[#7A4E12]">
+            <p className="text-[11px] font-semibold">The ramp key is not on this deployment.</p>
+            <p className="mt-1 text-[10px] leading-relaxed">
+              Add <span className="font-mono">ONSTACKS_API_KEY</span>, then redeploy.
+            </p>
+          </section>
+        )}
+
+        <section className="mx-4 mt-3 rounded-[26px] bg-white p-4 shadow-[0_10px_30px_-24px_rgba(8,23,15,0.5)] ring-1 ring-black/[0.04]">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[12px] font-semibold">{account ? `Wallet ${account.slice(0, 6)}…${account.slice(-4)}` : "Wallet"}</p>
+              <p className="text-[12px] font-semibold">
+                {account ? `Wallet ${short(account)}` : "Wallet"}
+              </p>
               <p className="mt-0.5 text-[10px] text-ink/40">
-                {account ? "cNGN will be delivered here." : "Connect the wallet that should receive cNGN."}
+                {account ? "cNGN is delivered to this Celo address." : "Connect the wallet that should receive cNGN."}
               </p>
             </div>
             <button
@@ -310,209 +287,138 @@ export default function FundPage() {
             </button>
           </div>
 
-          {providers.length > 0 ? (
-            <div className="mt-3 rounded-2xl bg-ink/[0.03] px-3 py-2.5">
-              <p className="text-[10px] text-ink/40">Provider</p>
-              <select
-                value={provider}
-                onChange={(event) => setProvider(event.target.value)}
-                className="mt-1 w-full bg-transparent text-[12px] font-semibold outline-none"
-              >
-                {providers.map((p) => (
-                  <option key={p.provider} value={p.provider}>
-                    {p.displayName || p.provider}
-                  </option>
-                ))}
-              </select>
-              {limit && (
-                <p className="mt-1 text-[10px] text-ink/35">
-                  ₦{limit.min}–₦{limit.max} per transfer
-                </p>
-              )}
+          <div className="mt-3 grid gap-2.5">
+            <Field label="Amount in Naira" value={amount} onChange={setAmount} inputMode="decimal" placeholder="2000" />
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="First name" value={names.first} onChange={(v) => setNames({ ...names, first: v })} />
+              <Field label="Last name" value={names.last} onChange={(v) => setNames({ ...names, last: v })} />
             </div>
-          ) : (
-            <p className="mt-3 text-[11px] text-ink/40">No live NGN → cNGN provider returned right now.</p>
-          )}
+          </div>
+
+          <button
+            type="button"
+            onClick={getQuotes}
+            disabled={!account || !config?.configured || busy !== ""}
+            className="focus-ring mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-forest px-4 py-3 text-[12px] font-semibold text-lime disabled:opacity-50"
+          >
+            {busy === "quote" ? "Getting quotes…" : "Get a Naira quote"}
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+          {error && <p className="mt-2 text-[10px] leading-relaxed text-[#9A6118]">{error}</p>}
+          {note && <p className="mt-2 text-[10px] leading-relaxed text-[#1F6B4A]">{note}</p>}
         </section>
 
-        {providers.length === 0 && (
-          <section className="mx-4 mt-3 rounded-[26px] bg-mint/70 p-4 text-[#1F6B4A]">
-            <p className="text-[12px] font-semibold">The in-app Celo provider is not listed right now.</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-[#1F6B4A]/75">
-              Textile's Ramp API currently lists Busha on BSC and Base. Its hosted page has an Onstacks offer for
-              cNGN on Celo, so use that page for this transfer; then return here and fund the Vessel.
-            </p>
-            <a
-              href="https://app.textilecredit.com/s/buy?chainId=42220"
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 inline-flex items-center gap-1 rounded-full bg-white px-4 py-2.5 text-[12px] font-semibold text-[#1F6B4A]"
-            >
-              Open Textile's hosted Buy <ChevronRight className="h-3.5 w-3.5" />
-            </a>
-          </section>
-        )}
-
-        {providers.length > 0 && (!kyc || kyc.state !== "verified" ? (
-          <>
-            <section className="mx-4 mt-3 rounded-[26px] bg-white p-4 shadow-[0_10px_30px_-24px_rgba(8,23,15,0.5)] ring-1 ring-black/[0.04]">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">Your details</p>
-              <div className="mt-2 grid gap-2.5">
-                <div className="grid grid-cols-2 gap-2">
-                  <Field label="First name" value={details.firstName} onChange={(v) => setDetails({ ...details, firstName: v })} />
-                  <Field label="Last name" value={details.lastName} onChange={(v) => setDetails({ ...details, lastName: v })} />
-                </div>
-                <Field label="Email" value={details.email} onChange={(v) => setDetails({ ...details, email: v })} inputMode="email" />
-                <Field label="Phone" value={details.phone} onChange={(v) => setDetails({ ...details, phone: v })} placeholder="+234…" />
-                <Field label="Date of birth" value={details.birthDate} onChange={(v) => setDetails({ ...details, birthDate: v })} placeholder="dd-mm-yyyy" />
-                <Field label="Address line 1" value={details.line1} onChange={(v) => setDetails({ ...details, line1: v })} />
-                <Field label="Address line 2 (optional)" value={details.line2} onChange={(v) => setDetails({ ...details, line2: v })} />
-                <div className="grid grid-cols-2 gap-2">
-                  <Field label="City" value={details.city} onChange={(v) => setDetails({ ...details, city: v })} />
-                  <Field label="State" value={details.state} onChange={(v) => setDetails({ ...details, state: v })} />
-                </div>
-                <Field label="Postal code" value={details.postalCode} onChange={(v) => setDetails({ ...details, postalCode: v })} />
-                <label className="flex items-start gap-2 text-[10px] leading-relaxed text-ink/50">
-                  <input
-                    type="checkbox"
-                    checked={details.acceptedTerms}
-                    onChange={(event) => setDetails({ ...details, acceptedTerms: event.target.checked })}
-                    className="mt-0.5"
-                  />
-                  I accept Textile FX's and the provider's terms for this transfer.
-                </label>
-              </div>
-              <button
-                type="button"
-                onClick={register}
-                disabled={!account || busy !== ""}
-                className="focus-ring mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-forest px-4 py-3 text-[12px] font-semibold text-lime disabled:opacity-50"
-              >
-                {busy === "register" ? "Registering…" : "Register with Textile"}
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            </section>
-
-            <section className="mx-4 mt-3 rounded-[26px] bg-white p-4 shadow-[0_10px_30px_-24px_rgba(8,23,15,0.5)] ring-1 ring-black/[0.04]">
-              <div className="flex items-start gap-2">
-                <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#1F6B4A]" />
-                <div>
-                  <p className="text-[12px] font-semibold">Identity check</p>
-                  <p className="mt-0.5 text-[10px] leading-relaxed text-ink/45">
-                    Textile's provider runs KYC on its own page. We never store your documents.
-                  </p>
-                </div>
-              </div>
-              <div className="mt-3 flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={getKycLink}
-                  disabled={!account || !customer || busy !== ""}
-                  className="focus-ring rounded-full bg-mint px-4 py-3 text-[12px] font-semibold text-[#1F6B4A] disabled:opacity-50"
-                >
-                  {busy === "link" ? "Opening…" : "Verify identity with Textile"}
-                </button>
-                <button
-                  type="button"
-                  onClick={checkKyc}
-                  disabled={!account || busy !== ""}
-                  className="focus-ring rounded-full bg-ink/[0.05] px-4 py-2.5 text-[11px] font-semibold text-ink/60 disabled:opacity-50"
-                >
-                  {busy === "kyc" ? "Checking…" : "Check verification status"}
-                </button>
-                {kycUrl && (
-                  <a href={kycUrl} target="_blank" rel="noreferrer" className="text-center text-[10px] font-semibold text-ink/45 underline underline-offset-2">
-                    Reopen Textile verification
-                  </a>
-                )}
-              </div>
-              {kyc && (
-                <p className="mt-2 text-[10px] leading-relaxed text-ink/40">
-                  Status: <span className="font-semibold">{kyc.state}</span>
-                  {kyc.rejectionReasons?.length ? ` · ${kyc.rejectionReasons.join("; ")}` : ""}
-                </p>
-              )}
-            </section>
-          </>
-        ) : (
+        {quotes.length > 0 && !payment && (
           <section className="mx-4 mt-3 rounded-[26px] bg-white p-4 shadow-[0_10px_30px_-24px_rgba(8,23,15,0.5)] ring-1 ring-black/[0.04]">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">Buy cNGN</p>
-            <div className="mt-2 grid gap-2.5">
-              <Field label="Amount (NGN)" value={amount} onChange={setAmount} inputMode="decimal" />
-              <Field label="Receipt email" value={details.email} onChange={(v) => setDetails({ ...details, email: v })} inputMode="email" />
+            <div className="flex items-baseline justify-between">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">Quotes</p>
+              <span className="text-[9px] text-ink/30">expires in ~2 minutes</span>
+            </div>
+            <div className="mt-2 grid gap-2">
+              {quotes.map((item) => {
+                const active = quote?.quote_reference === item.quote_reference;
+                return (
+                  <button
+                    key={item.quote_reference}
+                    type="button"
+                    onClick={() => setSelected(item.quote_reference)}
+                    className={`rounded-2xl border px-3 py-2.5 text-left transition ${
+                      active ? "border-forest bg-mint/40" : "border-line bg-white"
+                    }`}
+                  >
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-[12px] font-semibold capitalize">{item.provider}</span>
+                      <span className="tabular text-[13px] font-semibold">{cngn(item.destination.amount)} cNGN</span>
+                    </div>
+                    <p className="mt-0.5 text-[10px] text-ink/40">
+                      ₦{ngn(item.source.amount)} · rate {Number(item.rate).toFixed(4)}
+                      {item.fee?.amount ? ` · fee ${cngn(item.fee.amount)} cNGN` : ""}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
             <button
               type="button"
-              onClick={createTransfer}
-              disabled={!account || busy !== ""}
+              onClick={() => quote && confirm(quote.quote_reference)}
+              disabled={busy !== ""}
               className="focus-ring mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-forest px-4 py-3 text-[12px] font-semibold text-lime disabled:opacity-50"
             >
-              {busy === "transfer" ? "Creating transfer…" : "Create bank transfer"}
+              {busy === "confirm" ? "Creating transfer…" : `Create transfer · ${quote ? cngn(quote.destination.amount) : ""} cNGN`}
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
-            <p className="mt-2 text-[9px] leading-relaxed text-ink/30">
-              Textile quotes and books the transfer. You pay the bank account it returns; cNGN is delivered to your
-              wallet on Celo.
-            </p>
           </section>
-        ))}
+        )}
 
-        {providers.length > 0 && transfer && (
-          <section className="mx-4 mt-3 rounded-[26px] bg-[#101512] p-4 text-white">
-            <div className="flex items-center justify-between">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">Bank transfer</p>
-              <span className="rounded-full bg-lime/15 px-2 py-1 text-[9px] font-semibold text-lime">{transfer.status}</span>
+        {payment && (
+          <section className="mx-4 mt-3 rounded-[26px] bg-white p-4 shadow-[0_10px_30px_-24px_rgba(8,23,15,0.5)] ring-1 ring-black/[0.04]">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">Bank transfer</p>
+              <Status status={payment.status} />
             </div>
-            <p className="mt-2 text-[26px] font-semibold tracking-[-0.04em]">
-              ₦{transfer.sourceAmount}
-              <span className="ml-1 text-[11px] font-medium text-white/40">→ {transfer.targetAmount} cNGN</span>
+            <p className="mt-2 text-[22px] font-semibold tracking-[-0.03em]">
+              ₦{ngn(payment.source?.amount ?? quote?.source.amount ?? "0")}
             </p>
-            {transfer.payIn?.recipient_details && (
-              <div className="mt-3 rounded-2xl bg-white/[0.06] p-3 text-[12px]">
-                <p className="font-semibold">{transfer.payIn.recipient_details.bank_name}</p>
-                <p className="mt-1 font-mono text-[15px]">{transfer.payIn.recipient_details.account_number}</p>
-                <p className="text-[10px] text-white/45">{transfer.payIn.recipient_details.account_name}</p>
-                {transfer.payIn.expires_at && (
-                  <p className="mt-2 text-[9px] text-white/35">Pay before {new Date(transfer.payIn.expires_at).toLocaleString()}</p>
-                )}
-              </div>
-            )}
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={pollTransfer}
-                disabled={busy !== ""}
-                className="rounded-full bg-white px-4 py-2 text-[11px] font-semibold text-ink disabled:opacity-50"
+            <p className="mt-1 text-[11px] text-ink/45">
+              sends {cngn(payment.destination_amount?.amount ?? quote?.destination.amount ?? "0")} cNGN to{" "}
+              {short(account)}
+            </p>
+
+            <div className="mt-3 rounded-2xl bg-ink/[0.03] p-3">
+              {payment.funding_instructions ? (
+                <Instructions value={payment.funding_instructions} />
+              ) : (
+                <p className="text-[11px] text-ink/45">Waiting for the bank instruction from the provider.</p>
+              )}
+            </div>
+
+            <p className="mt-2 text-[10px] leading-relaxed text-ink/40">
+              Send exactly the amount shown. The provider matches your transfer by the reference. Keep this page open;
+              the status refreshes every 12 seconds.
+            </p>
+            <button
+              type="button"
+              onClick={checkPayment}
+              disabled={busy !== ""}
+              className="focus-ring mt-3 w-full rounded-full bg-ink/[0.05] px-4 py-2.5 text-[11px] font-semibold text-ink/60 disabled:opacity-50"
+            >
+              {busy === "poll" ? "Checking…" : "Check status now"}
+            </button>
+            {payment.status === "succeeded" && (
+              <Link
+                href="/setup"
+                className="focus-ring mt-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-forest px-4 py-3 text-[12px] font-semibold text-lime"
               >
-                {busy === "poll" ? "Checking…" : "Refresh status"}
-              </button>
-              <span className="text-[9px] text-white/35">{transfer.feeLabel || ""}</span>
-            </div>
+                Fund the Vessel <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+            {payment.failure_reason && (
+              <p className="mt-2 rounded-2xl bg-[#FBEEDB] px-3 py-2 text-[10px] leading-relaxed text-[#7A4E12]">
+                {payment.failure_reason}
+              </p>
+            )}
           </section>
         )}
 
-        {error && (
-          <p className="mx-4 mt-3 rounded-2xl bg-[#FBEEDB] px-3.5 py-3 text-[11px] font-medium text-[#8A5514]">
-            {error}
-          </p>
-        )}
-        {note && !error && (
-          <p className="mx-4 mt-3 rounded-2xl bg-mint/70 px-3.5 py-3 text-[11px] font-medium text-[#1F6B4A]">{note}</p>
-        )}
-
-        <div className="mx-4 mt-4 flex items-center justify-between gap-3">
+        <section className="mx-4 mt-3 rounded-[26px] bg-mint/60 p-4">
+          <div className="flex items-start gap-2">
+            <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#1F6B4A]" />
+            <div>
+              <p className="text-[11px] font-semibold text-[#1F6B4A]">Real Naira path</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-[#1F6B4A]/75">
+                Textile&apos;s hosted Buy runs on Celo mainnet today. Use it for real cNGN until Onstacks live is approved.
+              </p>
+            </div>
+          </div>
           <a
             href="https://app.textilecredit.com/s/buy?chainId=42220"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1 text-[11px] font-semibold text-ink/50"
+            className="mt-3 inline-flex items-center gap-1 rounded-full bg-white px-4 py-2.5 text-[11px] font-semibold text-[#1F6B4A]"
           >
-            <WalletIcon className="h-3.5 w-3.5" /> Prefer Textile's page?
+            Open Textile&apos;s hosted Buy <ChevronRight className="h-3.5 w-3.5" />
           </a>
-          <Link href="/setup" className="flex items-center gap-1 text-[11px] font-semibold text-ink/50">
-            Back to setup <ChevronRight className="h-3 w-3" />
-          </Link>
-        </div>
+        </section>
       </div>
     </div>
   );
@@ -529,7 +435,7 @@ function Field({
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
-  inputMode?: "decimal" | "text" | "email";
+  inputMode?: "text" | "decimal" | "numeric" | "email" | "tel";
 }) {
   return (
     <label className="block">
@@ -539,8 +445,66 @@ function Field({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         inputMode={inputMode}
-        className="focus-ring mt-1 w-full rounded-xl border border-ink/10 bg-ink/[0.02] px-3 py-2.5 text-[11px] text-ink placeholder:text-ink/25"
+        className="mt-1 w-full rounded-xl bg-ink/[0.04] px-3 py-2.5 text-[12px] font-medium outline-none ring-1 ring-transparent focus:ring-forest/30"
       />
     </label>
+  );
+}
+
+const LABELS: Record<string, string> = {
+  bank_name: "Bank",
+  bank: "Bank",
+  account_name: "Account name",
+  account_number: "Account number",
+  amount: "Amount",
+  reference: "Reference",
+  narration: "Narration",
+  expires_at: "Expires",
+  account: "Account",
+  wallet: "Wallet",
+  network: "Network",
+  address: "Address",
+};
+
+function Instructions({ value }: { value: Record<string, unknown> }) {
+  const rows: Array<[string, string]> = [];
+  for (const [key, raw] of Object.entries(value)) {
+    if (raw && typeof raw === "object") {
+      const nested = raw as Record<string, unknown>;
+      for (const [child, inner] of Object.entries(nested)) {
+        if (typeof inner === "string" || typeof inner === "number") {
+          rows.push([`${LABELS[key] ?? key} · ${LABELS[child] ?? child}`, String(inner)]);
+        }
+      }
+      continue;
+    }
+    if (typeof raw === "string" || typeof raw === "number") {
+      rows.push([LABELS[key] ?? key, String(raw)]);
+    }
+  }
+  if (!rows.length) return <p className="text-[11px] text-ink/45">The provider did not return bank details.</p>;
+  return (
+    <dl className="grid gap-2">
+      {rows.map(([label, text]) => (
+        <div key={`${label}-${text}`} className="flex items-start justify-between gap-3">
+          <dt className="text-[10px] text-ink/40">{label}</dt>
+          <dd className="max-w-[62%] break-words text-right text-[11px] font-semibold">{text}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Status({ status }: { status: string }) {
+  const tone =
+    status === "succeeded"
+      ? "bg-mint text-[#1F6B4A]"
+      : status === "failed" || status === "expired"
+        ? "bg-[#FBEEDB] text-[#7A4E12]"
+        : "bg-ink/[0.06] text-ink/50";
+  return (
+    <span className={`rounded-full px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] ${tone}`}>
+      {status}
+    </span>
   );
 }

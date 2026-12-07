@@ -77,13 +77,13 @@ Vessel holds the team's money, buys what the team needs inside the rules the own
 
 Thence studio was created by a fresh owner wallet, funded by a real **CELO → USDT → cNGN** Textile swap, and paid real card spends (20 + 20 cNGN), a 30 cNGN payday to Bright, and a 90 cNGN refusal → owner approval → agent retry. The second 20 cNGN spend ran from a signed wallet session with no second signature prompt.
 
-### Fiat onramp
+### Fiat onramp and off-ramp
 
-The app now has an in-app **`/fund`** page. It reads Textile FX's live NGN → cNGN providers and limits, registers the wallet with the provider, opens Textile's hosted identity check, polls the KYC state, and creates the bank-transfer instruction when the wallet is verified. When a Celo route is available, the cNGN is delivered to the connected wallet on Celo; the owner then returns to `/setup` and funds the Vessel.
+`/fund` is now an embedded Onstacks ramp. It quotes NGN → cNGN on Celo across providers, locks the selected quote, creates the bank-transfer order, and shows the provider's bank details with live status polling. `/cashout` runs the reverse for a contractor: quote cNGN → NGN, choose the bank, look up the account name, create the payout, then send cNGN to the returned Celo deposit address and poll until the Naira lands.
 
-Textile's Ramp API currently lists Busha on BSC and Base. For cNGN on Celo, the app falls back to Textile's hosted Buy page, which has an Onstacks offer: **[app.textilecredit.com/s/buy?chainId=42220](https://app.textilecredit.com/s/buy?chainId=42220)**. A fully embedded Celo buy needs an Onstacks workspace/API key or a cNGN issuer/Strails merchant account; those providers also require business KYC, API keys, IP allowlisting and, for the issuer, encrypted payloads.
+The Onstacks key stays server-side behind a whitelisted proxy. Both flows run in **Onstacks sandbox** today, so they quote testnet cNGN and no real Naira moves. Sandbox quotes verified: 10,000 NGN → 9,900 cNGN (Stablerails) or 9,871.72 cNGN (Paycrest); 10,000 cNGN → 9,872 NGN (Paycrest) or 9,600 NGN (Stablerails). Creating the actual order needs Onstacks business activation; that is the next provider step, and live switches on with `ONSTACKS_ENV=live`.
 
-For contractors, **`/cashout`** links to Textile's hosted Withdraw NGN page. The contractor connects their own wallet and receives Naira in a Nigerian bank account. Vessel never holds the bank details.
+Textile's hosted Buy remains the real mainnet path: **[app.textilecredit.com/s/buy?chainId=42220](https://app.textilecredit.com/s/buy?chainId=42220)**. Textile's hosted Withdraw remains the real path for small contractor balances: the Onstacks payout minimum is 1,000 cNGN, and Bright's live balance is 30 cNGN.
 
 A newly created Vessel needs the policy and funding setup; `/setup` now walks through it. Without a connected wallet, `/create` still produces a local preview. One create used 1.84M gas, about 0.37 CELO at current Celo prices.
 
@@ -239,6 +239,7 @@ Environment names (values are yours):
 |---|---|
 | Vessel contract | `POT_ADDRESS`, `MEMBER_ADDRESS`, `VENDOR_ADDRESS`, `PAYEE_ADDRESS` |
 | Keys | `AGENT_PRIVATE_KEY`, `OWNER_PRIVATE_KEY`, `VENDOR_PRIVATE_KEY` (demo faucet only), `SESSION_SECRET` |
+| Ramp | `ONSTACKS_API_KEY`, `ONSTACKS_ENV` (`sandbox` or `live`) |
 | Celo | `CELO_RPC`, `ATTRIBUTION_TAG` |
 | Altana | `ALTANA_WALLET_ADDRESS` |
 | Hosted only | `VERCEL_OIDC_TOKEN` |
@@ -260,8 +261,8 @@ Without the keys the app still reads the live Vessel; write routes return an err
 
 Nothing on the current studio is blocked. These are the next improvements, not missing pieces of the demo:
 
-- **Embedded Celo Naira ramp:** `/fund` handles provider discovery, customer registration, hosted KYC, status polling and bank-transfer creation through Textile's Ramp API. Textile's API currently exposes Celo only through its hosted Onstacks offer, so an Onstacks workspace key or a cNGN/Strails merchant account is the remaining access requirement for a fully in-app Celo buy.
-- **Embedded Naira off-ramp:** `/cashout` opens Textile's hosted Withdraw NGN flow. Bringing bank selection, account resolution and payout status inside the app is next; it also needs a live sell provider for the contractor’s bank.
+- **Onstacks live:** the embedded `/fund` and `/cashout` flows are wired and running in sandbox: quotes, quote lock, bank lookup, order creation and status polling. Live opens once Onstacks business verification finishes; then set `ONSTACKS_ENV=live`, test one small NGN transfer and one payout, and the in-app path becomes real money.
+- **Small-balance payouts:** the embedded payout starts at 1,000 cNGN, so Bright's 30 cNGN still uses Textile's hosted Withdraw. Batching or operator-assisted payouts for smaller balances is next.
 - **Per-seat accounts:** `/who` now has wallet sign-in with a signed HttpOnly session. Seats are locked to their wallets: owner, spender, finance and contractor. Spend and payday accept the session, with a per-action signature as the fallback. Live proof: [a session-authorised 20 cNGN card payment](https://celoscan.io/tx/0x4e446b7537f7352fbdc7c2e4feab45411224357ac428fd6fbdc6d01075f2f905) after one sign-in. Account recovery and a full per-person profile are next.
 - **Passkey Altana grant:** the live grant used the private-key path.
 - **Self-nullifier approval and identity-derived limit:** the SDK exposes signed agent requests, not a nullifier-bound owner approval.
