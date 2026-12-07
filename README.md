@@ -81,7 +81,7 @@ Thence studio was created by a fresh owner wallet, funded by a real **CELO → U
 
 `/fund` is now an embedded Onstacks ramp. It quotes NGN → cNGN on Celo across providers, locks the selected quote, creates the bank-transfer order, and shows the provider's bank details with live status polling. `/cashout` runs the reverse for a contractor: quote cNGN → NGN, choose the bank, look up the account name, create the payout, then send cNGN to the returned Celo deposit address and poll until the Naira lands.
 
-The Onstacks key stays server-side behind a whitelisted proxy. Both flows run in **Onstacks sandbox** today, so they quote testnet cNGN and no real Naira moves. Sandbox quotes verified: 10,000 NGN → 9,900 cNGN (Stablerails) or 9,871.72 cNGN (Paycrest); 10,000 cNGN → 9,872 NGN (Paycrest) or 9,600 NGN (Stablerails). Creating the actual order needs Onstacks business activation; that is the next provider step, and live switches on with `ONSTACKS_ENV=live`.
+The Onstacks key stays server-side behind a whitelisted proxy. Both flows run in **Onstacks sandbox** today, so they quote testnet cNGN and no real Naira moves. Sandbox quotes verified: 10,000 NGN → 9,900 cNGN (Stablerails) or 9,871.72 cNGN (Paycrest); 10,000 cNGN → 9,872 NGN (Paycrest) or 9,600 NGN (Stablerails). Creating an order needs Onstacks business verification — tax ID and company documents — so the embedded order step stays sandbox-only until Vessel has a registered entity. Live then switches on with `ONSTACKS_ENV=live`.
 
 Textile's hosted Buy remains the real mainnet path: **[app.textilecredit.com/s/buy?chainId=42220](https://app.textilecredit.com/s/buy?chainId=42220)**. Textile's hosted Withdraw remains the real path for small contractor balances: the Onstacks payout minimum is 1,000 cNGN, and Bright's live balance is 30 cNGN.
 
@@ -261,7 +261,7 @@ Without the keys the app still reads the live Vessel; write routes return an err
 
 Nothing on the current studio is blocked. These are the next improvements, not missing pieces of the demo:
 
-- **Onstacks live:** the embedded `/fund` and `/cashout` flows are wired and running in sandbox: quotes, quote lock, bank lookup, order creation and status polling. Live opens once Onstacks business verification finishes; then set `ONSTACKS_ENV=live`, test one small NGN transfer and one payout, and the in-app path becomes real money.
+- **Onstacks live:** the embedded `/fund` and `/cashout` flows are wired and running in sandbox: quotes, quote lock, bank lookup, order creation and status polling. Live needs a registered business and Onstacks verification (tax ID and company documents). Until then the embedded ramp stays a sandbox quote demo, and Textile handles real money.
 - **Small-balance payouts:** the embedded payout starts at 1,000 cNGN, so Bright's 30 cNGN still uses Textile's hosted Withdraw. Batching or operator-assisted payouts for smaller balances is next.
 - **Per-seat accounts:** `/who` now has wallet sign-in with a signed HttpOnly session. Seats are locked to their wallets: owner, spender, finance and contractor. Spend and payday accept the session, with a per-action signature as the fallback. Live proof: [a session-authorised 20 cNGN card payment](https://celoscan.io/tx/0x4e446b7537f7352fbdc7c2e4feab45411224357ac428fd6fbdc6d01075f2f905) after one sign-in. Account recovery and a full per-person profile are next.
 - **Passkey Altana grant:** the live grant used the private-key path.

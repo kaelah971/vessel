@@ -100,7 +100,7 @@ export default function FundPage() {
   function fail(e: any) {
     if (e?.code === "provider_profile_incomplete") {
       setError(
-        "Onstacks still needs the business profile approved for this provider. Finish “Activate business” in the Onstacks dashboard, then retry.",
+        "Onstacks requires business verification — tax ID and company documents — before it can create an order. The quotes above are live sandbox pricing. For real Naira today, use Textile's hosted Buy below.",
       );
       return;
     }
@@ -253,8 +253,9 @@ export default function FundPage() {
           <section className="mx-4 mt-4 rounded-[24px] bg-[#FBEEDB]/80 p-3.5 text-[#7A4E12]">
             <p className="text-[11px] font-semibold">Sandbox · testnet cNGN</p>
             <p className="mt-1 text-[10px] leading-relaxed text-[#7A4E12]/80">
-              These transfers use Onstacks sandbox, so no real Naira moves and the cNGN is on a testnet. For real mainnet
-              cNGN, use Textile&apos;s hosted Buy below.
+              These transfers use Onstacks sandbox, so no real Naira moves and the cNGN is on a testnet. Quotes are live
+              provider pricing; order creation stays off until Onstacks business verification (tax ID and company
+              documents) is complete. For real mainnet cNGN, use Textile&apos;s hosted Buy below.
             </p>
           </section>
         )}

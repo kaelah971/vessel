@@ -143,7 +143,7 @@ export default function CashoutPage() {
   function fail(e: any) {
     if (e?.code === "provider_profile_incomplete") {
       setError(
-        "Onstacks still needs the business profile approved for this provider. Finish “Activate business” in the Onstacks dashboard, then retry.",
+        "Onstacks requires business verification — tax ID and company documents — before it can create a payout. The quotes above are live sandbox pricing. For real Naira today, use Textile's hosted Withdraw above.",
       );
       return;
     }
@@ -337,8 +337,9 @@ export default function CashoutPage() {
         <section className="mt-3 rounded-[24px] bg-[#FBEEDB]/80 p-3.5 text-[#7A4E12]">
           <p className="text-[11px] font-semibold">Sandbox · testnet cNGN</p>
           <p className="mt-1 text-[10px] leading-relaxed text-[#7A4E12]/80">
-            The embedded payout below runs in Onstacks sandbox. Bright&apos;s real 30 cNGN uses Textile&apos;s hosted
-            Withdraw above.
+            The embedded payout below runs in Onstacks sandbox. Quotes are live provider pricing; order creation stays
+            off until Onstacks business verification (tax ID and company documents) is complete. Bright&apos;s real 30
+            cNGN uses Textile&apos;s hosted Withdraw above.
           </p>
         </section>
       )}
