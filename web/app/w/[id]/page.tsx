@@ -20,6 +20,11 @@ export default async function SharedWorkspacePage({ params }: { params: Promise<
   }
 
   const activity = state?.activity ?? [];
+  const contractor = record.seats.find((seat) => seat.id === 3)?.name ?? "the contractor";
+  const vendorLabel =
+    state?.vendor?.toLowerCase() === "0x46e907cf4695797f3e41300aa9505f797d5ce962"
+      ? "Domain & tools"
+      : "Allowlisted vendor";
 
   return (
     <div className="studio min-h-dvh">
@@ -124,7 +129,7 @@ export default async function SharedWorkspacePage({ params }: { params: Promise<
               </div>
               <div className="mt-3 flex items-center justify-between rounded-2xl bg-mint/60 px-3 py-2.5">
                 <div>
-                  <p className="text-[11px] font-semibold text-[#20513A]">Domain &amp; tools</p>
+                  <p className="text-[11px] font-semibold text-[#20513A]">{vendorLabel}</p>
                   <p className="text-[10px] text-[#20513A]/60">the only vendor this card can pay</p>
                 </div>
                 <span className="rounded-full bg-white/70 px-2 py-1 text-[9px] font-semibold text-[#20513A]">
@@ -134,7 +139,9 @@ export default async function SharedWorkspacePage({ params }: { params: Promise<
               <div className="mt-2 flex items-center justify-between rounded-2xl bg-ink/[0.03] px-3 py-2.5">
                 <div>
                   <p className="text-[11px] font-semibold">Payday</p>
-                  <p className="text-[10px] text-ink/40">cap {state.payday.cap} · paid {state.payday.spent}</p>
+                  <p className="text-[10px] text-ink/40">
+                    cap {state.payday.cap} · paid {state.payday.spent} · to {contractor}
+                  </p>
                 </div>
                 <span className="rounded-full bg-white px-2 py-1 text-[9px] font-semibold text-ink/55">
                   {state.payday.payeeAllowed ? "payee allowed" : "no payee"}

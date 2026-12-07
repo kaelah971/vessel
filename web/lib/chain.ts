@@ -79,21 +79,19 @@ async function revertReason(data: `0x${string}`, vault: `0x${string}` = POT) {
 }
 
 /**
- * Writes only go to the demo Vessel or a workspace owned by the same owner and
- * governed by the same agent. This keeps the server keys from being used on an
- * arbitrary Vessel someone else deployed or funded.
+ * Writes only go to a Vessel where the app's agent key is the agent. The owner
+ * still controls the policy; this check keeps the server key from being aimed
+ * at a Vessel it does not govern.
  */
-async function writableVault(input?: string): Promise<`0x${string}`> {
+async function agentVault(input?: string): Promise<`0x${string}`> {
   const vault = (input ? getAddress(input) : POT) as `0x${string}`;
   if (vault.toLowerCase() === POT.toLowerCase()) return vault;
 
-  const [owner, agent] = await Promise.all([
-    publicClient.readContract({ address: vault, abi: potAbi, functionName: "owner" }),
-    publicClient.readContract({ address: vault, abi: potAbi, functionName: "agent" }),
-  ]) as [`0x${string}`, `0x${string}`];
-  if (owner.toLowerCase() !== account("owner").address.toLowerCase()) {
-    throw new Error("workspace owner is not the app owner");
-  }
+  const agent = (await publicClient.readContract({
+    address: vault,
+    abi: potAbi,
+    functionName: "agent",
+  })) as `0x${string}`;
   if (agent.toLowerCase() !== account("agent").address.toLowerCase()) {
     throw new Error("workspace agent is not the app agent");
   }
@@ -112,19 +110,73 @@ export async function getActivity(vault: `0x${string}` = POT): Promise<ActivityI
   return cached(`activity:${vault.toLowerCase()}`, 12_000, () => loadActivity(vault));
 }
 
-async function loadActivity(vault: `0x${string}`): Promise<ActivityItem[]> {
-  // forno rejects eth_getLogs ranges over 5,000 blocks; walk the range in
-  // parallel chunks so a cold read costs one round trip, not five.
-  const start = vault.toLowerCase() === POT.toLowerCase() ? DEPLOY_BLOCK : FACTORY_DEPLOY_BLOCK;
-  const latest = await publicClient.getBlockNumber();
-  const ranges: Array<{ from: bigint; to: bigint }> = [];
-  for (let from = start; from <= latest; from += 5000n) {
-    ranges.push({ from, to: from + 4999n > latest ? latest : from + 4999n });
+async function getVaultLogs(vault: `0x${string}`) {
+  return cached(`logs:${vault.toLowerCase()}`, 12_000, async () => {
+    // forno rejects eth_getLogs ranges over 5,000 blocks; walk the range in
+    // parallel chunks so a cold read costs one round trip, not five.
+    const start = vault.toLowerCase() === POT.toLowerCase() ? DEPLOY_BLOCK : FACTORY_DEPLOY_BLOCK;
+    const latest = await publicClient.getBlockNumber();
+    const ranges: Array<{ from: bigint; to: bigint }> = [];
+    for (let from = start; from <= latest; from += 5000n) {
+      ranges.push({ from, to: from + 4999n > latest ? latest : from + 4999n });
+    }
+    const chunks = await Promise.all(
+      ranges.map(({ from, to }) => publicClient.getContractEvents({ address: vault, abi: potAbi, fromBlock: from, toBlock: to })),
+    );
+    return chunks.flat() as any[];
+  });
+}
+
+export type VaultPolicy = {
+  member?: `0x${string}`;
+  vendor?: `0x${string}`;
+  payee?: `0x${string}`;
+  cardCap?: bigint;
+  cardDays?: number;
+  paydayCap?: bigint;
+  paydayDays?: number;
+};
+
+export async function getPolicy(vault: `0x${string}` = POT): Promise<VaultPolicy> {
+  return cached(`policy:${vault.toLowerCase()}`, 12_000, () => loadPolicy(vault));
+}
+
+async function loadPolicy(vault: `0x${string}`): Promise<VaultPolicy> {
+  const logs = await getVaultLogs(vault);
+  let member: `0x${string}` | undefined;
+  let vendor: `0x${string}` | undefined;
+  let payee: `0x${string}` | undefined;
+  let cardCap: bigint | undefined;
+  let cardDays: number | undefined;
+  let paydayCap: bigint | undefined;
+  let paydayDays: number | undefined;
+
+  for (const log of logs) {
+    const a: any = log.args || {};
+    if (log.eventName === "CardSet") {
+      member = a.member;
+      cardCap = a.cap;
+      cardDays = Number(a.periodDays);
+    } else if (log.eventName === "VendorSet") {
+      if (a.ok) {
+        member = a.member;
+        vendor = a.vendor;
+      } else if (vendor && vendor.toLowerCase() === a.vendor.toLowerCase()) {
+        vendor = undefined;
+      }
+    } else if (log.eventName === "PayeeSet") {
+      if (a.ok) payee = a.payee;
+      else if (payee && payee.toLowerCase() === a.payee.toLowerCase()) payee = undefined;
+    } else if (log.eventName === "PaydayCapSet") {
+      paydayCap = a.cap;
+      paydayDays = Number(a.periodDays);
+    }
   }
-  const chunks = await Promise.all(
-    ranges.map(({ from, to }) => publicClient.getContractEvents({ address: vault, abi: potAbi, fromBlock: from, toBlock: to })),
-  );
-  const logs: any[] = chunks.flat();
+  return { member, vendor, payee, cardCap, cardDays, paydayCap, paydayDays };
+}
+
+async function loadActivity(vault: `0x${string}`): Promise<ActivityItem[]> {
+  const logs = await getVaultLogs(vault);
   const items: ActivityItem[] = [];
   for (const log of logs) {
     const a: any = log.args || {};
@@ -151,17 +203,24 @@ export async function getState(vault: `0x${string}` = POT) {
 }
 
 async function loadState(vault: `0x${string}`) {
-  const [balance, cardRaw, spent, remaining, allowed, paydayCap, paydaySpent, payeeOk, agent, activity] = await Promise.all([
+  const [policy, balance, agent, activity] = await Promise.all([
+    getPolicy(vault),
     publicClient.readContract({ address: vault, abi: potAbi, functionName: "balance" }),
-    publicClient.readContract({ address: vault, abi: potAbi, functionName: "cards", args: [MEMBER] }),
-    publicClient.readContract({ address: vault, abi: potAbi, functionName: "spent", args: [MEMBER] }),
-    publicClient.readContract({ address: vault, abi: potAbi, functionName: "remaining", args: [MEMBER] }),
-    publicClient.readContract({ address: vault, abi: potAbi, functionName: "allowed", args: [MEMBER, VENDOR] }),
-    publicClient.readContract({ address: vault, abi: potAbi, functionName: "paydayCap" }),
-    publicClient.readContract({ address: vault, abi: potAbi, functionName: "paydaySpent" }),
-    publicClient.readContract({ address: vault, abi: potAbi, functionName: "payees", args: [PAYEE] }),
     publicClient.readContract({ address: vault, abi: potAbi, functionName: "agent" }),
     getActivity(vault),
+  ]);
+  const member = policy.member ?? MEMBER;
+  const vendor = policy.vendor ?? VENDOR;
+  const payee = policy.payee ?? PAYEE;
+
+  const [cardRaw, spent, remaining, allowed, paydayCap, paydaySpent, payeeOk] = await Promise.all([
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "cards", args: [member] }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "spent", args: [member] }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "remaining", args: [member] }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "allowed", args: [member, vendor] }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "paydayCap" }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "paydaySpent" }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "payees", args: [payee] }),
   ]);
   const c: any = cardRaw;
   const cap = Array.isArray(c) ? c[0] : c.cap;
@@ -169,23 +228,27 @@ async function loadState(vault: `0x${string}`) {
   const periodDays = Array.isArray(c) ? c[2] : c.periodDays;
   const active = Array.isArray(c) ? c[3] : c.active;
   return {
-    pot: vault, member: MEMBER, vendor: VENDOR, payee: PAYEE, agent,
+    pot: vault, member, vendor, payee, agent,
+    policy: { member: policy.member ?? null, vendor: policy.vendor ?? null, payee: policy.payee ?? null },
     balance: cngn(balance),
     card: { cap: cngn(cap), spent: cngn(spent), remaining: cngn(remaining), periodStart: Number(periodStart), periodDays: Number(periodDays), active, allowed },
-    payday: { cap: cngn(paydayCap), spent: cngn(paydaySpent), payeeAllowed: payeeOk, payee: PAYEE },
+    payday: { cap: cngn(paydayCap), spent: cngn(paydaySpent), payeeAllowed: payeeOk, payee },
     activity,
   };
 }
 
 export async function spend(action: "domain" | "design", vaultInput?: string) {
-  const vault = await writableVault(vaultInput);
+  const vault = await agentVault(vaultInput);
+  const policy = await getPolicy(vault);
+  const member = policy.member ?? MEMBER;
+  const vendor = policy.vendor ?? VENDOR;
   const amount = action === "domain" ? 20n * UNIT : 90n * UNIT;
-  const data = encodeFunctionData({ abi: potAbi, functionName: "spend", args: [MEMBER, VENDOR, amount, memo(action === "domain" ? "domain-renewal" : "design-tool")] });
+  const data = encodeFunctionData({ abi: potAbi, functionName: "spend", args: [member, vendor, amount, memo(action === "domain" ? "domain-renewal" : "design-tool")] });
   if (action === "design") {
     const reason = await revertReason(data, vault);
     const result = await sendTagged("agent", data, { to: vault, gas: 250_000n });
     if (result.status === "success") return { ok: true, hash: result.hash, amount: cngn(amount) };
-    const reqData = encodeFunctionData({ abi: potAbi, functionName: "requestSpend", args: [MEMBER, VENDOR, amount, memo("design-tool")] });
+    const reqData = encodeFunctionData({ abi: potAbi, functionName: "requestSpend", args: [member, vendor, amount, memo("design-tool")] });
     const req = await sendTagged("agent", reqData, { to: vault });
     const requested = parseEventLogs({ abi: potAbi, eventName: "ApprovalRequested", logs: req.receipt.logs });
     return { ok: false, error: reason || "OverCap", hash: result.hash, requestId: requested[0]?.args.id || null, amount: cngn(amount) };
@@ -195,7 +258,7 @@ export async function spend(action: "domain" | "design", vaultInput?: string) {
 }
 
 export async function approveRequest(id: `0x${string}`, vaultInput?: string) {
-  const vault = await writableVault(vaultInput);
+  const vault = await agentVault(vaultInput);
   const approveData = encodeFunctionData({ abi: potAbi, functionName: "approve", args: [id] });
   const approve = await sendTagged("owner", approveData, { to: vault });
   if (approve.status !== "success") return { ok: false, approveHash: approve.hash, error: "approve failed" };
@@ -225,22 +288,26 @@ export async function getRequest(id: string) {
 }
 
 export async function runPayday(vaultInput?: string) {
-  const vault = await writableVault(vaultInput);
+  const vault = await agentVault(vaultInput);
+  const policy = await getPolicy(vault);
+  const payee = policy.payee ?? PAYEE;
   const amount = 30n * UNIT;
-  const data = encodeFunctionData({ abi: potAbi, functionName: "pay", args: [PAYEE, amount, memo("contractor-payday")] });
+  const data = encodeFunctionData({ abi: potAbi, functionName: "pay", args: [payee, amount, memo("contractor-payday")] });
   const result = await sendTagged("agent", data, { to: vault });
   return { ok: result.status === "success", hash: result.hash, amount: cngn(amount), error: result.status === "success" ? null : await revertReason(data, vault) };
 }
 
 export async function getPayday(vaultInput?: string) {
   const vault = (vaultInput ? getAddress(vaultInput) : POT) as `0x${string}`;
+  const policy = await getPolicy(vault);
+  const payee = policy.payee ?? PAYEE;
   const [cap, spent, allowed, activity] = await Promise.all([
     publicClient.readContract({ address: vault, abi: potAbi, functionName: "paydayCap" }),
     publicClient.readContract({ address: vault, abi: potAbi, functionName: "paydaySpent" }),
-    publicClient.readContract({ address: vault, abi: potAbi, functionName: "payees", args: [PAYEE] }),
+    publicClient.readContract({ address: vault, abi: potAbi, functionName: "payees", args: [payee] }),
     getActivity(vault),
   ]);
-  return { cap: cngn(cap), spent: cngn(spent), allowed, payee: PAYEE, amount: "30.000000", receipts: activity.filter((a) => a.title === "Payday" && a.to?.toLowerCase() === PAYEE.toLowerCase()) };
+  return { cap: cngn(cap), spent: cngn(spent), allowed, payee, amount: "30.000000", receipts: activity.filter((a) => a.title === "Payday" && a.to?.toLowerCase() === payee.toLowerCase()) };
 }
 
 // --- agent runtime -------------------------------------------------------

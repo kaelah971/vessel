@@ -13,15 +13,21 @@ export default function RulesPage() {
   const { state } = useVessel(false);
   const [onchain, setOnchain] = useState(false);
   const [vault, setVault] = useState<string | undefined>();
+  const [contractor, setContractor] = useState("the contractor");
 
   useEffect(() => {
     const workspace = getActiveWorkspace();
     setOnchain(Boolean(workspace.onchain && workspace.vault));
     setVault(workspace.vault);
+    setContractor(workspace.seats.find((seat) => seat.id === "mateo")?.name ?? "the contractor");
   }, []);
 
   const live = state && (!vault || state.pot.toLowerCase() === vault.toLowerCase()) ? state : null;
   const active = Boolean(live && Number(live.card.cap) > 0);
+  const vendorLabel =
+    live?.vendor?.toLowerCase() === "0x46e907cf4695797f3e41300aa9505f797d5ce962"
+      ? "Domain & tools"
+      : "Allowlisted vendor";
 
   if (onchain && active) {
     return (
@@ -61,7 +67,7 @@ export default function RulesPage() {
           </div>
           <div className="mt-3 flex items-center justify-between rounded-2xl bg-mint/60 px-3 py-2.5">
             <div>
-              <p className="text-[11px] font-semibold text-[#20513A]">Domain &amp; tools</p>
+              <p className="text-[11px] font-semibold text-[#20513A]">{vendorLabel}</p>
               <p className="text-[10px] text-[#20513A]/60">the only vendor this card can pay</p>
             </div>
             <span className="rounded-full bg-white/70 px-2 py-1 text-[9px] font-semibold text-[#20513A]">
@@ -83,7 +89,7 @@ export default function RulesPage() {
             <div className="rounded-2xl bg-ink/[0.03] p-3">
               <p className="text-[10px] text-ink/40">Payee</p>
               <p className="mt-1 truncate text-[12px] font-semibold">
-                {live!.payday.payeeAllowed ? "Ines Duarte" : "not allowed"}
+                {live!.payday.payeeAllowed ? contractor : "not allowed"}
               </p>
             </div>
           </div>
@@ -102,8 +108,21 @@ export default function RulesPage() {
         </section>
 
         <Link
-          href="/app"
+          href="/setup"
           className="focus-ring mt-3 flex items-center justify-between gap-3 rounded-[24px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]"
+        >
+          <div>
+            <p className="text-[13px] font-semibold">Update the policy</p>
+            <p className="mt-0.5 text-[11px] text-ink/45">Change caps, vendor or contractor. Resets the period.</p>
+          </div>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest text-lime">
+            <ChevronRight className="!h-4 !w-4" />
+          </span>
+        </Link>
+
+        <Link
+          href="/app"
+          className="focus-ring mt-2 flex items-center justify-between gap-3 rounded-[24px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]"
         >
           <div>
             <p className="text-[13px] font-semibold">Back to the workspace</p>
@@ -135,8 +154,21 @@ export default function RulesPage() {
         </section>
 
         <Link
+          href="/setup"
+          className="focus-ring mt-3 flex items-center justify-between gap-3 rounded-[24px] bg-forest p-4 text-lime"
+        >
+          <div>
+            <p className="text-[13px] font-semibold">Set up this workspace</p>
+            <p className="mt-0.5 text-[11px] text-lime/55">Fund it and set the card and payday rules.</p>
+          </div>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-lime">
+            <ChevronRight className="!h-4 !w-4" />
+          </span>
+        </Link>
+
+        <Link
           href="/app"
-          className="focus-ring mt-3 flex items-center justify-between gap-3 rounded-[24px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]"
+          className="focus-ring mt-2 flex items-center justify-between gap-3 rounded-[24px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]"
         >
           <div>
             <p className="text-[13px] font-semibold">Back to the workspace</p>

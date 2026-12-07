@@ -348,9 +348,15 @@ function OnchainHome({
 
       <section className="mt-3 rounded-[24px] bg-mint/70 p-4 text-[11px] leading-relaxed text-[#1F6B4A]">
         <p>
-          <span className="font-semibold">This Vessel is real.</span> Funding, a card policy and a per-workspace
-          agent session are the next step. Until then, card spends, payday and approvals stay off.
+          <span className="font-semibold">This Vessel is real.</span> It has no funding or policy yet. Set the
+          card, vendor, payday and contractor rules, then fund it with cNGN.
         </p>
+        <Link
+          href="/setup"
+          className="mt-3 inline-flex items-center gap-1 rounded-full bg-white px-4 py-2.5 text-[12px] font-semibold text-[#1F6B4A]"
+        >
+          Set up this workspace <ChevronRight className="h-3.5 w-3.5" />
+        </Link>
       </section>
 
       <section className="mt-3 rounded-[28px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]">
@@ -536,7 +542,9 @@ function RoleCard({
             {remaining}
             <span className="ml-1 text-[12px] font-medium text-ink/35">of {cap} cNGN</span>
           </p>
-          <p className="mt-1 text-[12px] text-ink/45">Domain &amp; tools · {state.card.periodDays} days · active</p>
+          <p className="mt-1 text-[12px] text-ink/45">
+            {onchain ? "Allowlisted vendor" : "Domain & tools"} · {state.card.periodDays} days · active
+          </p>
         </div>
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-mint text-[#1F6B4A]">
           <ShieldIcon className="h-4 w-4" />

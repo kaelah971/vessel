@@ -65,7 +65,7 @@ export default function SpendSheet({
                 ? "Judge mode · no transaction will be sent"
                 : preview
                   ? "Preview workspace · no funds move"
-                  : `${remaining} cNGN left on Tobi's card`}
+                  : `${remaining} cNGN left on ${vault ? "the card" : "Tobi's card"}`}
             </p>
           </div>
           <button
@@ -88,7 +88,9 @@ export default function SpendSheet({
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[14px] font-semibold">Renew the domain</span>
-              <span className="block text-[11px] text-ink/45">Domain &amp; tools · allowlisted</span>
+              <span className="block text-[11px] text-ink/45">
+                {vault ? "Allowlisted vendor" : "Domain & tools · allowlisted"}
+              </span>
             </span>
             <span className="rounded-full bg-mint px-2 py-1 text-[9px] font-semibold text-[#1F6B4A]">
               {busy ? "Signing…" : judge ? "Judge mode" : preview ? "Preview only" : "Inside the card"}

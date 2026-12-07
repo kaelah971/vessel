@@ -28,6 +28,9 @@ export default function PaydayPage() {
   const active = cap > 0 && left > 0;
   const receipts = (live?.activity ?? []).filter((a) => a.kind === "payout" && a.title === "Payday");
   const payee = live?.payday.payee ?? "";
+  const contractor = workspace?.seats.find((seat) => seat.id === "mateo");
+  const contractorName = contractor?.name ?? "the contractor";
+  const contractorRole = contractor?.role ?? "Contractor";
 
   if (!live) {
     return (
@@ -50,7 +53,9 @@ export default function PaydayPage() {
           {AMOUNT}
           <span className="ml-1 text-[12px] font-medium text-white/40">cNGN</span>
         </p>
-        <p className="mt-2 text-[12px] text-white/50">to Ines Duarte · Copywriter</p>
+        <p className="mt-2 text-[12px] text-white/50">
+          to {contractorName} · {contractorRole}
+        </p>
         <p className="mt-1 font-mono text-[10px] text-white/25">{payee}</p>
         <PaydayButton
           vault={vault}
@@ -94,8 +99,10 @@ export default function PaydayPage() {
               >
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[13px] font-semibold">Copywriter payday</p>
-                    <p className="text-[11px] text-ink/40">to Ines Duarte · {a.actor}</p>
+                    <p className="text-[13px] font-semibold">{contractorRole} payday</p>
+                    <p className="text-[11px] text-ink/40">
+                      to {contractorName} · {a.actor}
+                    </p>
                   </div>
                   <p className="tabular text-[13px] font-semibold">{clean(a.amount ?? 0)} cNGN</p>
                 </div>
