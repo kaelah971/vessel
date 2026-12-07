@@ -61,6 +61,45 @@ const core: ProofRow[] = [
   },
 ];
 
+const thence: ProofRow[] = [
+  {
+    tag: "thence",
+    title: "62 CELO → 2.968031 USDT",
+    detail: "Fresh Textile FX CELO/USDT swap",
+    tx: "0xea855d1c9f7d9988c46aec7f8cdf414596b8bbaff51ac12ca50a451bbadc570c",
+  },
+  {
+    tag: "thence",
+    title: "2.968031 USDT → 4,356.652494 cNGN",
+    detail: "Fresh Textile FX USDT/cNGN swap",
+    tx: "0xc56cd1eaf167b909a5e438673dda3ec516e5281cd48184166e0ae4c17c656d67",
+  },
+  {
+    tag: "thence",
+    title: "cNGN deposited into Thence studio",
+    detail: "Vault 0xeAEC…6836",
+    tx: "0x395b8344c83baec038ffb449cc77f535ebca0974f417389ee54e1db5a6d137e4",
+  },
+  {
+    tag: "thence",
+    title: "Card payment · 20 cNGN",
+    detail: "Mike's card pays the allowlisted vendor",
+    tx: "0x4efebfe1d4fe729b5dfe0535f5022e6b4309b847d3d6f1e9eb047f8728748599",
+  },
+  {
+    tag: "thence",
+    title: "Payday · 30 cNGN to Bright",
+    detail: "Contractor paid outside the team",
+    tx: "0xd048bafabf1f8bea5b134ce55b42067f3f6f23ebbdf526b0e16026fc4b3cbd02",
+  },
+  {
+    tag: "thence",
+    title: "90 cNGN refused → approved → retried",
+    detail: "Request, owner approval and the single retry",
+    tx: "0x32c6c7e4bcd494b60ebc7d72ec25327cdf4a048204b5171f7037b7a0c0c42f1e",
+  },
+];
+
 const altana: ProofRow[] = [
   {
     tag: "altana",
@@ -280,6 +319,7 @@ export default function ProofPage() {
           </div>
 
           <Section title="The exactly-once story" note="core" rows={core} />
+          <Section title="Thence studio" note="current workspace" rows={thence} />
           <Section title="Altana" note="session key" rows={altana} />
           <Section title="Textile FX" note="corridor" rows={textile} />
           <Section title="Self and x402" note="identity + bill" rows={selfX402} />
@@ -288,9 +328,9 @@ export default function ProofPage() {
           <div className="mt-6 flex items-start gap-2.5 rounded-[22px] bg-mint/70 p-4 text-[11px] leading-relaxed text-[#1F6B4A]">
             <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
-              Read-only. This page connects no wallet and sends no transaction. The demo workspace is the fully
-              funded onchain product. A workspace created with a connected wallet deploys its own read-only
-              Vessel; funding and an agent session are the next step.
+              Read-only. This page connects no wallet, sends no transaction and needs no login. Thence studio is
+              the current funded workspace; the original demo Vessel and Meridian Studio remain public evidence.
+              Every receipt above is a Celo transaction you can open without an account.
             </p>
           </div>
 

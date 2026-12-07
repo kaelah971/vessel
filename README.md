@@ -22,6 +22,16 @@
   <img src="docs/media/hero.png" alt="The Vessel home screen" width="100%">
 </p>
 
+## Proof, no login
+
+Judges do not need a wallet, an OKX account, a MetaMask account or a persona. The public proof page reads the chain and lists every receipt:
+
+**→ [heyvessel.vercel.app/proof](https://heyvessel.vercel.app/proof)**
+
+The Thence studio is public too: **[/w/0x5d1f…df4](https://heyvessel.vercel.app/w/0x5d1f8726660ce24d67ba990f6f7e08eba3803538fe500b4f584c5d89cdbd9df4)**.
+
+![Proof page](web/public/screens/proof.png)
+
 A small studio in Lagos does not have a finance department. It has a founder's debit card, a team group chat, and a Friday payday split across three apps. The card gets screenshotted. The renewal gets missed. The contractor waits for proof.
 
 Vessel holds the team's money, buys what the team needs inside the rules the owner set, asks permission when a spend is outside them, and runs payday. The owner sets the rules onchain. The agent spends inside them without asking; outside them the contract refuses, nothing moves, the owner approves, and the agent retries exactly once.
@@ -51,11 +61,31 @@ Vessel holds the team's money, buys what the team needs inside the rules the own
 
 **Meridian Studio is active:** 80 cNGN funded, a 40 cNGN card cap, a 30 cNGN payday cap, and the Vessel's own agent. A 20 cNGN card payment and a 30 cNGN payday are already on its receipt trail, leaving 30 cNGN. Its public read-only view is [`/w/0x06f8970f87e01f3e562afda9e9f950f6621ce9e4b3d660316cafd8e395448e5e`](https://heyvessel.vercel.app/w/0x06f8970f87e01f3e562afda9e9f950f6621ce9e4b3d660316cafd8e395448e5e).
 
+### Thence studio — the current real workspace
+
+| Item | Value |
+|---|---|
+| Owner | `0xdbfA…8838` |
+| Vault | `0xeAEC…6836` |
+| Balance | **4,226.652494 cNGN** |
+| Card | **4,000 cNGN / 30 days** · 0 spent |
+| Payday | **1,000 cNGN / 30 days** · 30 paid to Bright |
+| Finance | `0xdbfA…8838` |
+| Contractor | Bright · `0x1a39…7A0A` · 30 cNGN paid |
+| Public view | [`/w/0x5d1f…df4`](https://heyvessel.vercel.app/w/0x5d1f8726660ce24d67ba990f6f7e08eba3803538fe500b4f584c5d89cdbd9df4) |
+| Evidence | [`deployments/vessel-workspace-thence.json`](deployments/vessel-workspace-thence.json) · [`deployments/thence-transactions.json`](deployments/thence-transactions.json) |
+
+Thence studio was created by a fresh owner wallet, funded by a real **CELO → USDT → cNGN** Textile swap, and paid a real 20 cNGN card spend, a 30 cNGN payday to Bright, and a 90 cNGN refusal → owner approval → agent retry.
+
 ### Fiat onramp
 
-`/setup` links to **[Textile FX's hosted Buy page](https://app.textilecredit.com/s/buy?chainId=42220)**. It turns Naira from a Nigerian bank account into cNGN on Celo and delivers it to the owner wallet; KYC and the bank transfer happen on Textile's page. The owner returns to `/setup`, refreshes the cNGN balance, and funds the Vessel.
+The app now has an in-app **`/fund`** page. It reads Textile FX's live NGN → cNGN providers and limits, registers the wallet with the provider, opens Textile's hosted identity check, polls the KYC state, and creates the bank-transfer instruction when the wallet is verified. When a Celo route is available, the cNGN is delivered to the connected wallet on Celo; the owner then returns to `/setup` and funds the Vessel.
 
-Textile routes the fiat leg through licensed providers such as Busha and Onstacks. Textile's Ramp API is the path to an embedded flow; it needs per-customer KYC documents and an EIP-712 proof. The cNGN issuer API, Strails and Onstacks also offer NGN → cNGN on Celo, but require a merchant account, API keys, IP allowlisting and, for the issuer, encrypted payloads. A newly created Vessel still needs the same funding and policy setup, and `/create` does not guide that yet. Without a connected wallet, `/create` still produces a local preview. One create used 1.84M gas, about 0.37 CELO at current Celo prices.
+Textile's Ramp API currently lists Busha on BSC and Base. For cNGN on Celo, the app falls back to Textile's hosted Buy page, which has an Onstacks offer: **[app.textilecredit.com/s/buy?chainId=42220](https://app.textilecredit.com/s/buy?chainId=42220)**. A fully embedded Celo buy needs an Onstacks workspace/API key or a cNGN issuer/Strails merchant account; those providers also require business KYC, API keys, IP allowlisting and, for the issuer, encrypted payloads.
+
+For contractors, **`/cashout`** links to Textile's hosted Withdraw NGN page. The contractor connects their own wallet and receives Naira in a Nigerian bank account. Vessel never holds the bank details.
+
+A newly created Vessel needs the policy and funding setup; `/setup` now walks through it. Without a connected wallet, `/create` still produces a local preview. One create used 1.84M gas, about 0.37 CELO at current Celo prices.
 
 **Watch it:** [the 3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4) · [download the MP4](https://heyvessel.vercel.app/download)
 
@@ -95,15 +125,18 @@ The agent does not hold the owner's key. It holds an Altana session with a **200
 
 - Grant: [script](scripts/17-altana-live-session.mjs), [live state](deployments/altana-live.json), [tx](https://celoscan.io/tx/0x789107eb742a0adc47aa6482b87ee4b1fd0f9f56ec9b29b51bc43f3eb2d35089)
 - Revoke: [script](scripts/11-altana-cap-and-revoke.mjs), [tx](https://celoscan.io/tx/0x523f26c22ba3a1807e0c6064232cf8b100878c7d8236e26166615de0eaeef1c3); the next call was refused before broadcast (`Key hash … is unknown`)
-- **Still open:** the live grant used the private-key Altana path, not the passkey wallet in the TRD. A passkey + session costs roughly 12–18 CELO; the remaining demo wallets hold ~5.3 CELO.
+- **Next:** the live grant used the private-key Altana path, not the passkey wallet in the TRD. A passkey + session is a future step; the current Thence studio runs on the Vessel's own agent, not an Altana session.
 
 ### Textile — the currency
 
-The Vessel was funded by a tagged Textile conversion: **1 USD₮ → 1,452.555189 cNGN**, deposited into the team balance. Payday then sends cNGN to a recipient outside the team, so the money arrives in the currency the contractor actually uses.
+Thence studio was funded by a **fresh, tagged Textile conversion**:
 
-- Swap: [tx](https://celoscan.io/tx/0xbde9d782676ce0a68005f85f9001c0d8bca599d873c0b98c3ab0d1a25216739c) · [deposit](https://celoscan.io/tx/0x16081e8088aa2afc449283e424bd5de1518f68035bb46fe33c97f296ad5d0db0) · [external payday](https://celoscan.io/tx/0x1bf3faa312b48c663b036fd21b098f340d24f7df33ce56928ea65c9c4da0456d)
-- Evidence: [`deployments/corridor-fresh.json`](deployments/corridor-fresh.json)
-- **Still open:** the tagged swap happened on the retired contract. A fresh swap in the current flow is blocked by liquidity: Textile requires **1 USD₮**, the wallets hold **0.078739 USD₮**, and cNGN outside the Vessel is below the 1,452.7 cNGN minimum. The current balance was funded from recovered cNGN.
+- **62 CELO → 2.968031 USDT** — [swap tx](https://celoscan.io/tx/0xea855d1c9f7d9988c46aec7f8cdf414596b8bbaff51ac12ca50a451bbadc570c)
+- **2.968031 USDT → 4,356.652494 cNGN** — [swap tx](https://celoscan.io/tx/0xc56cd1eaf167b909a5e438673dda3ec516e5281cd48184166e0ae4c17c656d67)
+- **Deposit into the Vessel** — [deposit tx](https://celoscan.io/tx/0x395b8344c83baec038ffb449cc77f535ebca0974f417389ee54e1db5a6d137e4)
+- Evidence: [`deployments/thence-celo-swap.json`](deployments/thence-celo-swap.json)
+
+The older **1 USD₮ → 1,452.555189 cNGN** swap remains in [`deployments/corridor-fresh.json`](deployments/corridor-fresh.json) as history. The fresh two-hop swap is the current proof; there is no outstanding Textile liquidity gap.
 
 ### Self — the human
 
@@ -111,7 +144,7 @@ Unsigned callers get **401 `self_agent_required`**. Signed as Self Agent ID **26
 
 - Gate: [`web/app/api/agent/spend/route.ts`](web/app/api/agent/spend/route.ts) · [`web/lib/self.ts`](web/lib/self.ts)
 - Evidence: [`deployments/self-evidence.json`](deployments/self-evidence.json) (`isVerified: true`, `hasHumanProof: true`, passport strength 100)
-- **Still open:** an approval is not tied to a Self **nullifier**, and the limit is not derived from the agent's identity. The SDK exposes signed agent requests, not a nullifier-bound owner approval.
+- **Next:** an approval is not tied to a Self **nullifier**, and the limit is not derived from the agent's identity. The SDK exposes signed agent requests, not a nullifier-bound owner approval.
 
 ### x402 — the bill
 
@@ -124,11 +157,11 @@ The same agent pays a real Airtel 50 NGN bill through AbaPay over x402. The faci
 
 - **ERC-8021:** every Vessel write carries `celo_ea3016c702c6` ([`web/lib/tag.ts`](web/lib/tag.ts)); `/api/proof/:tx` reports `tag.valid`.
 - **ERC-8004:** agent `#10328` is registered from the live agent wallet `0x929E…dc57` ([8004scan](https://8004scan.io/agents/celo/10328)).
-- **One Vessel per team:** the live demo uses the contract in [`contracts/Pot.sol`](contracts/Pot.sol). The onchain workspace factory is deployed at `0x144cd4e9f232fef5b01bd80b88c2037474e5a179`: `createWorkspace` deploys a `Vessel` owned by the caller, with Self 267 as the agent and cNGN as the token, and records it against the owner's wallet. The app creates from the factory when a wallet is connected and finds workspaces with `workspacesOf(owner)` on `/who`. The **Meridian Studio** workspace is live at `0xbBD311CEBf426D80fd96eae0832FeD3d5c5c7825` with Amara Eze, Tobi Adeyemi, Kofi Mensah and Ines Duarte, funded with 80 cNGN and governed by a 40 cNGN card cap and 30 cNGN payday cap; 30 cNGN remains after its first card payment and payday. The three earlier factory records are retired from the app; their chain history stays onchain. Any new Vessel can use the same `/setup` flow: the owner wallet sets the policy, assigns a finance wallet, and funds it from its own cNGN or the one-time demo credit. A companion [`VesselRoles`](contracts/VesselRoles.sol) registry at `0x08f9f1cd6542d1a399f43952e447a3b449559f3f` stores the finance wallet; payday on a non-demo workspace can be signed by finance or the owner.
+- **One Vessel per team:** the live demo uses the contract in [`contracts/Pot.sol`](contracts/Pot.sol). The onchain workspace factory is deployed at `0x144cd4e9f232fef5b01bd80b88c2037474e5a179`: `createWorkspace` deploys a `Vessel` owned by the caller, with Self 267 as the agent and cNGN as the token, and records it against the owner's wallet. The app creates from the factory when a wallet is connected and finds workspaces with `workspacesOf(owner)` on `/who`. The **Meridian Studio** workspace is live at `0xbBD311CEBf426D80fd96eae0832FeD3d5c5c7825` with Amara Eze, Tobi Adeyemi, Kofi Mensah and Ines Duarte, funded with 80 cNGN and governed by a 40 cNGN card cap and 30 cNGN payday cap; 30 cNGN remains after its first card payment and payday. **Thence studio** is the current real workspace at `0xeAEC607917A5412F6f71C9ea5e0D6c84A8246836`, owned by `0xdbfA…8838`, with 4,226.652494 cNGN, a 4,000 cNGN card cap, a 1,000 cNGN payday cap, and Bright as the contractor. The three earlier factory records are retired from the app; their chain history stays onchain. Any new Vessel can use the same `/setup` flow: the owner wallet sets the policy, assigns a finance wallet, and funds it from its own cNGN, the in-app Naira ramp, or the one-time demo credit. A companion [`VesselRoles`](contracts/VesselRoles.sol) registry at `0x08f9f1cd6542d1a399f43952e447a3b449559f3f` stores the finance wallet; payday on a non-demo workspace can be signed by finance or the owner.
 
 ### `buy` — the next data purchase
 
-A spend should not start with a blind guess. The [roadmap](ROADMAP.md) adds a pre-spend data check through [buy](https://usebuy.ai): a live domain price, a merchant screen, a bill catalogue or a browser confirmation, paid per request over x402. The card still enforces the cap. **Not integrated yet.**
+A spend should not start with a blind guess. The [roadmap](ROADMAP.md) adds a pre-spend data check through [buy](https://usebuy.ai): a live domain price, a merchant screen, a bill catalogue or a browser confirmation, paid per request over x402. The card still enforces the cap. **Next, not integrated.**
 
 ## The receipt trail
 
@@ -140,6 +173,10 @@ A spend should not start with a blind guess. The [roadmap](ROADMAP.md) adds a pr
 | Payday reaches outside the team | [30 cNGN to Ines](https://celoscan.io/tx/0xeaf961871b860835e1f1d44136944c454310f57f7842cf58849453a4a3895435) | [`web/app/payday/page.tsx`](web/app/payday/page.tsx) |
 | The agent has a capped session, not the owner key | [grant](https://celoscan.io/tx/0x789107eb742a0adc47aa6482b87ee4b1fd0f9f56ec9b29b51bc43f3eb2d35089), [revoke](https://celoscan.io/tx/0x523f26c22ba3a1807e0c6064232cf8b100878c7d8236e26166615de0eaeef1c3) | [`deployments/altana-live.json`](deployments/altana-live.json) |
 | Textile turns USD₮ into cNGN | [1 USD₮ → 1,452.555189 cNGN](https://celoscan.io/tx/0xbde9d782676ce0a68005f85f9001c0d8bca599d873c0b98c3ab0d1a25216739c) | [`deployments/corridor-fresh.json`](deployments/corridor-fresh.json) |
+| Fresh Textile two-hop swap funds Thence | [62 CELO → 2.968031 USDT](https://celoscan.io/tx/0xea855d1c9f7d9988c46aec7f8cdf414596b8bbaff51ac12ca50a451bbadc570c) → [4,356.652494 cNGN](https://celoscan.io/tx/0xc56cd1eaf167b909a5e438673dda3ec516e5281cd48184166e0ae4c17c656d67) → [deposit](https://celoscan.io/tx/0x395b8344c83baec038ffb449cc77f535ebca0974f417389ee54e1db5a6d137e4) | [`deployments/thence-celo-swap.json`](deployments/thence-celo-swap.json) |
+| Thence card payment | [20 cNGN to Domain & tools](https://celoscan.io/tx/0x4efebfe1d4fe729b5dfe0535f5022e6b4309b847d3d6f1e9eb047f8728748599) | [`deployments/thence-transactions.json`](deployments/thence-transactions.json) |
+| Thence payday to Bright | [30 cNGN](https://celoscan.io/tx/0xd048bafabf1f8bea5b134ce55b42067f3f6f23ebbdf526b0e16026fc4b3cbd02) | [`deployments/thence-transactions.json`](deployments/thence-transactions.json) |
+| Thence refusal → approval → retry | [request](https://celoscan.io/tx/0x990c2638910e3d1f8838a426515099f70069298a2484377f3af74bf843aae94f) → [approve](https://celoscan.io/tx/0xfd3892e9c4e2e140571c0376c168f822e91e42b54af865be9e542f382eff7df6) → [retry](https://celoscan.io/tx/0x32c6c7e4bcd494b60ebc7d72ec25327cdf4a048204b5171f7037b7a0c0c42f1e) | [`deployments/thence-transactions.json`](deployments/thence-transactions.json) |
 | Self refuses unsigned agents and serves 267 | 401 `self_agent_required` → 200 signed | [`deployments/self-evidence.json`](deployments/self-evidence.json) |
 | x402 pays a real bill | [Airtel 50 NGN · 0.03763 USD₮](https://celoscan.io/tx/0xfecfee0debec359e3e84e189a0d898c3d732257490e39c0ecff510bdea99fd5f) | [`web/app/api/agent/bill/route.ts`](web/app/api/agent/bill/route.ts) |
 
@@ -201,7 +238,7 @@ Environment names (values are yours):
 | Group | Names |
 |---|---|
 | Vessel contract | `POT_ADDRESS`, `MEMBER_ADDRESS`, `VENDOR_ADDRESS`, `PAYEE_ADDRESS` |
-| Keys | `AGENT_PRIVATE_KEY`, `OWNER_PRIVATE_KEY` |
+| Keys | `AGENT_PRIVATE_KEY`, `OWNER_PRIVATE_KEY`, `VENDOR_PRIVATE_KEY` (demo faucet only) |
 | Celo | `CELO_RPC`, `ATTRIBUTION_TAG` |
 | Altana | `ALTANA_WALLET_ADDRESS` |
 | Hosted only | `VERCEL_OIDC_TOKEN` |
@@ -210,24 +247,26 @@ Without the keys the app still reads the live Vessel; write routes return an err
 
 ## Repo map
 
-- `contracts/`: the Vessel contract (`Pot.sol`) and its ABI.
-- `scripts/`: deployment, Altana, Textile, x402 and proof capture.
-- `deployments/`: machine-readable evidence.
-- `web/`: Next.js app, API routes, UI, screenshots and the demo video.
+- `contracts/`: the Vessel contract (`Pot.sol`), `VesselFactory.sol`, `VesselRoles.sol` and the ABIs.
+- `scripts/`: deployment, Altana, Textile swaps, Thence studio, x402 and proof capture.
+- `deployments/`: machine-readable evidence, including [`vessel-workspace-thence.json`](deployments/vessel-workspace-thence.json).
+- `web/`: Next.js app, API routes, UI, `/setup`, `/fund`, `/cashout`, `/w/[id]`, screenshots and the demo video.
 - `brand/`: the mark, wordmark, lockups, app icons and the brand kit.
 - `docs/media/`: README images.
 - `EVIDENCE.md`: the full historical archive, including earlier contract builds.
 - `SECURITY.md`: what is protected and what is not.
 
-## What is not shipped yet
+## What is next
 
-- Embedded fiat ramp and off-ramp: the hosted Textile FX page is live, but the embedded Ramp API flow and a contractor cNGN → Naira off-ramp are not. The hosted page needs a Nigerian bank account and KYC; the app stores no provider keys.
-- Per-seat accounts: spends on non-demo workspaces need the spender wallet’s signature and payday needs the finance or owner wallet. There is no account/login system; the app still shows all four seats on one device, and authorisation is per action.
-- A passkey Altana grant: the live grant used the private-key path.
-- A fresh Textile swap: the current wallets are below the minimums.
-- A Self-nullifier approval and an identity-derived limit.
-- Agent Vault: attempted, blocked by a third-party anti-bot page, **not claimed**.
-- `buy`: on the roadmap, not integrated.
+Nothing on the current studio is blocked. These are the next improvements, not missing pieces of the demo:
+
+- **Embedded Celo Naira ramp:** `/fund` handles provider discovery, customer registration, hosted KYC, status polling and bank-transfer creation through Textile's Ramp API. Textile's API currently exposes Celo only through its hosted Onstacks offer, so an Onstacks workspace key or a cNGN/Strails merchant account is the remaining access requirement for a fully in-app Celo buy.
+- **Embedded Naira off-ramp:** `/cashout` opens Textile's hosted Withdraw NGN flow. Bringing bank selection, account resolution and payout status inside the app is next; it also needs a live sell provider for the contractor’s bank.
+- **Per-seat accounts:** spends on non-demo workspaces need the spender wallet’s signature and payday needs the finance or owner wallet. Authorisation is per action; there is no separate login system yet.
+- **Passkey Altana grant:** the live grant used the private-key path.
+- **Self-nullifier approval and identity-derived limit:** the SDK exposes signed agent requests, not a nullifier-bound owner approval.
+- **Agent Vault:** attempted and recorded; **not claimed**.
+- **`buy`:** on the roadmap; not integrated.
 
 ## Built for
 

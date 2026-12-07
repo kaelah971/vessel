@@ -317,14 +317,12 @@ export default function SetupPage() {
             <span className="text-[13px] font-semibold">{formatUnits(cngn, 6)}</span>
           </div>
           <div className="mt-2 flex items-center justify-between gap-3">
-            <a
-              href="https://app.textilecredit.com/s/buy?chainId=42220"
-              target="_blank"
-              rel="noreferrer"
+            <Link
+              href="/fund"
               className="text-[11px] font-semibold text-[#1F6B4A] underline decoration-[#1F6B4A]/30 underline-offset-2"
             >
-              Buy cNGN with Naira ↗
-            </a>
+              Fund with Naira ↗
+            </Link>
             <button
               type="button"
               onClick={refreshBalance}

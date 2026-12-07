@@ -12,7 +12,7 @@ It holds the team's money, buys what the team needs inside rules the owner set, 
 
 Built for **Agents Open for Business** (Celo, 20 Nov – 7 Dec 2026).
 
-> **Status, in one line:** the live demo and every money movement are onchain on Celo mainnet. Wallet-backed creation, owner discovery, a funded policy-active workspace, a public read-only view, a self-serve `/setup` flow, a 20 cNGN demo credit, a hosted Textile FX Naira → cNGN onramp, the `VesselRoles` finance seat and per-seat signatures are shipped. An embedded ramp/off-ramp and per-seat accounts are not. The honest track-by-track gaps are in [Hackathon status](#hackathon-status--honest-gaps).
+> **Status, in one line:** the live demo and every money movement are onchain on Celo mainnet. Wallet-backed creation, owner discovery, Thence studio (4,226.652494 cNGN), a public read-only view, a self-serve `/setup` flow, a 20 cNGN demo credit, a fresh CELO → USDT → cNGN Textile swap, the in-app `/fund` Naira onramp flow, `/cashout` hosted Naira withdrawals, the `VesselRoles` finance seat and per-seat signatures are shipped. In-app document capture/off-ramp APIs and per-seat accounts are next. The honest track-by-track gaps are in [Hackathon status](#hackathon-status--honest-gaps).
 
 ---
 
@@ -76,7 +76,7 @@ We are entering **three tracks**. The core of each is proven on Celo mainnet; th
 | Track | Proven on mainnet | Still missing |
 |---|---|---|
 | **Altana** | Session B granted with a cap, contract allowlist and expiry; a 250 cNGN spend refused; Session A revoked in one tx; the next call reverts | The live grant used the **private-key Altana path**, not the passkey wallet named in the TRD. A session-key registration alone costs ~11.9 CELO (~18.4 CELO with a fresh wallet); the remaining demo wallets hold ~5.3 CELO total (~$0.27), so this cannot be re-run without new funds. |
-| **Corridors** | A tagged Textile swap (**1 USD₮ → 1,452.555189 cNGN**) executed on mainnet; cNGN paid to a recipient outside the team; ERC-8004 registration | The swap was on the **old Pot**. A fresh swap in the current funding flow is blocked by liquidity and funds: Textile requires **1 USD₮** minimum and the agent holds **0.078739 USD₮**; CELO is ~$0.05, so swapping into 1 USD₮ would need ~20 CELO. The current Pot was funded from recovered cNGN. |
+| **Corridors** | Two tagged Textile swaps: the historical **1 USD₮ → 1,452.555189 cNGN** and the fresh **62 CELO → 2.968031 USDT → 4,356.652494 cNGN** that funds Thence studio; cNGN paid to Bright outside the team; ERC-8004 registration | No outstanding corridor minimum. The current workspace was funded by the fresh two-hop Textile swap; the old 1 USD₮ proof remains as history. |
 | **Self Agent ID** | Unsigned `POST /api/agent/spend` and `/api/agent/bill` → **401 `self_agent_required`**; signed as Self Agent ID **267** → **200**; x402 bill priced and settled | Approval is not tied to a Self **nullifier**, and the limit is not derived from the agent's identity. The SDK exposes signed agent requests, not a nullifier-bound approval; doing this properly needs a contract/flow change. |
 | **Agent Vault** | Two attempted runs (own vendor and Hacker News), with screenshots and machine-readable logs | Not claimed. Hacker News returned its own “Validation required” anti-bot page after the vault filled the login. Not entering this track. |
 
@@ -90,7 +90,7 @@ We are entering **three tracks**. The core of each is proven on Celo mainnet; th
 |---|---|---|
 | **Celo mainnet · cNGN** | Holds the team's money; 6-decimal cNGN at `0xF682…1a4f` | Pot balance and every transfer below |
 | **Altana** | Agent spending authority: session key with cap, contract allowlist, expiry, one-tx revoke | `deployments/altana-live.json`; grant `0x789107…5089`, revoke `0x523f26…ef1c3` |
-| **Textile FX** | USD₮ → cNGN corridor used to fund the Vessel | `0xbde9d782…739c` (swap), `0x16081e80…0db0` (deposit) |
+| **Textile FX** | USD₮ → cNGN and CELO → USDT → cNGN corridors used to fund the Vessel | `0xbde9d782…739c` (old swap), `0xea855d1c…570c` (CELO→USDT), `0xc56cd1ea…6d67` (USDT→cNGN), `0x395b8344…37e4` (Thence deposit) |
 | **Self Agent ID** | Human-backed agent identity; unsigned callers get 401, verified agent 267 is served | `deployments/self-evidence.json`; registry `0xaC3DF9…5944` |
 | **x402 · AbaPay** | A real Airtel 50 NGN bill settled in USDT through the x402 facilitator | `0xfecfee0d…fd5f`; `deployments/x402-gate-402-v2.json` |
 | **ERC-8004** | Agent registered on Celo; agent ID **10254** | [8004scan](https://8004scan.io/agents/celo/10254) |
@@ -236,7 +236,7 @@ With a connected wallet, **Create a workspace** calls `VesselFactory.createWorks
 
 `/who` finds factory workspaces with `workspacesOf(owner)` and reads each one with `getWorkspace`. Selecting a factory workspace opens a home that reads its balance, owner and agent directly from that vault. Preview workspaces stay local and reuse the demo's sample funds; they never send a transaction.
 
-**Activation is shipped for Meridian Studio.** It holds 80 cNGN, a 40 cNGN card cap, a 30 cNGN payday cap, and the Vessel's own agent. The public read-only view is `/w/0x06f8970f87e01f3e562afda9e9f950f6621ce9e4b3d660316cafd8e395448e5e`, with no wallet required. `/setup` is the owner flow for any Vessel: it sets the spender, vendor, finance, contractor, card and payday caps from the owner wallet, links to Textile FX's hosted Naira → cNGN buy page, funds from that wallet's cNGN, or claims one 20 cNGN demo credit from the treasury. For non-demo workspaces the spender wallet signs each spend and the finance or owner wallet signs payday; the agent only broadcasts what the seat authorised. `VesselRoles` at `0x08f9f1cd6542d1a399f43952e447a3b449559f3f` stores the finance seat. An embedded ramp/off-ramp and per-seat accounts remain in [ROADMAP.md](ROADMAP.md).
+**Activation is shipped for Meridian Studio and Thence studio.** Meridian holds 80 cNGN with a 40 cNGN card cap and 30 cNGN payday cap. Thence studio holds **4,226.652494 cNGN**, a 4,000 cNGN card cap, a 1,000 cNGN payday cap, and Bright as contractor; its public view is `/w/0x5d1f8726660ce24d67ba990f6f7e08eba3803538fe500b4f584c5d89cdbd9df4`, with no wallet required. Thence was funded by a fresh **62 CELO → USDT → cNGN** Textile swap. `/setup` is the owner flow for any Vessel: it sets the spender, vendor, finance, contractor, card and payday caps from the owner wallet, funds from that wallet's cNGN, the in-app `/fund` Naira ramp, or one 20 cNGN demo credit. `/cashout` opens Textile's hosted Naira withdrawal for the contractor. For non-demo workspaces the spender wallet signs each spend and the finance or owner wallet signs payday; the agent only broadcasts what the seat authorised. `VesselRoles` at `0x08f9f1cd6542d1a399f43952e447a3b449559f3f` stores the finance seat. In-app document capture and bank payout APIs, plus per-seat accounts, are next in [ROADMAP.md](ROADMAP.md).
 
 ### UI
 

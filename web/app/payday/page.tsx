@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AppShell from "@/components/app-shell";
 import PaydayButton from "@/components/payday-button";
-import { ArrowDownLeft } from "@/components/icons";
+import { ArrowDownLeft, ChevronRight } from "@/components/icons";
 import { useVessel } from "@/components/use-vessel";
 import { MERIDIAN_VAULT } from "@/lib/constants";
 import { Workspace, getActiveWorkspace } from "@/lib/workspaces";
@@ -140,6 +141,19 @@ export default function PaydayPage() {
           Refresh
         </button>
       </div>
+
+      <Link
+        href="/cashout"
+        className="focus-ring mt-3 flex items-center justify-between gap-3 rounded-[24px] bg-white p-4 shadow-[0_10px_30px_-26px_rgba(8,23,15,0.5)]"
+      >
+        <div>
+          <p className="text-[13px] font-semibold">Cash out to Naira</p>
+          <p className="mt-0.5 text-[11px] text-ink/45">Send the contractor&apos;s cNGN to a Nigerian bank account.</p>
+        </div>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest text-lime">
+          <ChevronRight className="!h-4 !w-4" />
+        </span>
+      </Link>
 
       <p className="mt-4 px-2 text-center text-[10px] text-ink/30">
         Payday spends from the same Vessel. The contractor is outside the team.

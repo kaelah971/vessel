@@ -525,9 +525,14 @@ function RoleCard({
             ? `${state.payday.spent} cNGN landed in cNGN, with a receipt you can open.`
             : "When the treasury runs payday, the receipt lands here."}
         </p>
-        <Link href="/app/activity" className="mt-4 flex items-center justify-center gap-1 rounded-full bg-forest px-4 py-3 text-[12px] font-semibold text-lime">
-          Open receipts <ChevronRight className="h-3.5 w-3.5" />
-        </Link>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <Link href="/app/activity" className="flex items-center justify-center gap-1 rounded-full bg-forest px-4 py-3 text-[12px] font-semibold text-lime">
+            Receipts <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link href="/cashout" className="flex items-center justify-center gap-1 rounded-full bg-ink/[0.04] px-4 py-3 text-[12px] font-semibold text-ink/70">
+            Cash out
+          </Link>
+        </div>
       </section>
     );
   }
