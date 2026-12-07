@@ -131,6 +131,8 @@ flowchart LR
 
 One `spend` or `pay` call is the only path to move money. The policy layer in [`web/lib/policy.ts`](web/lib/policy.ts) runs before every adapter call; the chain enforces the same caps again in [`contracts/Pot.sol`](contracts/Pot.sol). The UI reads Pot #3 through [`web/lib/chain.ts`](web/lib/chain.ts) and shows the result in [`web/app/app/page.tsx`](web/app/app/page.tsx). Workspace data lives in [`web/lib/workspaces.ts`](web/lib/workspaces.ts) and never touches a contract.
 
+The full walkthrough is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Safe by design
 
 - **No custody of team money.** It sits in the Pot; the agent has a capped session key, not the owner key.

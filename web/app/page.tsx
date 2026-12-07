@@ -26,6 +26,12 @@ export default function Landing() {
               <span className="h-1.5 w-1.5 rounded-full bg-lime" /> live on Celo
             </span>
             <Link
+              href="/judge"
+              className="focus-ring hidden text-[12px] font-semibold text-white/60 transition hover:text-white sm:inline-flex"
+            >
+              For judges
+            </Link>
+            <Link
               href="/create"
               className="focus-ring hidden rounded-full border border-white/15 px-4 py-2 text-[12px] font-semibold text-white/70 transition hover:border-white/30 hover:text-white sm:inline-flex"
             >
