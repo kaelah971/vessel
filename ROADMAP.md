@@ -1,4 +1,4 @@
-# Pot — Roadmap
+# Vessel — Roadmap
 
 The full product, not the hackathon slice. Nothing here is cut; it is ordered.
 
@@ -6,18 +6,18 @@ The full product, not the hackathon slice. Nothing here is cut; it is ordered.
 
 ## Phase 0 — The hackathon build (now → Mon 7 Dec, 09:00 GMT)
 
-**Everything ships. All four tracks.**
+**Three claimed tracks. Agent Vault attempted, not claimed.**
 
 | Flow | Rail | Track |
 |---|---|---|
 | Agent spends inside a card | Pot (cNGN) | Altana, Self |
 | Agent is refused, owner approves, agent retries | Pot + Self | Altana, Self |
 | Agent pays a real bill — airtime, data, electricity, bank transfer | x402 → AbaPay | Self, Corridors |
-| Agent renews a subscription on a real website | Agent Vault | Agent Vault |
+| Agent renews a subscription on a real website | Agent Vault | Agent Vault (attempted, not claimed) |
 | Payday, one contractor paid in local currency | Pot + Textile | Corridors |
 | Owner revokes; agent's next attempt dies | Altana | Altana |
 
-**Deliverables:** contract on mainnet · web app · agent service · 90-second video · README with a section per track · submission before Monday 09:00.
+**Deliverables:** contract on mainnet · web app · agent service · 3-minute demo (plus a silent 90-second cut) · README with a section per track · submission before Monday 09:00.
 
 ---
 
@@ -59,6 +59,12 @@ The full product, not the hackathon slice. Nothing here is cut; it is ordered.
 - Approval chains: over ₦100k needs two approvers; per-vendor limits; a monthly cap per department
 - Refunds and reversals, with the same authorisation trail as the original payment
 
+### Agent procurement
+
+- **Pre-spend data checks via `buy` (usebuy.ai)** — before the card moves money, the agent buys the live data it needs to decide: a domain price/availability quote, sanctions or domain/merchant screening, a bill or plan catalogue, FX sanity data, or a browser session to confirm a renewal page. Each call is paid per request over x402 in USDC/USD₮ on Celo; no account, no API key, gas sponsored. The card still enforces the cap and the receipt records both the data purchase and the spend.
+- **Scope:** a low-balance `buy` wallet, one endpoint per flow, and a hard `--max-amount` per call. `buy` is beta and payments are final, so it stays a small, separate budget until it is proven.
+- **Not a replacement** for Altana (spending authority), Textile (FX), Self (identity) or Agent Vault (merchant checkout). It is the agent's information-purchasing layer.
+
 ### Seeing it
 
 - Reconciliation view — every payment matched to a receipt and a person
@@ -85,7 +91,7 @@ The product is sold by whoever already touches a small business's money.
 | **Accountants and bookkeepers** | they already chase receipts; a revenue share turns them into a sales force |
 | **Cooperatives and business associations** | one introduction, twenty members |
 | **MiniPay-style rails** | the contractor's side should need no app — Celo's distribution advantage |
-| **`buy` skills registry** | list Pot as a skill so other agents can pay into a team's pot |
+| **`buy` skills registry + data** | list Pot as a skill so other agents can pay into a team's pot; consume `buy` data for pre-spend checks |
 | **Agent marketplaces** | an agent that invoices a Pot directly is a new customer type |
 
 **Metrics:** 100 teams · ≥30% of new teams from referral · net revenue retention >100%
@@ -130,7 +136,7 @@ Deferred from the hackathon build, kept here so nothing is lost.
 
 **Visibility:** reconciliation · accounting export · audit link · monthly summaries · per-department P&L · FX gain/loss reporting
 
-**Platform:** public API · webhooks · `buy` skill · MCP server · other agents paying in · white-label · **onchain workspace registry/factory** (per-workspace Pot, owner wallet, agent session, funding and seat discovery from any wallet)
+**Platform:** public API · webhooks · `buy` skill · `buy` data/API procurement · MCP server · other agents paying in · white-label · **onchain workspace registry/factory** (per-workspace Pot, owner wallet, agent session, funding and seat discovery from any wallet)
 
 ---
 
