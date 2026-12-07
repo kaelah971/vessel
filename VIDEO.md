@@ -2,7 +2,7 @@
 
 **Main demo (3:00):** [web/public/video/vessel-demo-3min.mp4](web/public/video/vessel-demo-3min.mp4) — 1280×720, 30 fps, American female voice, captions burned in. Live: https://heyvessel.vercel.app/video/vessel-demo-3min.mp4
 
-**Short cut (1:30):** [web/public/video/vessel-demo.mp4](web/public/video/vessel-demo.mp4) — an older silent 90-second cut kept as an archive. It predates the Vessel wording and is not the main demo.
+**Short cut (1:30):** [web/public/video/vessel-demo.mp4](web/public/video/vessel-demo.mp4) — the 90-second cut with the American female voiceover. It uses the earlier visual edit; the 3-minute version is the main demo.
 
 The 3-minute version follows the structure of the ClipPay reference: a cold-open problem story, full-site reveal, both sides of the product, a cheat/refusal proof, the integration explainer, and an end card. Voice: `en-US-JennyNeural` at +0%, calm and instructional.
 
