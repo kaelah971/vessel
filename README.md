@@ -32,9 +32,28 @@ The Thence studio is public too: **[/w/0x5d1f…df4](https://heyvessel.vercel.ap
 
 ![Proof page](web/public/screens/proof.png)
 
+## The problem
+
 A small studio in Lagos does not have a finance department. It has a founder's debit card, a team group chat, and a Friday payday split across three apps. The card gets screenshotted. The renewal gets missed. The contractor waits for proof.
 
-Vessel holds the team's money, buys what the team needs inside the rules the owner set, asks permission when a spend is outside them, and runs payday. The owner sets the rules onchain. The agent spends inside them without asking; outside them the contract refuses, nothing moves, the owner approves, and the agent retries exactly once.
+That is not a niche. Nigeria has **39.7 million MSMEs** — about **97% of businesses**, **half of GDP** and **84% of the workforce** — yet only **4% have access to credit**, and they receive **1% of bank loans** ([World Bank, 2025](https://documents1.worldbank.org/curated/en/099090225133097112/pdf/P511062-f30d8151-eff3-43d9-a8ef-53ba017504d1.pdf), citing SMEDAN/NBS).
+
+The money is already digital. Nigeria received **$92.1 billion** in onchain value in the year to June 2025, nearly triple South Africa; stablecoins are about **43% of Sub-Saharan Africa's crypto volume**, and more than **8% of transferred value** was in transfers under $10,000 — retail, everyday payments, not trading ([Chainalysis](https://www.chainalysis.com/blog/subsaharan-africa-crypto-adoption-2025/); [Milken Institute](https://milkeninstitute.org/content-hub/insights/global-digital-asset-adoption-sub-saharan-africa)).
+
+And the agent is arriving faster than the controls. Gartner expects **40% of enterprise apps to carry task-specific AI agents by the end of 2026**, up from under 5%. Yet in a Bain survey of 150 CFOs at large companies, **77% had unexpected agent costs**, only **30% had agent spending limits**, and only **17% could automatically stop an agent at its limit** ([Gartner](https://www.gartner.com/en/newsroom/press-releases/2025-08-26-gartner-predicts-40-percent-of-enterprise-apps-will-feature-task-specific-ai-agents-by-2026-up-from-less-than-5-percent-in-2025), [Bain](https://www.bain.com/insights/ai-agents-are-spending-are-cfos-in-control/)). Consumers feel it too: **81% of likely AI-agent adopters** would not let an agent spend over $100 without authorization ([YouGov/Visa](https://yougov.com/en-us/articles/53060-reality-checks-talkshow-agentic-ai-shopping-agents-michael-nevski)).
+
+So the small team gets the worst of both worlds: a card that is either too dangerous to hand to an agent, or too dumb to let the agent work.
+
+## How Vessel solves it
+
+Vessel is the missing middle: an onchain treasury the agent can use, with the owner's rules enforced by the contract — not by trust.
+
+1. **The owner sets the rules.** Card cap, one allowlisted vendor, payday cap, one payee. They are written onchain.
+2. **The agent spends inside them.** A renewal under the card cap goes through without a prompt. The contract checks the vendor, the cap and the period.
+3. **Outside them, nothing moves.** The contract refuses the spend. The agent opens one request, the owner approves, and the agent retries exactly once. A second retry reverts.
+4. **Every move leaves a receipt.** The payment, the refusal, the approval and the retry are Celo transactions anyone can open.
+
+That is the answer to the research: not a smarter agent, and not a human approving every click — a spending account where the limits hold even when the agent is wrong. Every Vessel claim below is backed by a live transaction, not a mock.
 
 ## The live demo
 
