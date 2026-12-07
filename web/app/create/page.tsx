@@ -237,7 +237,7 @@ export default function CreateWorkspacePage() {
                 </p>
                 <p className="mt-0.5 text-[10px] text-ink/40">
                   {ownerAddress
-                    ? "This wallet owns the new Vessel. You need a little CELO for gas."
+                    ? "This wallet owns the new Vessel. Gas is about 0.4 CELO at current Celo prices."
                     : "Connect a wallet to deploy a real Vessel. Without one, this is a preview."}
                 </p>
               </div>
@@ -314,7 +314,7 @@ export default function CreateWorkspacePage() {
 
           <p className="px-2 text-center text-[10px] leading-relaxed text-ink/35">
             {ownerAddress
-              ? "The factory deploys a Vessel owned by your wallet. No team funds move; gas is paid in CELO."
+              ? "The factory deploys a Vessel owned by your wallet. No team funds move; gas is paid in CELO, about 0.4 CELO at current prices."
               : "Preview workspace · saved in this browser. Connect a wallet to deploy a real Vessel."}
           </p>
         </div>

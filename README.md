@@ -45,11 +45,11 @@ Vessel holds the team's money, buys what the team needs inside the rules the own
 
 ### Make your own Vessel
 
-1. Open [`/create`](https://heyvessel.vercel.app/create) and connect a Celo wallet with a little CELO for gas.
+1. Open [`/create`](https://heyvessel.vercel.app/create) and connect a Celo wallet with about 0.5 CELO for gas.
 2. Name the workspace and add at least one teammate. The factory deploys a `Vessel` owned by your wallet and records it against your address.
 3. Open [`/who`](https://heyvessel.vercel.app/who) and press **Find my workspaces**. The app reads `workspacesOf(owner)` from the factory and shows the new Vessel.
 
-A new Vessel is read-only until it is funded with cNGN and given its own card/payday policy and agent session. Without a connected wallet, `/create` still produces a local preview.
+A new Vessel is read-only until it is funded with cNGN and given its own card/payday policy and agent session. Without a connected wallet, `/create` still produces a local preview. One create used 1.84M gas, about 0.37 CELO at current Celo prices.
 
 **Watch it:** [the 3-minute walkthrough](https://heyvessel.vercel.app/video/vessel-demo-3min.mp4) · [download the MP4](https://heyvessel.vercel.app/download)
 
