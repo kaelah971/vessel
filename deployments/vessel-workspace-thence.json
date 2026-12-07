@@ -1,0 +1,52 @@
+{
+  "name": "Thence studio",
+  "workspaceId": "0x5d1f8726660ce24d67ba990f6f7e08eba3803538fe500b4f584c5d89cdbd9df4",
+  "vault": "0xeAEC607917A5412F6f71C9ea5e0D6c84A8246836",
+  "owner": "0xdbfA535e6E0f77ff68e941eB52a9A3D9224D8838",
+  "ownerKeyFile": ".keys/thence-owner.key",
+  "seats": [
+    {
+      "id": 0,
+      "name": "Blossom",
+      "role": "Founder"
+    },
+    {
+      "id": 1,
+      "name": "Mike",
+      "role": "Product lead"
+    },
+    {
+      "id": 2,
+      "name": "Abundance",
+      "role": "Treasury lead"
+    },
+    {
+      "id": 3,
+      "name": "Bright",
+      "role": "Copywriter"
+    }
+  ],
+  "card": {
+    "cap": "40",
+    "periodDays": 30
+  },
+  "payday": {
+    "cap": "30",
+    "periodDays": 30
+  },
+  "funded": "60",
+  "vendor": "0x46e907cf4695797F3e41300Aa9505F797D5Ce962",
+  "payee": "0x09455A618c25d8d14Bcc254Ab2d114f41F49328d",
+  "tag": "celo_ea3016c702c6",
+  "steps": {
+    "createWorkspace": "0xdc1d32e29b8248ad29d3b34c4bcdddfdaaa01edc111bf2e33c7a630718d06ed0",
+    "setFinance": "0x2e07392d8e8686ba2e77502a3a0c67a8258de263f721a984c0ae9635fad68166",
+    "setCard": "0xebc6ac180e8a6fd5fbc3dd453cc9dd511b128c0e94b7deaf1630ffb2905c5808",
+    "setVendor": "0x7b03afb721e3a8db324058e2b6b305334a97715011640e73252d226167c8db52",
+    "setPaydayCap": "0x12e9d0d7062d1ce5212d8bbd6dd7f548381b53e451f34c27bb0293423f220e1b",
+    "setPayee": "0x4c5edc788d7de20c343f618254a3df5e70e4a3da9ebbcfde8fd5457556473c87",
+    "approve": "0x6584818bbc66d3dbbd6414ac34475f50cb27ec8e973bce878f2ee7e3c0a6b751",
+    "deposit": "0xf1c0c57eb4b1d4b7a4af55e67d87e739e23d1abf38bc46bb3434efec7d2e0b9d"
+  },
+  "createdAt": "2026-12-07T17:09:33.921Z"
+}
