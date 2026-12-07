@@ -1,0 +1,30 @@
+{
+  "owner": "0xdbfA535e6E0f77ff68e941eB52a9A3D9224D8838",
+  "vault": "0xeAEC607917A5412F6f71C9ea5e0D6c84A8246836",
+  "celoSold": "62",
+  "quote1": {
+    "buyAmount": "2968031",
+    "tx": "0xea855d1c9f7d9988c46aec7f8cdf414596b8bbaff51ac12ca50a451bbadc570c",
+    "approve": "0x9a7eb7bba0abbf7db73e4e66ec3c9af897c00ca43e7487f7ba6c43bbabd04ee9"
+  },
+  "usdtReceived": "2.968031",
+  "quote2": {
+    "buyAmount": "4356652494",
+    "tx": "0xc56cd1eaf167b909a5e438673dda3ec516e5281cd48184166e0ae4c17c656d67",
+    "approve": "0x868dcbb9d8294dc66807ceb48b42d00e11a7a5a0694b3333f8dbdffd6fc81105"
+  },
+  "cngnReceived": "4356.652494",
+  "deposit": {
+    "amount": "4356.652494",
+    "tx": "0x395b8344c83baec038ffb449cc77f535ebca0974f417389ee54e1db5a6d137e4",
+    "approve": {
+      "hash": "0x6c131cfa79d03df53049da8dc9b7cf25337d044a18dc0e8e1407d18d9357f4b1",
+      "blockNumber": "84764389",
+      "gasUsed": "56183"
+    }
+  },
+  "celoRemaining": "2.544799913136328435",
+  "vaultBalance": "4366.652494",
+  "tag": "celo_ea3016c702c6",
+  "completedAt": "2026-12-07T17:39:13.461Z"
+}

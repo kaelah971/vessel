@@ -27,11 +27,11 @@
     }
   ],
   "card": {
-    "cap": "40",
+    "cap": "4000",
     "periodDays": 30
   },
   "payday": {
-    "cap": "30",
+    "cap": "1000",
     "periodDays": 30
   },
   "funded": "60",
@@ -48,5 +48,10 @@
     "approve": "0x6584818bbc66d3dbbd6414ac34475f50cb27ec8e973bce878f2ee7e3c0a6b751",
     "deposit": "0xf1c0c57eb4b1d4b7a4af55e67d87e739e23d1abf38bc46bb3434efec7d2e0b9d"
   },
-  "createdAt": "2026-12-07T17:09:33.921Z"
+  "createdAt": "2026-12-07T17:09:33.921Z",
+  "policyUpdate": {
+    "setCard": "0xd2b63d19db632685bf472e0a4e1f27fe6f85b62ef66c8a925ffed2b4156c830d",
+    "setPaydayCap": "0xc68a6c407c9041f7d938cdd14800164bfd8ef8b2bd0ee3bdd43c5f498942fb9e",
+    "at": "2026-12-07T17:39:42.535Z"
+  }
 }
